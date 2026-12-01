@@ -445,6 +445,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     body { color-scheme: light; }
 
     a { color: inherit; text-decoration: none; }
+    a[href], button, [role="button"] { cursor: pointer; }
     img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none; }
 
     /* Tactile press feedback */
@@ -776,7 +777,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       padding: 15px 32px 0; box-sizing: border-box;
       background: var(--jd-bg);
       display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
-      z-index: 100000; pointer-events: none; cursor: auto;
+      z-index: 100000; pointer-events: auto; cursor: auto;
       transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, visibility 0.25s ease;
       white-space: nowrap;
     }
@@ -788,7 +789,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       gap: 1.5rem !important;
       padding-bottom: 4px;
       border-bottom: 1px solid #e6e6e6;
-      pointer-events: none !important;
+      pointer-events: auto;
     }
     .jd-header-left {
       justify-self: start;
@@ -1337,18 +1338,21 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       }
     }
 
-    /* Normal cursor when index is open */
+    /* Normal cursor when overlays are open */
     body.index-is-open,
-    body.index-is-open * {
+    body.thumbs-is-open {
       cursor: auto !important;
     }
     body.index-is-open .jd-index-link,
+    body.index-is-open .jd-index-contact,
     body.index-is-open .jd-top-nav a,
+    body.index-is-open .jd-top-nav-works,
     body.index-is-open button,
     body.index-is-open #jd-index-overlay {
       cursor: pointer !important;
     }
-    body.index-is-open #jd-cursor-custom {
+    body.index-is-open #jd-cursor-custom,
+    body.thumbs-is-open #jd-cursor-custom {
       display: none !important;
       opacity: 0 !important;
       visibility: hidden !important;
@@ -2125,8 +2129,8 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     }
 
 
-    /* Kun About-paneeli on auki: normaali kursori ja piilotetaan kaikki taustan alareunatekstit ja navit */
-    body.about-is-open, body.about-is-open * {
+    /* Kun About-paneeli on auki: normaali kursori ja piilotetaan taustan alareunatekstit */
+    body.about-is-open {
       cursor: auto !important;
     }
     body.about-is-open #jd-cursor-custom {
@@ -3475,6 +3479,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       mastersInfo.addEventListener('click', event => event.stopPropagation());
       mastersInfo.addEventListener('keydown', event => event.stopPropagation());
       mastersInfo.addEventListener('wheel', event => event.stopPropagation());
+      mastersInfo.addEventListener('close', () => syncDesktopCursor());
     }
 
     const slideshow = document.getElementById('jd-slideshow');
@@ -4903,40 +4908,51 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
 
     /* Cursor Physics (Instant) */
     const cursorArrow = document.getElementById('jd-cursor-arrow');
-    if ('ontouchstart' in window) { if (cursor) cursor.style.display = 'none'; document.body.style.cursor = 'auto'; }
-    if (!window.matchMedia('(pointer: coarse)').matches) {
+    const isFinePointerDesktop = !('ontouchstart' in window) && !window.matchMedia('(pointer: coarse)').matches;
+    if (!isFinePointerDesktop) {
+      if (cursor) cursor.style.display = 'none';
+      document.body.style.cursor = 'auto';
+    }
+    function syncDesktopCursor(x = lastMouseX, y = lastMouseY, target = null) {
+      if (!isFinePointerDesktop) return;
+      const overlayOpen = document.body.classList.contains('index-is-open')
+        || document.body.classList.contains('about-is-open')
+        || thumbsOpen
+        || Boolean(mastersInfo?.open);
+      if (overlayOpen || !Number.isFinite(x) || !Number.isFinite(y)) {
+        if (cursor) cursor.style.opacity = '0';
+        document.body.style.cursor = 'auto';
+        return;
+      }
+      const el = target instanceof Element ? target : document.elementFromPoint(x, y);
+      const headerBottom = bottomNavEl ? bottomNavEl.getBoundingClientRect().bottom : 64;
+      const inTopHeader = y <= headerBottom + 8;
+      const isInteractiveOrChrome = Boolean(el?.closest(
+        '#jd-bottom-nav, #jd-index-panel, #jd-thumbs-panel, #jd-about-panel, #jd-thumbs-close-btn, #jd-about-close-btn, #jd-index-close-btn, #jd-thumbs-header, .jd-masters-info-trigger, #jd-masters-info, .jd-postcard-map, a[href], button, [role="button"]'
+      ));
+      if (inTopHeader || isInteractiveOrChrome) {
+        if (cursor) cursor.style.opacity = '0';
+        document.body.style.cursor = 'auto';
+      } else {
+        if (cursor) {
+          cursor.style.display = '';
+          cursor.style.left = x + 'px';
+          cursor.style.top = y + 'px';
+          cursor.style.opacity = '1';
+        }
+        document.body.style.cursor = 'none';
+        if (cursorArrow) cursorArrow.textContent = x > window.innerWidth / 2 ? '→' : '←';
+      }
+    }
+    if (isFinePointerDesktop) {
       document.body.style.cursor = 'none';
-      
       listen(document, 'mousemove', e => {
         setWheelCounterVisible(false);
         lastMouseX = e.clientX;
         lastMouseY = e.clientY;
         if (window.jdCursorFrozen) return;
-
-        if (document.body.classList.contains('index-is-open') || document.body.classList.contains('about-is-open') || thumbsOpen) { 
-          if (cursor) cursor.style.opacity = '0'; 
-          document.body.style.cursor = 'auto'; 
-          return; 
-        }
-        
-        const target = e.target instanceof Element ? e.target : null;
-        const isNav = Boolean(target?.closest('#jd-bottom-nav, #jd-index-panel, #jd-thumbs-close-btn, #jd-about-close-btn, #jd-index-close-btn, #jd-thumbs-header, .jd-masters-info-trigger, #jd-masters-info, .jd-filter-dropdown-container, .jd-postcard-map'));
-        const nearBottom = e.clientY > window.innerHeight - 100;
-        
-        if (isNav || nearBottom) { 
-          if (cursor) cursor.style.opacity = '0'; 
-          document.body.style.cursor = 'auto'; 
-        } else {
-          if (cursor) {
-            cursor.style.left = e.clientX + 'px';
-            cursor.style.top = e.clientY + 'px';
-            cursor.style.opacity = '1';
-          }
-          document.body.style.cursor = 'none';
-          if (cursorArrow) cursorArrow.textContent = e.clientX > window.innerWidth / 2 ? '→' : '←';
-        }
+        syncDesktopCursor(e.clientX, e.clientY, e.target);
       });
-      
       listen(document, 'mouseleave', () => { if (cursor) cursor.style.opacity = '0'; });
     }
 
@@ -5176,11 +5192,8 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         counterEl.setAttribute('aria-label', counterEl.dataset.labelOpen);
       }
       document.body.classList.remove('thumbs-is-open');
-      if ('ontouchstart' in window === false && !window.matchMedia('(pointer: coarse)').matches) {
-        if (cursor) cursor.style.display = '';
-        document.body.style.cursor = 'none';
-      }
       thumbsPanel.classList.remove('is-open');
+      syncDesktopCursor();
       
       if (hintArrowsEl) hintArrowsEl.style.opacity = '1';
       const thumbsHeader = document.getElementById('jd-thumbs-header');
@@ -5267,18 +5280,19 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       }
       const revealDelay = (!categoryArrival || reducedMotion.matches) ? 0 : curtainRevealMs;
       if (window.innerWidth > 800) {
-        const lastX = getSession('jdLastMouseX');
-        const lastY = getSession('jdLastMouseY');
-        if (lastX && lastY && cursor) {
+        const lastX = parseFloat(getSession('jdLastMouseX'));
+        const lastY = parseFloat(getSession('jdLastMouseY'));
+        if (Number.isFinite(lastX) && Number.isFinite(lastY) && cursor) {
+          lastMouseX = lastX;
+          lastMouseY = lastY;
           cursor.style.left = lastX + 'px';
           cursor.style.top = lastY + 'px';
           cursor.style.opacity = '0';
-          document.body.style.cursor = 'none';
           window.jdCursorFrozen = true;
           setTimeout(() => {
             if (signal.aborted) return;
             window.jdCursorFrozen = false;
-            cursor.style.opacity = '1';
+            syncDesktopCursor(lastX, lastY);
           }, revealDelay);
         }
       }
@@ -5445,10 +5459,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       if (imgA) imgA.classList.remove('is-active');
       if (imgB) imgB.classList.remove('is-active');
       activeSrc = '';
-      if ('ontouchstart' in window === false && !window.matchMedia('(pointer: coarse)').matches) {
-        if (cursor) cursor.style.display = '';
-        document.body.style.cursor = 'none';
-      }
+      syncDesktopCursor();
       if (options.restoreFocus === false) syncOverlayInert();
       else restorePanelFocusIfNoneOpen();
     };
@@ -5480,11 +5491,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         }
         const n = document.getElementById('jd-normal-nav');
         if (n) n.style.display = '';
-        if ('ontouchstart' in window === false && !window.matchMedia('(pointer: coarse)').matches) {
-          if (cursor && !document.body.classList.contains('index-is-open') && !thumbsOpen) {
-            document.body.style.cursor = 'none';
-          }
-        }
+        syncDesktopCursor();
         if (options.restoreFocus === false) syncOverlayInert();
         else restorePanelFocusIfNoneOpen();
       }
