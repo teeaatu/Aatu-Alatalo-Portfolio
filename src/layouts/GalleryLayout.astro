@@ -459,7 +459,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       transform: scale(0.97) !important; opacity: 0.6 !important;
       transition: transform 0.06s ease, opacity 0.06s ease !important;
     }
-    :where(.jd-bottom-btn, .jd-brand-link, .jd-series-indicator, .jd-index-grid-link, .jd-index-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact, .jd-floating-close-btn, .jd-menu-close-btn, .jd-thumb-global, .jd-thumbs-footer-link, #jd-counter, .jd-hint-arrow, .jd-filter-btn, #jd-about-panel a, #jd-masters-info-close, #jd-masters-info a):focus-visible {
+    :where(.jd-bottom-btn, .jd-brand-link, .jd-series-indicator, .jd-index-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact, .jd-floating-close-btn, .jd-menu-close-btn, .jd-thumb-global, .jd-thumbs-footer-link, #jd-counter, .jd-hint-arrow, .jd-filter-btn, #jd-about-panel a, #jd-masters-info-close, #jd-masters-info a):focus-visible {
       outline: 2px solid #1a1a18 !important;
       outline-offset: 3px;
     }
@@ -1549,76 +1549,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       opacity: 0.5 !important;
       transform: translate3d(3px, 0, 0) !important;
       transition-delay: 0s !important;
-    }
-    .jd-index-grid-link {
-      position: relative;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      background: none;
-      border: none;
-      border-bottom: 1px solid rgba(26, 26, 24, 0.14);
-      padding: 0.7rem 0;
-      margin: 0 0 1.6rem 0;
-      min-height: 44px;
-      font-family: var(--jd-font);
-      font-size: 0.96rem;
-      letter-spacing: 0.02em;
-      color: #1a1a18 !important;
-      -webkit-text-fill-color: #1a1a18 !important;
-      cursor: pointer;
-      text-align: left;
-      -webkit-tap-highlight-color: transparent;
-      transition: opacity 0.2s ease;
-    }
-    .jd-index-grid-link::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
-      height: 1px;
-      background: #1a1a18;
-      transform: scaleX(0);
-      transform-origin: left center;
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
-    }
-    .jd-index-grid-link > span {
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-    }
-    .jd-index-grid-link svg {
-      flex-shrink: 0;
-      opacity: 1;
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
-    }
-    @media (hover: hover) {
-      .jd-index-grid-link:hover::after {
-        transform: scaleX(0.32);
-        opacity: 0.45;
-      }
-      .jd-index-grid-link:hover > span {
-        transform: translate3d(4px, 0, 0);
-      }
-      .jd-index-grid-link:hover svg {
-        transform: scale(1.06);
-      }
-    }
-    .jd-index-grid-link:active::after,
-    .jd-index-grid-link.is-tapped::after {
-      transform: scaleX(1);
-      opacity: 1;
-      transition-duration: 0.22s;
-    }
-    .jd-index-grid-link:active > span,
-    .jd-index-grid-link.is-tapped > span {
-      transform: translate3d(7px, 0, 0);
-    }
-    .jd-index-grid-link:active svg,
-    .jd-index-grid-link.is-tapped svg {
-      transform: translate3d(-2px, 0, 0) scale(1.1);
     }
     .jd-top-nav a,
     .jd-top-nav-works {
@@ -3056,16 +2986,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
 
     <a class="jd-index-contact" href="mailto:info@aatualatalo.com">info@aatualatalo.com</a>
 
-    <button type="button" class="jd-index-grid-link" id="jd-thumbs-btn" aria-controls="jd-thumbs-panel" aria-expanded="false">
-      <span>{lang === 'en' ? 'View series as grid' : 'Selaa sarjaa kuvastona'}</span>
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25">
-        <rect x="1" y="1" width="3.75" height="3.75"></rect>
-        <rect x="7.25" y="1" width="3.75" height="3.75"></rect>
-        <rect x="1" y="7.25" width="3.75" height="3.75"></rect>
-        <rect x="7.25" y="7.25" width="3.75" height="3.75"></rect>
-      </svg>
-    </button>
-
     <ul class="jd-index-list">
       {navItems.map(item => (
         <li>
@@ -3559,7 +3479,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     const slideshow = document.getElementById('jd-slideshow');
     const thumbsPanel = document.getElementById('jd-thumbs-panel');
     const indexBtnBottom = document.getElementById('jd-index-btn-bottom');
-    const thumbsBtn = document.getElementById('jd-thumbs-btn');
     const seriesIndicatorBtn = document.getElementById('jd-series-indicator');
     const brandLink = document.getElementById('jd-brand-link');
     const counterEl = document.getElementById('jd-counter');
@@ -4951,7 +4870,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     const hapticSwitch = document.getElementById('jd-haptic-switch');
     if (hapticLabel) listen(hapticLabel, 'click', e => e.stopPropagation());
     if (hapticSwitch) listen(hapticSwitch, 'click', e => e.stopPropagation());
-    const HAPTIC_TARGETS = '#jd-index-btn-bottom, #jd-index-close-btn, #jd-counter, #jd-thumbs-btn, #jd-thumbs-close-btn, .jd-thumb-global, .jd-index-link, #jd-about-trigger, #jd-works-trigger, #jd-about-close-btn, #jd-about-mobile-back, .jd-lang-toggle, .jd-top-nav a, .jd-index-contact, .jd-thumbs-footer-link, #jd-masters-info-button, #jd-masters-info-close, #jd-filter-toggle, .jd-filter-btn, #jd-brand-link';
+    const HAPTIC_TARGETS = '#jd-index-btn-bottom, #jd-index-close-btn, #jd-counter, #jd-thumbs-close-btn, .jd-thumb-global, .jd-index-link, #jd-about-trigger, #jd-works-trigger, #jd-about-close-btn, #jd-about-mobile-back, .jd-lang-toggle, .jd-top-nav a, .jd-index-contact, .jd-thumbs-footer-link, #jd-masters-info-button, #jd-masters-info-close, #jd-filter-toggle, .jd-filter-btn, #jd-brand-link';
     function triggerHaptic() {
       const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
       if (!isTouchDevice) return;
@@ -5273,7 +5192,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
           if (typeof img.decode === 'function') img.decode().catch(() => {});
         }
       });
-      thumbsBtn?.setAttribute('aria-expanded', 'true');
       seriesIndicatorBtn?.setAttribute('aria-expanded', 'true');
       if (seriesIndicatorBtn?.dataset.labelClose) {
         seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelClose);
@@ -5314,7 +5232,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       clearThumbAnimations();
       
       thumbsOpen = false;
-      thumbsBtn?.setAttribute('aria-expanded', 'false');
       seriesIndicatorBtn?.setAttribute('aria-expanded', 'false');
       if (seriesIndicatorBtn?.dataset.labelOpen) {
         seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelOpen);
@@ -5333,7 +5250,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       if (options.restoreFocus === false) syncOverlayInert();
       else restorePanelFocusIfNoneOpen();
     }
-    thumbsBtn?.addEventListener('click', openThumbsView);
     seriesIndicatorBtn?.addEventListener('click', e => {
       e.stopPropagation();
       if (aboutPanel?.classList.contains('is-open')) {
@@ -5636,12 +5552,12 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
 
     /* Staggered menu entrance & tactile in-menu tap feedback */
     if (indexPanel) {
-      const menuRevealItems = indexPanel.querySelectorAll('.jd-top-nav-links, .jd-index-contact, .jd-index-grid-link, .jd-index-list > li');
+      const menuRevealItems = indexPanel.querySelectorAll('.jd-top-nav-links, .jd-index-contact, .jd-index-list > li');
       menuRevealItems.forEach((el, idx) => {
         el.classList.add('jd-menu-reveal');
         el.style.setProperty('--jd-menu-i', String(Math.min(idx, 14)));
       });
-      const MENU_TAP_SELECTOR = '.jd-index-link, .jd-index-grid-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact';
+      const MENU_TAP_SELECTOR = '.jd-index-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact';
       const tapTimers = new WeakMap();
       function flashMenuTap(el) {
         if (!el) return;
