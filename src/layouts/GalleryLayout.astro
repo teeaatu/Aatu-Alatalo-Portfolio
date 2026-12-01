@@ -556,6 +556,23 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       object-fit: contain !important;
       display: block !important;
     }
+    @media (min-width: 801px) {
+      .jd-slide {
+        padding: 96px 60px 76px;
+        box-sizing: border-box;
+      }
+      .jd-slide img {
+        max-width: 100%;
+        max-height: 100%;
+      }
+      .jd-diptych-slide {
+        padding: 96px clamp(40px, 6vw, 80px) 76px;
+      }
+      .jd-diptych-slide picture,
+      .jd-diptych-slide img {
+        max-height: 100% !important;
+      }
+    }
 
     #jd-masters-info-button {
       position: fixed;
@@ -774,7 +791,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     /* ─── TOP SITE HEADER (3-zone Desktop / 2-zone Mobile) ─ */
     #jd-bottom-nav {
       position: fixed; top: 0; bottom: auto; left: 0; right: 0; width: 100%; height: auto;
-      padding: 15px 32px 0; box-sizing: border-box;
+      padding: 12px 32px 0; box-sizing: border-box;
       background: var(--jd-bg);
       display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
       z-index: 100000; pointer-events: auto; cursor: auto;
@@ -787,7 +804,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       grid-template-columns: 1fr auto 1fr;
       align-items: center !important;
       gap: 1.5rem !important;
-      padding-bottom: 4px;
+      padding-bottom: 7px;
       border-bottom: 1px solid #e6e6e6;
       pointer-events: auto;
     }
@@ -962,8 +979,8 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     }
     .jd-series-grid-icon {
       flex-shrink: 0;
-      margin-left: 0.22rem;
-      opacity: 0.62;
+      margin-left: 0.24rem;
+      opacity: 0.82;
       overflow: visible;
       position: relative;
       top: 0.5px;
@@ -989,8 +1006,8 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       42% { opacity: 0.22; }
     }
     @keyframes jdGridOpenOpacity {
-      0%, 38%, 88%, 100% { opacity: 0.62; }
-      54%, 72% { opacity: 0.98; }
+      0%, 38%, 88%, 100% { opacity: 0.82; }
+      54%, 72% { opacity: 1; }
     }
     @keyframes jdGridOpenTL {
       0%, 38%, 84%, 100% { transform: translate(0, 0) scale(1); }
@@ -1026,41 +1043,41 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       }
       #jd-series-name,
       #jd-counter-cat {
-        animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite;
+        animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s 2;
       }
       .jd-series-count,
       .jd-counter-nums {
-        animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0.16s infinite;
+        animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0.16s 2;
       }
       .jd-series-sep,
       .jd-counter-dot {
-        animation: jdCounterDotWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s infinite;
+        animation: jdCounterDotWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s 2;
       }
       .jd-series-grid-icon,
       .jd-counter-grid {
-        animation: jdGridOpenOpacity 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        animation: jdGridOpenOpacity 3.4s cubic-bezier(0.22, 1, 0.36, 1) 2;
       }
       .jd-series-grid-icon .jd-grid-cell-1,
       .jd-counter-grid .jd-grid-cell-1 {
-        animation: jdGridOpenTL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0s infinite;
+        animation: jdGridOpenTL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0s 2;
       }
       .jd-series-grid-icon .jd-grid-cell-2,
       .jd-counter-grid .jd-grid-cell-2 {
-        animation: jdGridOpenTR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s infinite;
+        animation: jdGridOpenTR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s 2;
       }
       .jd-series-grid-icon .jd-grid-cell-3,
       .jd-counter-grid .jd-grid-cell-3 {
-        animation: jdGridOpenBL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s infinite;
+        animation: jdGridOpenBL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s 2;
       }
       .jd-series-grid-icon .jd-grid-cell-4,
       .jd-counter-grid .jd-grid-cell-4 {
-        animation: jdGridOpenBR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s infinite;
+        animation: jdGridOpenBR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 2;
       }
     }
     @media (hover: hover) {
       .jd-series-indicator:hover .jd-series-grid-icon {
         animation: none;
-        opacity: 0.98;
+        opacity: 1;
       }
     }
     @media (prefers-reduced-motion: no-preference) and (hover: hover) {
@@ -1404,7 +1421,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     }
     .jd-menu-close-btn {
       position: fixed !important;
-      top: 15px !important;
+      top: 12px !important;
       right: 22px !important;
       width: 44px !important;
       height: 44px !important;
@@ -1897,13 +1914,23 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       width: calc(var(--ar, 1.5) * 240px);
       height: 240px;
       max-width: 100%;
+      background: #f6f6f4;
+      transition: background-color 0.35s ease;
+    }
+    .jd-thumb-global.is-loaded,
+    .jd-thumb-global.jd-thumb-text {
+      background: transparent;
     }
     .jd-thumb-global img {
       width: 100%; height: 100%; object-fit: contain; display: block;
-      transition: opacity 0.15s ease-out;
+      opacity: 0;
+      transition: opacity 0.34s ease-out;
     }
-    .jd-thumb-global:hover img { opacity: 0.72; }
-    .jd-thumb-global.is-active img { outline: 2px solid #1a1a18; outline-offset: 4px; }
+    .jd-thumb-global.is-loaded img {
+      opacity: 1;
+    }
+    .jd-thumb-global.is-loaded:hover img { opacity: 0.72; }
+    .jd-thumb-global.is-active img { outline: 1px solid #1a1a18; outline-offset: 5px; }
     .jd-thumbs-footer {
       display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
       margin-top: 3rem; padding-top: 1.25rem;
@@ -1952,8 +1979,12 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         animation: jd-thumb-reveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) var(--thumb-delay, 0ms) both;
       }
     }
-    #jd-thumbs-close-btn {
+    #jd-thumbs-close-btn,
+    #jd-about-close-btn {
       display: none !important;
+    }
+    .jd-about-mobile-back {
+      display: none;
     }
     .jd-counter-back {
       display: none;
@@ -2174,12 +2205,18 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       .jd-top-nav-links { 
         display: flex !important;
         align-items: center !important;
-        gap: 0.85rem !important; 
+        gap: 0.7rem !important; 
         font-size: 0.95rem !important; 
         flex-wrap: nowrap !important;
         white-space: nowrap !important;
       }
+      .jd-top-nav a,
+      .jd-top-nav-works {
+        min-height: 44px !important;
+      }
       .jd-social-icon-link {
+        min-width: 26px !important;
+        min-height: 44px !important;
         padding: 0 !important;
         margin: 0 !important;
       }
@@ -2189,7 +2226,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         border-radius: 0 !important;
         box-shadow: none !important;
         padding: 0 !important;
-        margin: 0 0.55rem !important;
+        margin: 0 0.35rem !important;
         font-size: 0.92rem !important;
       }
       .jd-index-list {
@@ -2324,7 +2361,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       body.index-is-open #jd-hint-arrows,
       body.index-is-open .jd-filter-dropdown-container,
       body.about-is-open #jd-counter, 
-      body.about-is-open #jd-bottom-nav,
       body.about-is-open #jd-hint-arrows, 
       body.about-is-open .jd-filter-dropdown-container {
         opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity 0.3s ease;
@@ -2444,7 +2480,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         max-width: calc(100vw - 100px) !important; 
         padding: 4px 14px !important; 
         position: fixed !important; 
-        bottom: 22px !important; 
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important; 
         left: 50% !important; 
         right: auto !important; 
         transform: translateX(-50%) !important; 
@@ -2498,7 +2534,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         overflow: visible !important;
         position: relative !important;
         top: 1px !important;
-        opacity: 0.62;
+        opacity: 0.82;
         transition: opacity 0.2s ease !important;
       }
       #jd-counter:active .jd-counter-grid {
@@ -2562,10 +2598,43 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       .jd-postcard-map { height: 300px; }
       .jd-about-content {
         flex-direction: column;
-        padding: calc(4.5rem + env(safe-area-inset-top, 0px)) calc(1.75rem + env(safe-area-inset-right, 0px)) calc(3.5rem + env(safe-area-inset-bottom, 0px)) calc(1.75rem + env(safe-area-inset-left, 0px));
+        padding: calc(71px + env(safe-area-inset-top, 0px) + 1.5rem) calc(1.75rem + env(safe-area-inset-right, 0px)) calc(86px + env(safe-area-inset-bottom, 0px)) calc(1.75rem + env(safe-area-inset-left, 0px));
         gap: 2.5rem;
       }
       .jd-about-text h1 { font-size: 2.2rem; }
+      .jd-about-mobile-back {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        z-index: 100000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        border: 0;
+        border-top: 1px solid #e6e6e6;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+        font-family: var(--jd-font);
+        font-size: 0.92rem;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        color: #1a1a18;
+        -webkit-text-fill-color: #1a1a18;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: opacity 0.2s ease;
+      }
+      .jd-about-mobile-back:active {
+        opacity: 0.65;
+      }
+      body.about-is-open .jd-about-mobile-back {
+        display: flex;
+      }
 
       body.thumbs-is-open #jd-counter {
         left: 0 !important;
@@ -2883,7 +2952,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
               <span id="jd-series-name">{catLabel}</span>
               <span class="jd-series-sep" aria-hidden="true">·</span>
               <span id="jd-series-count" class="jd-series-count">1 / {galleryData.length}</span>
-              <svg class="jd-series-grid-icon" aria-hidden="true" width="10.5" height="10.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
+              <svg class="jd-series-grid-icon" aria-hidden="true" width="10.5" height="10.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25">
                 <rect class="jd-grid-cell jd-grid-cell-1" x="1" y="1" width="3.75" height="3.75"></rect>
                 <rect class="jd-grid-cell jd-grid-cell-2" x="7.25" y="1" width="3.75" height="3.75"></rect>
                 <rect class="jd-grid-cell jd-grid-cell-3" x="1" y="7.25" width="3.75" height="3.75"></rect>
@@ -2894,7 +2963,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
               <span class="jd-series-back-label">{lang === 'en' ? 'Back to image' : 'Takaisin kuvaan'}</span>
               <span class="jd-series-sep" aria-hidden="true">·</span>
               <span id="jd-series-back-count" class="jd-series-count-static">1 / {galleryData.length}</span>
-              <svg class="jd-series-frame-icon" aria-hidden="true" width="10.5" height="10.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
+              <svg class="jd-series-frame-icon" aria-hidden="true" width="10.5" height="10.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25">
                 <rect x="1.25" y="1.25" width="9.5" height="9.5"></rect>
               </svg>
             </span>
@@ -2922,13 +2991,13 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
   <!-- Mobile counter (also opens series grid) -->
   <div id="jd-counter" role="button" tabindex="0" aria-controls="jd-thumbs-panel" aria-expanded="false" aria-label={lang === 'fi' ? `${catLabel}, avaa kuvasto` : `${catLabel}, open overview`} data-label-open={lang === 'fi' ? `${catLabel}, avaa kuvasto` : `${catLabel}, open overview`} data-label-close={lang === 'fi' ? 'Takaisin kuvaan, sulje kuvasto' : 'Back to image, close overview'}>
     <div class="jd-counter-top">
-      <span id="jd-counter-cat">{catLabel}</span><span id="jd-counter-rest"><span class="jd-counter-dot" aria-hidden="true">·</span><span class="jd-counter-nums"><span id="jd-counter-num">1</span> / <span id="jd-counter-tot">{galleryData.length}</span></span><svg aria-hidden="true" class="jd-counter-grid" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15"><rect class="jd-grid-cell jd-grid-cell-1" x="1" y="1" width="3.75" height="3.75"></rect><rect class="jd-grid-cell jd-grid-cell-2" x="7.25" y="1" width="3.75" height="3.75"></rect><rect class="jd-grid-cell jd-grid-cell-3" x="1" y="7.25" width="3.75" height="3.75"></rect><rect class="jd-grid-cell jd-grid-cell-4" x="7.25" y="7.25" width="3.75" height="3.75"></rect></svg></span>
+      <span id="jd-counter-cat">{catLabel}</span><span id="jd-counter-rest"><span class="jd-counter-dot" aria-hidden="true">·</span><span class="jd-counter-nums"><span id="jd-counter-num">1</span> / <span id="jd-counter-tot">{galleryData.length}</span></span><svg aria-hidden="true" class="jd-counter-grid" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25"><rect class="jd-grid-cell jd-grid-cell-1" x="1" y="1" width="3.75" height="3.75"></rect><rect class="jd-grid-cell jd-grid-cell-2" x="7.25" y="1" width="3.75" height="3.75"></rect><rect class="jd-grid-cell jd-grid-cell-3" x="1" y="7.25" width="3.75" height="3.75"></rect><rect class="jd-grid-cell jd-grid-cell-4" x="7.25" y="7.25" width="3.75" height="3.75"></rect></svg></span>
     </div>
     <div class="jd-counter-back" aria-hidden="true">
       <span class="jd-counter-back-label">{lang === 'en' ? 'Back to image' : 'Takaisin kuvaan'}</span>
       <span class="jd-counter-dot" aria-hidden="true">·</span>
       <span id="jd-counter-back-nums" class="jd-series-count-static">1 / {galleryData.length}</span>
-      <svg aria-hidden="true" class="jd-counter-frame" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15"><rect x="1.25" y="1.25" width="9.5" height="9.5"></rect></svg>
+      <svg aria-hidden="true" class="jd-counter-frame" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25"><rect x="1.25" y="1.25" width="9.5" height="9.5"></rect></svg>
     </div>
     <div id="jd-counter-place" class="jd-counter-place"></div>
   </div>
@@ -2969,14 +3038,14 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
           {lang === 'fi' ? 'In English' : 'Suomeksi'}
         </a>
         <a href="https://www.instagram.com/teeaatu/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="jd-social-icon-link">
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
             <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
           </svg>
         </a>
         <a href="https://www.linkedin.com/in/aatu-alatalo-b67274304/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="jd-social-icon-link">
-          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
             <rect x="2" y="9" width="4" height="12"></rect>
             <circle cx="4" cy="4" r="2"></circle>
@@ -2989,7 +3058,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
 
     <button type="button" class="jd-index-grid-link" id="jd-thumbs-btn" aria-controls="jd-thumbs-panel" aria-expanded="false">
       <span>{lang === 'en' ? 'View series as grid' : 'Selaa sarjaa kuvastona'}</span>
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25">
         <rect x="1" y="1" width="3.75" height="3.75"></rect>
         <rect x="7.25" y="1" width="3.75" height="3.75"></rect>
         <rect x="1" y="7.25" width="3.75" height="3.75"></rect>
@@ -3158,6 +3227,11 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       </div>
     </div>
   </div>
+
+  <!-- Mobile bottom back bar for About -->
+  <button type="button" id="jd-about-mobile-back" class="jd-about-mobile-back" aria-label={lang === 'en' ? 'Back to gallery' : 'Takaisin galleriaan'}>
+    <span>{lang === 'en' ? '← Back to gallery' : '← Takaisin galleriaan'}</span>
+  </button>
 
   <!-- Top-right close button for About -->
   <button type="button" id="jd-about-close-btn" class="jd-floating-close-btn" onclick="window.closeAboutPanel();" aria-label={lang === 'fi' ? 'Sulje' : 'Close'} title={lang === 'fi' ? 'Sulje' : 'Close'} inert>
@@ -4120,19 +4194,49 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     let wheelCommitting = false;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const wheelStep = 36;
-    const wheelBoundaryStep = 360;
-    const wheelSnapDuration = 640;
+    const wheelBoundaryStep = 150;
+    const wheelSnapDuration = 500;
     const wheelQuietResetMs = 220;
     const wheelSilenceMinAfterAdvanceMs = 260;
-    const wheelLockMinMs = 580;
-    const wheelDiscreteLockMs = 280;
-    const wheelReverseLockMs = 320;
+    const wheelLockMinMs = 300;
+    const wheelDiscreteLockMs = 180;
+    const wheelReverseLockMs = 160;
     const wheelReverseStep = 48;
-    const wheelTailObserveAfterMs = 250;
+    const wheelTailObserveAfterMs = 150;
     const wheelTailMaxDelta = 6;
-    const wheelTailMinMs = 80;
+    const wheelTailMinMs = 50;
     const wheelRenewalMinDelta = 14;
-    const wheelRenewalSamplesNeeded = 3;
+    const wheelRenewalSamplesNeeded = 2;
+    let boundaryPullSlide = null;
+    let boundaryPullTimer = 0;
+
+    function applyBoundaryEdgePull(direction, delta) {
+      const slide = slides[current];
+      if (!slide) return;
+      clearTimeout(boundaryPullTimer);
+      boundaryPullSlide = slide;
+      const pullPx = Math.tanh(Math.abs(delta) / 120) * 24 * -direction;
+      slide.style.transition = 'none';
+      slide.style.transform = `translate3d(${pullPx.toFixed(1)}px, 0, 0)`;
+    }
+
+    function clearBoundaryEdgePull(immediate = false) {
+      if (!boundaryPullSlide) return;
+      const slide = boundaryPullSlide;
+      boundaryPullSlide = null;
+      clearTimeout(boundaryPullTimer);
+      if (immediate) {
+        slide.style.removeProperty('transition');
+        slide.style.removeProperty('transform');
+        return;
+      }
+      slide.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
+      slide.style.transform = 'translate3d(0, 0, 0)';
+      boundaryPullTimer = setTimeout(() => {
+        slide.style.removeProperty('transition');
+        slide.style.removeProperty('transform');
+      }, 300);
+    }
 
     let wheelLocked = false;
     let wheelAxis = null;
@@ -4169,6 +4273,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     function cancelWheelMotion() {
       clearTimeout(wheelIdleTimer);
       wheelIdleTimer = 0;
+      clearBoundaryEdgePull(true);
       resetWheelImageGesture();
       wheelBoundaryRequest = 0;
       restoreWheelSlides();
@@ -4399,6 +4504,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       clearTimeout(wheelIdleTimer);
       wheelIdleTimer = setTimeout(() => {
         wheelIdleTimer = 0;
+        clearBoundaryEdgePull();
         if (performance.now() - lastWheelAdvanceAt >= wheelSilenceMinAfterAdvanceMs) {
           resetWheelImageGesture();
         }
@@ -4439,8 +4545,16 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       }
 
       const threshold = outward ? wheelBoundaryStep : wheelStep;
-      if (Math.abs(wheelDelta) < threshold) return;
+      if (Math.abs(wheelDelta) < threshold) {
+        if (outward && !wheelLocked && !wheelMotion) {
+          applyBoundaryEdgePull(direction, wheelDelta);
+        } else if (!outward) {
+          clearBoundaryEdgePull(true);
+        }
+        return;
+      }
 
+      clearBoundaryEdgePull(!outward);
       wheelDelta = 0;
       wheelLocked = true;
       wheelLockedDirection = direction;
@@ -4486,9 +4600,8 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       const didChangeSlide = idx !== current;
       const isMobile = window.innerWidth <= 800;
       const direction = Math.sign(idx - current) || 1;
-      if (didChangeSlide && !isMobile) {
-        // Keep the existing full-width wheel slide and add the directional
-        // blur/tilt to the photos as the incoming image enters from the edge.
+      if (didChangeSlide && !isMobile && !wheelCommitting) {
+        // Keep wheel browsing as a pure horizontal slide; focus motion runs on click/keyboard changes.
         animatePhotoFocus(outgoingSlide, direction, false, desktopPhotoMotion);
         animatePhotoFocus(slides[idx], direction, true, desktopPhotoMotion);
       }
@@ -4838,7 +4951,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     const hapticSwitch = document.getElementById('jd-haptic-switch');
     if (hapticLabel) listen(hapticLabel, 'click', e => e.stopPropagation());
     if (hapticSwitch) listen(hapticSwitch, 'click', e => e.stopPropagation());
-    const HAPTIC_TARGETS = '#jd-index-btn-bottom, #jd-index-close-btn, #jd-counter, #jd-thumbs-btn, #jd-thumbs-close-btn, .jd-thumb-global, .jd-index-link, #jd-about-trigger, #jd-works-trigger, #jd-about-close-btn, .jd-lang-toggle, .jd-top-nav a, .jd-index-contact, .jd-thumbs-footer-link, #jd-masters-info-button, #jd-masters-info-close, #jd-filter-toggle, .jd-filter-btn, #jd-brand-link';
+    const HAPTIC_TARGETS = '#jd-index-btn-bottom, #jd-index-close-btn, #jd-counter, #jd-thumbs-btn, #jd-thumbs-close-btn, .jd-thumb-global, .jd-index-link, #jd-about-trigger, #jd-works-trigger, #jd-about-close-btn, #jd-about-mobile-back, .jd-lang-toggle, .jd-top-nav a, .jd-index-contact, .jd-thumbs-footer-link, #jd-masters-info-button, #jd-masters-info-close, #jd-filter-toggle, .jd-filter-btn, #jd-brand-link';
     function triggerHaptic() {
       const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
       if (!isTouchDevice) return;
@@ -4974,7 +5087,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       if (aboutCloseBtn) aboutCloseBtn.inert = !aboutOpen;
       if (thumbsPanel) thumbsPanel.inert = !thumbsOpen;
       if (thumbsCloseBtn) thumbsCloseBtn.inert = !thumbsOpen;
-      if (bottomNavEl) bottomNavEl.inert = indexOpen || (aboutOpen && window.innerWidth <= 800);
+      if (bottomNavEl) bottomNavEl.inert = indexOpen;
       if (mastersInfoButton) mastersInfoButton.inert = anyOpen;
       if (jdMain) jdMain.inert = anyOpen;
       if (counterEl) counterEl.inert = indexOpen || aboutOpen;
@@ -5134,6 +5247,17 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       thumbAnimCleanupTimer = setTimeout(clearThumbAnimations, baseDelayMs + (order.length - 1) * stepMs + 1420);
     }
 
+    localThumbs.forEach(thumb => {
+      const img = thumb.querySelector('img');
+      if (!img) { thumb.classList.add('is-loaded'); return; }
+      const markLoaded = () => thumb.classList.add('is-loaded');
+      if (img.complete && img.naturalWidth > 0) markLoaded();
+      else {
+        img.addEventListener('load', markLoaded, { once: true });
+        img.addEventListener('error', markLoaded, { once: true });
+      }
+    });
+
     function openThumbsView() {
       cancelWheelMotion();
       mobileTouch = null;
@@ -5141,6 +5265,14 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       capturePanelReturnFocus();
       
       thumbsOpen = true;
+      localThumbs.forEach(thumb => {
+        if (thumb.classList.contains('is-filtered-out')) return;
+        const img = thumb.querySelector('img');
+        if (img) {
+          img.loading = 'eager';
+          if (typeof img.decode === 'function') img.decode().catch(() => {});
+        }
+      });
       thumbsBtn?.setAttribute('aria-expanded', 'true');
       seriesIndicatorBtn?.setAttribute('aria-expanded', 'true');
       if (seriesIndicatorBtn?.dataset.labelClose) {
@@ -5533,6 +5665,9 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       });
     }
 
+    document.getElementById('jd-about-mobile-back')?.addEventListener('click', () => {
+      if (typeof window.closeAboutPanel === 'function') window.closeAboutPanel();
+    });
     document.getElementById('jd-works-trigger')?.addEventListener('click', () => {
       if (typeof window.closeAboutPanel === 'function') window.closeAboutPanel({ restoreFocus: false });
       if (typeof window.closeIndexPanel === 'function') window.closeIndexPanel();
