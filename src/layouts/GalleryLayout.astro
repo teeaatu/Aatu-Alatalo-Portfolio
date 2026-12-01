@@ -815,6 +815,69 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       color: #1a1a18 !important;
       -webkit-text-fill-color: #1a1a18 !important;
     }
+    .jd-series-states {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+    }
+    .jd-series-state {
+      grid-area: 1 / 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.48rem;
+      white-space: nowrap;
+      transition: opacity 0.32s ease, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+    .jd-series-state-back {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(0, 5px, 0);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+    }
+    body.thumbs-is-open .jd-series-state-default {
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(0, -5px, 0);
+      transition: opacity 0.22s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+    }
+    body.thumbs-is-open .jd-series-state-back {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity 0.36s ease 0.06s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0s;
+    }
+    .jd-series-frame-icon {
+      flex-shrink: 0;
+      margin-left: 0.22rem;
+      opacity: 0.75;
+      position: relative;
+      top: 0.5px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .jd-series-count-static {
+      font-variant-numeric: tabular-nums;
+    }
+    .jd-series-back-label {
+      color: #1a1a18;
+      -webkit-text-fill-color: #1a1a18;
+      transition: opacity 0.2s ease;
+    }
+    @media (hover: hover) {
+      body.thumbs-is-open .jd-series-indicator:hover .jd-series-frame-icon {
+        transform: scale(0.86);
+        opacity: 1;
+      }
+      body.thumbs-is-open .jd-series-indicator:hover .jd-series-back-label {
+        opacity: 0.62;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .jd-series-state {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
     .jd-series-sep {
       opacity: 0.45;
       font-weight: 400;
@@ -1380,15 +1443,14 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       }
     }
     @media (min-width: 801px) {
-      #jd-thumbs-close-btn,
+      #jd-thumbs-close-btn {
+        display: none !important;
+      }
       #jd-about-close-btn {
         top: 15px !important;
         right: 22px !important;
         bottom: auto !important;
         left: auto !important;
-      }
-      body.thumbs-is-open #jd-bottom-nav {
-        display: none !important;
       }
     }
     body.thumbs-is-open #jd-thumbs-close-btn,
@@ -1793,7 +1855,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       z-index: 300; overflow-y: auto; overscroll-behavior: contain;
-      padding: 4.25rem 2.5rem 3.5rem; pointer-events: none;
+      padding: calc(64px + 2.25rem) 2.5rem 3.5rem; scroll-padding-top: 88px; pointer-events: none;
       box-sizing: border-box;
       opacity: 0; visibility: hidden;
       transition: opacity 0.3s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.3s;
@@ -1875,7 +1937,9 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         animation: jd-thumb-reveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) var(--thumb-delay, 0ms) both;
       }
     }
-    body.thumbs-is-open #jd-normal-nav { display: none !important; }
+    @media (max-width: 800px) {
+      body.thumbs-is-open #jd-normal-nav { display: none !important; }
+    }
     body.thumbs-is-open #jd-counter {
       display: none !important;
       opacity: 0 !important;
@@ -2828,16 +2892,28 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       </div>
 
       <div class="jd-header-center">
-        <button type="button" class="jd-bottom-btn jd-series-indicator" id="jd-series-indicator" aria-controls="jd-thumbs-panel" aria-expanded="false" aria-label={lang === 'en' ? `${catLabel}, open overview` : `${catLabel}, avaa kuvasto`}>
-          <span id="jd-series-name">{catLabel}</span>
-          <span class="jd-series-sep" aria-hidden="true">·</span>
-          <span id="jd-series-count" class="jd-series-count">1 / {galleryData.length}</span>
-          <svg class="jd-series-grid-icon" aria-hidden="true" width="10.5" height="10.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
-            <rect class="jd-grid-cell jd-grid-cell-1" x="1" y="1" width="3.75" height="3.75"></rect>
-            <rect class="jd-grid-cell jd-grid-cell-2" x="7.25" y="1" width="3.75" height="3.75"></rect>
-            <rect class="jd-grid-cell jd-grid-cell-3" x="1" y="7.25" width="3.75" height="3.75"></rect>
-            <rect class="jd-grid-cell jd-grid-cell-4" x="7.25" y="7.25" width="3.75" height="3.75"></rect>
-          </svg>
+        <button type="button" class="jd-bottom-btn jd-series-indicator" id="jd-series-indicator" aria-controls="jd-thumbs-panel" aria-expanded="false" aria-label={lang === 'en' ? `${catLabel}, open overview` : `${catLabel}, avaa kuvasto`} data-label-open={lang === 'en' ? `${catLabel}, open overview` : `${catLabel}, avaa kuvasto`} data-label-close={lang === 'en' ? 'Back to image, close overview' : 'Takaisin kuvaan, sulje kuvasto'}>
+          <span class="jd-series-states">
+            <span class="jd-series-state jd-series-state-default">
+              <span id="jd-series-name">{catLabel}</span>
+              <span class="jd-series-sep" aria-hidden="true">·</span>
+              <span id="jd-series-count" class="jd-series-count">1 / {galleryData.length}</span>
+              <svg class="jd-series-grid-icon" aria-hidden="true" width="10.5" height="10.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
+                <rect class="jd-grid-cell jd-grid-cell-1" x="1" y="1" width="3.75" height="3.75"></rect>
+                <rect class="jd-grid-cell jd-grid-cell-2" x="7.25" y="1" width="3.75" height="3.75"></rect>
+                <rect class="jd-grid-cell jd-grid-cell-3" x="1" y="7.25" width="3.75" height="3.75"></rect>
+                <rect class="jd-grid-cell jd-grid-cell-4" x="7.25" y="7.25" width="3.75" height="3.75"></rect>
+              </svg>
+            </span>
+            <span class="jd-series-state jd-series-state-back" aria-hidden="true">
+              <span class="jd-series-back-label">{lang === 'en' ? 'Back to image' : 'Takaisin kuvaan'}</span>
+              <span class="jd-series-sep" aria-hidden="true">·</span>
+              <span id="jd-series-back-count" class="jd-series-count-static">1 / {galleryData.length}</span>
+              <svg class="jd-series-frame-icon" aria-hidden="true" width="10.5" height="10.5" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.15">
+                <rect x="1.25" y="1.25" width="9.5" height="9.5"></rect>
+              </svg>
+            </span>
+          </span>
         </button>
       </div>
 
@@ -3590,7 +3666,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     // Cache gallery references; scrolling only updates changed text and nearby slides.
     const localThumbs = Array.from(document.querySelectorAll(`.jd-thumb-global[data-cat="${categorySlug}"]`));
     const slideImages = slides.map(slide => Array.from(slide.querySelectorAll('img')));
-    const counterUI = Object.fromEntries(['jd-wheel-counter', 'jd-series-count', 'jd-counter-cat', 'jd-counter-num',
+    const counterUI = Object.fromEntries(['jd-wheel-counter', 'jd-series-count', 'jd-series-back-count', 'jd-counter-cat', 'jd-counter-num',
       'jd-counter-tot', 'jd-counter-rest', 'jd-counter-place']
       .map(id => [id, document.getElementById(id)]));
     let displayedIndex = current;
@@ -3820,6 +3896,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       };
       setText('jd-wheel-counter', `${n} / ${visibleTotal}`);
       setText('jd-series-count', `${n} / ${visibleTotal}`);
+      setText('jd-series-back-count', `${n} / ${visibleTotal}`);
       setText('jd-counter-cat', activeSeriesLabel);
       setText('jd-counter-num', n);
       setText('jd-counter-tot', visibleTotal);
@@ -4849,7 +4926,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       if (aboutCloseBtn) aboutCloseBtn.inert = !aboutOpen;
       if (thumbsPanel) thumbsPanel.inert = !thumbsOpen;
       if (thumbsCloseBtn) thumbsCloseBtn.inert = !thumbsOpen;
-      if (bottomNavEl) bottomNavEl.inert = anyOpen;
+      if (bottomNavEl) bottomNavEl.inert = indexOpen || aboutOpen || (thumbsOpen && window.innerWidth <= 800);
       if (mastersInfoButton) mastersInfoButton.inert = anyOpen;
       if (jdMain) jdMain.inert = anyOpen;
       if (counterEl) counterEl.inert = anyOpen;
@@ -4871,6 +4948,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       }
     }
     syncOverlayInert();
+    listen(window, 'resize', () => syncOverlayInert(), { passive: true });
 
     /* Thumbs view */
     function layoutThumbsGrid(force = false) {
@@ -5017,12 +5095,15 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       thumbsOpen = true;
       thumbsBtn?.setAttribute('aria-expanded', 'true');
       seriesIndicatorBtn?.setAttribute('aria-expanded', 'true');
+      if (seriesIndicatorBtn?.dataset.labelClose) {
+        seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelClose);
+      }
       counterEl?.setAttribute('aria-expanded', 'true');
       document.body.classList.add('thumbs-is-open');
       if (cursor) cursor.style.display = 'none';
       document.body.style.cursor = 'auto';
+      thumbsPanel.setAttribute('aria-modal', window.innerWidth <= 800 ? 'true' : 'false');
       thumbsPanel.classList.add('is-open');
-      document.getElementById('jd-normal-nav').style.display = 'none';
       
       if (typeof window.closeIndexPanel === 'function') window.closeIndexPanel({ restoreFocus: false });
       syncOverlayInert();
@@ -5042,7 +5123,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       if (hintArrowsEl) hintArrowsEl.style.opacity = '0';
       const thumbsHeader = document.getElementById('jd-thumbs-header');
       if (thumbsHeader) thumbsHeader.setAttribute('aria-hidden', 'false');
-      thumbsPanel?.focus({ preventScroll: true });
+      if (window.innerWidth <= 800) thumbsPanel?.focus({ preventScroll: true });
     }
     
     function closeThumbsView(options = {}) {
@@ -5052,6 +5133,9 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       thumbsOpen = false;
       thumbsBtn?.setAttribute('aria-expanded', 'false');
       seriesIndicatorBtn?.setAttribute('aria-expanded', 'false');
+      if (seriesIndicatorBtn?.dataset.labelOpen) {
+        seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelOpen);
+      }
       counterEl?.setAttribute('aria-expanded', 'false');
       document.body.classList.remove('thumbs-is-open');
       if ('ontouchstart' in window === false && !window.matchMedia('(pointer: coarse)').matches) {
@@ -5059,7 +5143,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         document.body.style.cursor = 'none';
       }
       thumbsPanel.classList.remove('is-open');
-      document.getElementById('jd-normal-nav').style.display = '';
       
       if (hintArrowsEl) hintArrowsEl.style.opacity = '1';
       const thumbsHeader = document.getElementById('jd-thumbs-header');
@@ -5068,7 +5151,10 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       else restorePanelFocusIfNoneOpen();
     }
     thumbsBtn?.addEventListener('click', openThumbsView);
-    seriesIndicatorBtn?.addEventListener('click', openThumbsView);
+    seriesIndicatorBtn?.addEventListener('click', e => {
+      e.stopPropagation();
+      thumbsOpen ? closeThumbsView() : openThumbsView();
+    });
     brandLink?.addEventListener('click', e => {
       if (categorySlug === 'recent') {
         e.preventDefault();
@@ -5345,7 +5431,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         aboutPanel.classList.remove('is-open');
         document.body.classList.remove('about-is-open');
         const n = document.getElementById('jd-normal-nav');
-        if (n && (!thumbsPanel || !thumbsPanel.classList.contains('is-open'))) n.style.display = '';
+        if (n) n.style.display = '';
         if ('ontouchstart' in window === false && !window.matchMedia('(pointer: coarse)').matches) {
           if (cursor && !document.body.classList.contains('index-is-open') && !thumbsOpen) {
             document.body.style.cursor = 'none';
