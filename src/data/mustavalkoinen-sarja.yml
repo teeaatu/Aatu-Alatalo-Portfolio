@@ -1,3 +1,15 @@
+- kuva: https://media.aatualatalo.com/Photographs/twotones_lappeenranta_2026.webp
+  width: 2100
+  height: 1500
+  otsikko: Two Tones / Kaksi sävyä
+  paikka: Lappeenranta, Finland 2026 / Lappeenranta 2026
+  alt_text: "Two people sit side by side on a bench facing the water in Lappeenranta, one in a light shirt and the other in a dark shirt, framed by a dark railing and a shadowed wall in the foreground."
+- kuva: https://media.aatualatalo.com/Photographs/lapsetainola.webp
+  width: 1500
+  height: 2100
+  otsikko: Untitled / Nimetön
+  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu, Suomi 2026
+  alt_text: "A barefoot toddler walks along a park path while an older child stands by the water beneath a leafy tree."
 - kuva: https://media.aatualatalo.com/Photographs/Katse_muualle_Kemi_2026.webp
   width: 2000
   height: 1500
@@ -46,12 +58,6 @@
   otsikko: Two People / Kaksi ihmistä
   paikka: Finland 2026 / Suomi 2026
   alt_text: "Two young people stand in a crowd amid blurred reflections; one looks left while the other stands behind him."
-- kuva: https://media.aatualatalo.com/Photographs/lapsetainola.webp
-  width: 1500
-  height: 2100
-  otsikko: Untitled / Nimetön
-  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu, Suomi 2026
-  alt_text: "A barefoot toddler walks along a park path while an older child stands by the water beneath a leafy tree."
 - kuva: https://media.aatualatalo.com/Photographs/minaitse.webp
   width: 1500
   height: 1000
