@@ -27,14 +27,38 @@ const {
 
 const activeLang: Lang = lang === 'en' ? 'en' : 'fi';
 const siteUrl = 'https://aatualatalo.com';
-const pageTitle = title || (categoryTitle ? `${categoryTitle} — Aatu Alatalo` : 'Aatu Alatalo | Valokuvaaja');
+const pageTitle = title || (categoryTitle ? `${categoryTitle} — Aatu Alatalo` : (activeLang === 'en' ? 'Aatu Alatalo | Photographer' : 'Aatu Alatalo | Valokuvaaja'));
 const mainDesc = description || getCategoryDescription(categorySlug, activeLang);
+const safeJsonForHtml = (value: unknown) =>
+  JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
 
-const buildResponsiveSrcset = (srcMob: string, src: string, full: string, naturalWidth?: number | null) => {
+const computeVariantWidths = (isRemote: boolean, naturalWidth?: number | null, naturalHeight?: number | null) => {
   const fullW = Math.max(600, Number(naturalWidth) || 3000);
-  const dskW = Math.min(1600, fullW);
-  const mobTarget = srcMob.startsWith('http') ? 600 : 800;
-  const mobW = Math.min(mobTarget, fullW);
+  let dskTarget = 1600;
+  let mobTarget = isRemote ? 600 : 800;
+  if (isRemote && naturalWidth && naturalHeight && naturalWidth < naturalHeight) {
+    const ratio = Number(naturalWidth) / Number(naturalHeight);
+    dskTarget = Math.max(1, Math.round(1600 * ratio));
+    mobTarget = Math.max(1, Math.round(600 * ratio));
+  }
+  return {
+    fullW,
+    dskW: Math.min(dskTarget, fullW),
+    mobW: Math.min(mobTarget, fullW),
+  };
+};
+
+const buildResponsiveSrcset = (
+  srcMob: string,
+  src: string,
+  full: string,
+  naturalWidth?: number | null,
+  naturalHeight?: number | null
+) => {
+  const { fullW, dskW, mobW } = computeVariantWidths(srcMob.startsWith('http'), naturalWidth, naturalHeight);
   const parts = [`${srcMob} ${mobW}w`];
   if (dskW > mobW) parts.push(`${src} ${dskW}w`);
   if (fullW > dskW) parts.push(`${full} ${fullW}w`);
@@ -66,12 +90,12 @@ for (const item of dataset) {
       return {
         src,
         srcAvif,
-        srcset: buildResponsiveSrcset(srcMob, src, full, sub.width),
+        srcset: buildResponsiveSrcset(srcMob, src, full, sub.width, sub.height),
         full,
         thumb: srcMob,
         width: sub.width || null,
         height: sub.height || null,
-        alt: sub.alt_text || '',
+        alt: parseLocalizedField(sub.alt_text || '', activeLang),
       };
     });
     galleryData.push({
@@ -88,18 +112,24 @@ for (const item of dataset) {
       i: jdIdx++,
       src,
       srcAvif,
-      srcset: buildResponsiveSrcset(srcMob, src, full, item.width),
+      srcset: buildResponsiveSrcset(srcMob, src, full, item.width, item.height),
       full,
       thumb: srcMob,
       width: item.width || null,
       height: item.height || null,
-      alt: item.alt_text || '',
+      alt: parseLocalizedField(item.alt_text || '', activeLang),
       title: parseLocalizedField(titleVal, activeLang),
       place: parseLocalizedField(placeVal, activeLang),
       series: item.series || 'all',
     });
   }
 }
+
+const firstMediaSlide = galleryData.find(item => item.type !== 'text');
+const firstLcpImg = firstMediaSlide?.layout === 'diptych' ? firstMediaSlide.images?.[0] : firstMediaSlide;
+const firstLcpSizes = firstMediaSlide?.layout === 'diptych'
+  ? '(max-width: 768px) 100vw, 50vw'
+  : '(max-width: 800px) calc(100vw - 20px), calc(100vw - 120px)';
 
 const hasMap = galleryData.some(item => item.type === 'text' && item.kartta);
 const catLabel = getCategoryLabel(categorySlug, activeLang, categoryTitle);
@@ -197,7 +227,8 @@ const currentUrl = Astro.url.pathname;
 const canonicalUrl = siteUrl + canonicalPath(currentUrl);
 const fiTransUrl = activeLang === 'fi' ? currentUrl : translationUrl;
 const enTransUrl = activeLang === 'en' ? currentUrl : translationUrl;
-const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
+const switchLangUrl = canonicalPath(activeLang === 'fi' ? enTransUrl : fiTransUrl);
+const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 'en' : 'fi');
 ---
 <!DOCTYPE html>
 <html lang={lang} translate="no" class="notranslate">
@@ -326,6 +357,9 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
   <link rel="apple-touch-icon" href="/assets/images/favicon-192x192.png">
 
   <!-- Open Graph -->
+  <meta property="og:site_name" content="Aatu Alatalo">
+  <meta property="og:locale" content={activeLang === 'en' ? 'en_US' : 'fi_FI'}>
+  <meta property="og:locale:alternate" content={activeLang === 'en' ? 'fi_FI' : 'en_US'}>
   <meta property="og:title" content={pageTitle}>
   <meta property="og:description" content={mainDesc}>
   <meta property="og:type" content="website">
@@ -343,7 +377,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
   {translationUrl && <link rel="alternate" hreflang="x-default" href={siteUrl + canonicalPath(enTransUrl)} />}
 
   <!-- Schema.org Structured Data for Google Knowledge Graph & SEO -->
-  <script type="application/ld+json" is:inline set:html={JSON.stringify({
+  <script type="application/ld+json" is:inline set:html={safeJsonForHtml({
     "@context": "https://schema.org",
     "@graph": [
       {
@@ -351,8 +385,10 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         "@id": "https://aatualatalo.com/#person",
         "name": "Aatu Elias Alatalo",
         "alternateName": ["Aatu Alatalo", "Teeaatu"],
-        "jobTitle": "Valokuvaaja",
-        "description": "Suomalainen valokuvaaja ja Hasselblad Masters 2026 -finalisti (Project//21).",
+        "jobTitle": activeLang === 'en' ? "Photographer" : "Valokuvaaja",
+        "description": activeLang === 'en'
+          ? "Finnish photographer and Hasselblad Masters 2026 finalist (Project//21)."
+          : "Suomalainen valokuvaaja ja Hasselblad Masters 2026 -finalisti (Project//21).",
         "url": "https://aatualatalo.com",
         "image": "https://aatualatalo.com/assets/images/aatu-alatalo-valokuvaaja-oulu.jpg",
         "birthDate": "2005-01-25",
@@ -413,7 +449,25 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://media.aatualatalo.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
+  {firstLcpImg && (
+    <link
+      rel="preload"
+      as="image"
+      href={firstLcpImg.src}
+      imagesrcset={firstLcpImg.srcset}
+      imagesizes={firstLcpSizes}
+      fetchpriority="high"
+    />
+  )}
+  <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'"
+  >
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap">
+  </noscript>
   {hasMap && <>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -421,6 +475,10 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
   <style is:global>
     /* ─── RESET ────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
 
     :root {
       color-scheme: light;
@@ -1251,10 +1309,12 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       .jd-slide, body.is-leaving #jd-cursor-custom,
       #jd-index-panel, #jd-index-overlay, #jd-thumbs-panel, .jd-thumbs-inner, .jd-thumbs-header, #jd-about-panel,
       .jd-about-content, .jd-preview-layer, .jd-floating-close-btn,
-      .jd-splash-screen, .jd-splash-inner, .jd-splash-title, .jd-splash-subtitle {
+      .jd-splash-screen, .jd-splash-inner, .jd-splash-title, .jd-splash-subtitle,
+      .jd-text-content, .jd-text-content *, .jd-index-submenu, .jd-index-chevron, .jd-index-link span, .jd-bottom-btn {
         transition: none !important;
         animation: none !important;
       }
+      .jd-bottom-btn:active { transform: none !important; }
       .jd-splash-title, .jd-splash-subtitle {
         opacity: 1 !important;
         filter: none !important;
@@ -2215,7 +2275,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         min-height: 100% !important;
         overflow-x: clip !important;
         overflow-y: auto !important;
-        overscroll-behavior-y: auto !important;
+        overscroll-behavior-y: contain !important;
         scroll-behavior: auto !important;
         scrollbar-width: none;
         scroll-snap-type: y mandatory;
@@ -2226,7 +2286,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         height: auto !important;
         min-height: 100svh !important;
         overflow: visible !important;
-        overscroll-behavior-y: auto !important;
+        overscroll-behavior-y: contain !important;
       }
       html.jd-mobile-panel-open { overflow-y: hidden !important; }
       #jd-main {
@@ -2845,12 +2905,14 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
 
   <!-- Main slideshow area -->
   <main id="jd-main">
+    <h1 class="sr-only">{catLabel} — Aatu Alatalo</h1>
+    <div id="jd-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="jd-slideshow"></div>
   </main>
 
   <!-- Gallery data for JS -->
-  <script id="jd-data" type="application/json" set:html={JSON.stringify(galleryData)}></script>
-  <script id="jd-meta" type="application/json" set:html={JSON.stringify({ catLabel, categorySlug, isEventsCategory, lang })}></script>
+  <script id="jd-data" type="application/json" set:html={safeJsonForHtml(galleryData)}></script>
+  <script id="jd-meta" type="application/json" set:html={safeJsonForHtml({ catLabel, categorySlug, isEventsCategory, lang })}></script>
 
   <!-- Hint arrows -->
   <div id="jd-hint-arrows">
@@ -2954,7 +3016,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
 
   <!-- Index panel -->
   <div id="jd-index-overlay"></div>
-  <nav id="jd-index-panel" aria-label={lang === 'fi' ? 'Päävalikko' : 'Primary'} tabindex="-1" inert>
+  <nav id="jd-index-panel" aria-label={lang === 'fi' ? 'Päävalikko' : 'Primary navigation'} tabindex="-1" inert>
 
     <div class="jd-top-nav">
       <div class="jd-top-nav-links">
@@ -2964,7 +3026,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         <a href="#" role="button" id="jd-about-trigger" onclick="window.closeIndexPanel({ restoreFocus: false }); window.openAboutPanel(); return false;">
           {lang === 'en' ? 'About' : 'Minusta'}
         </a>
-        <a href={switchLangUrl} class="jd-lang-toggle" onclick={`try { localStorage.setItem('userLangChoice','${lang === 'fi' ? 'en' : 'fi'}'); } catch (e) {} this.href = this.pathname + window.location.search + window.location.hash;`}>
+        <a href={switchLangUrl} class="jd-lang-toggle" data-lang-choice={lang === 'fi' ? 'en' : 'fi'} data-cat-label={switchLangCatLabel}>
           {lang === 'fi' ? 'In English' : 'Suomeksi'}
         </a>
         <a href="https://www.instagram.com/teeaatu/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="jd-social-icon-link">
@@ -3071,8 +3133,8 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     <div class="jd-about-content">
       <div class="jd-about-image">
         <picture>
-          <source srcset="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_mobile.webp 600w, /assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp 1200w" type="image/webp" sizes="(max-width:768px) 100vw, 50vw">
-          <img src="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp" alt="Aatu Alatalo - Photographer" loading="lazy" width="1080" height="1440" draggable="false" oncontextmenu="return false;">
+          <source srcset="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_mobile.webp 800w, /assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp 1080w" type="image/webp" sizes="(max-width:768px) 100vw, 50vw">
+          <img src="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp" alt={lang === 'en' ? 'Aatu Alatalo, photographer' : 'Aatu Alatalo, valokuvaaja'} loading="lazy" width="1080" height="1440" draggable="false" oncontextmenu="return false;">
         </picture>
       </div>
       <div class="jd-about-text">
@@ -3114,7 +3176,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
             </li>
           </ul>
           <a href="https://www.hasselblad.com/inspiration/masters/2026/" target="_blank" rel="noopener noreferrer" class="jd-about-badge-link" aria-label="Hasselblad Masters 2026 Finalist">
-            <img src="/assets/thumbnails/badge_desktop.webp" alt="Hasselblad Masters 2026 Finalist" class="jd-about-badge-img" loading="lazy" width="128" height="106" />
+            <img src="/assets/thumbnails/badge_mobile.webp" alt="Hasselblad Masters 2026 Finalist" class="jd-about-badge-img" loading="lazy" width="128" height="106" />
             <div class="jd-about-badge-text">
               <span class="jd-about-badge-title">Hasselblad Masters 2026</span>
               <span class="jd-about-badge-sub">
@@ -3178,7 +3240,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
   </div>
 
   <!-- Current series overview (justified contact sheet) -->
-  <div id="jd-thumbs-panel" role="dialog" aria-modal="true" aria-label={catLabel || (lang === 'en' ? 'Thumbs' : 'Kuvasto')} tabindex="-1" inert>
+  <div id="jd-thumbs-panel" role="dialog" aria-modal="true" aria-label={catLabel || (lang === 'en' ? 'Thumbnails' : 'Kuvasto')} tabindex="-1" inert>
     <div class="jd-thumbs-inner">
       <div class="jd-thumbs-section" id={`jd-thumbs-section-${categorySlug}`}>
         <div class="jd-thumbs-section-title">
@@ -3203,17 +3265,18 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
             const paths = resolveImagePaths(mediaItem.kuva);
             const ar = (mediaItem.width && mediaItem.height) ? (mediaItem.width / mediaItem.height) : 1.5;
             const arStr = ar.toFixed(4);
+            const thumbWidths = computeVariantWidths(paths.srcMob.startsWith('http'), mediaItem.width, mediaItem.height);
             return (
               <div class="jd-thumb-global" role="button" tabindex="0" data-cat={categorySlug} data-cat-label={catLabel} data-key={itemKey} data-idx={idx} data-ar={arStr} style={`--ar:${arStr}`} data-url={`${currentCatUrl}#img-${idx}`}>
                 <img
                   src={paths.srcMob}
-                  srcset={`${paths.srcMob} 600w, ${paths.src} 1600w`}
+                  srcset={`${paths.srcMob} ${thumbWidths.mobW}w, ${paths.src} ${thumbWidths.dskW}w`}
                   sizes="(max-width: 800px) 50vw, 25vw"
                   width={mediaItem.width || undefined}
                   height={mediaItem.height || undefined}
                   loading="lazy"
                   decoding="async"
-                  alt={mediaItem.alt_text || ''}
+                  alt={parseLocalizedField(mediaItem.alt_text || '', activeLang)}
                 >
               </div>
             );
@@ -3236,7 +3299,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
   </div>
 
   <!-- Top-right close button for Kuvasto (Thumbs) -->
-  <button type="button" id="jd-thumbs-close-btn" class="jd-floating-close-btn" onclick="if(typeof closeThumbsView==='function')closeThumbsView();" aria-label={lang === 'fi' ? 'Sulje kuvasto' : 'Close overview'} title={lang === 'fi' ? 'Sulje kuvasto' : 'Close overview'} inert>
+  <button type="button" id="jd-thumbs-close-btn" class="jd-floating-close-btn" aria-label={lang === 'fi' ? 'Sulje kuvasto' : 'Close overview'} title={lang === 'fi' ? 'Sulje kuvasto' : 'Close overview'} inert>
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square">
       <line x1="2" y1="2" x2="16" y2="16"></line>
       <line x1="16" y1="2" x2="2" y2="16"></line>
@@ -3561,7 +3624,9 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
                   bounds.extend(coords);
                   const marker = L.marker(coords, { icon: dotIcon }).addTo(map);
                   if (pt.nimi) {
-                    marker.bindTooltip(pt.nimi, {
+                    const tooltipSpan = document.createElement('span');
+                    tooltipSpan.textContent = String(pt.nimi);
+                    marker.bindTooltip(tooltipSpan, {
                       permanent: true,
                       direction: 'top',
                       className: 'jd-map-tooltip',
@@ -3612,20 +3677,25 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     function buildSlidePicture(imgData, slideIndex, sizes) {
       const picture = document.createElement('picture');
 
-      // 1. Retina-näytöille & suurille näytöille alkuperäinen master-tiedosto.
-      const retinaSrc = document.createElement('source');
-      retinaSrc.type = getImageMimeType(imgData.full);
-      retinaSrc.media = '(min-width: 1600px), (-webkit-min-device-pixel-ratio: 1.5) and (min-width: 801px)';
-      retinaSrc.srcset = imgData.full;
-      picture.appendChild(retinaSrc);
-
-      // 2. Tavallisille desktop-näytöille (ei-retina, 801-1599px) 1600px AVIF.
+      // 1. Ensisijaisesti 1600px AVIF työpöytäikkunoille (diptyykeissä 50vw riittää myös suurilla näytöillä).
       if (imgData.srcAvif) {
         const avifSrc = document.createElement('source');
         avifSrc.type = 'image/avif';
-        avifSrc.media = '(min-width: 801px)';
+        const isDiptych = String(sizes || '').includes('50vw');
+        avifSrc.media = isDiptych ? '(min-width: 801px)' : '(min-width: 801px) and (max-width: 1919px)';
         avifSrc.srcset = imgData.srcAvif;
         picture.appendChild(avifSrc);
+      }
+
+      // 2. Todella suurille >=1920px näytöille (tai jos AVIF puuttuu) master-tiedosto.
+      if (imgData.full) {
+        const retinaSrc = document.createElement('source');
+        retinaSrc.type = getImageMimeType(imgData.full);
+        retinaSrc.media = imgData.srcAvif
+          ? '(min-width: 1920px)'
+          : '(min-width: 1600px), (-webkit-min-device-pixel-ratio: 1.5) and (min-width: 801px)';
+        retinaSrc.srcset = imgData.full;
+        picture.appendChild(retinaSrc);
       }
 
       // 3. Fallback & mobiililaitteet: selaimen valitsema WebP-koko.
@@ -3946,6 +4016,16 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       setText('jd-counter-back-nums', `${n} / ${visibleTotal}`);
       setText('jd-counter-place', caption);
       if (counterUI['jd-counter-place']) counterUI['jd-counter-place'].style.display = caption ? 'block' : 'none';
+      const liveStatusEl = document.getElementById('jd-live-status');
+      if (liveStatusEl && document.body.classList.contains('user-has-interacted')) {
+        const item = data[index];
+        const desc = item?.type === 'text'
+          ? (item.title || '')
+          : (item?.layout === 'diptych'
+            ? item.images?.map(im => im.alt).filter(Boolean).join('. ')
+            : (item?.alt || item?.title || ''));
+        liveStatusEl.textContent = [ `${activeSeriesLabel} ${n} / ${visibleTotal}`, place, desc ].filter(Boolean).join('. ');
+      }
     }
     const initialSeriesParam = isEventsCategory ? new URLSearchParams(window.location.search).get('series') : null;
     if (initialSeriesParam && uniqueSeries.includes(initialSeriesParam)) {
@@ -4034,6 +4114,14 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target.closest('a');
       if (link && link.href) {
+        if (link.classList.contains('jd-lang-toggle')) {
+          const langChoice = link.getAttribute('data-lang-choice');
+          if (langChoice === 'fi' || langChoice === 'en') {
+            try { localStorage.setItem('userLangChoice', langChoice); } catch (err) {}
+          }
+          const preservedUrl = new URL(link.href, window.location.origin);
+          link.href = preservedUrl.pathname + window.location.search + window.location.hash;
+        }
         if (isEventsCategory && link.classList.contains('jd-index-sublink')) return;
         const urlObj = new URL(link.href, window.location.origin);
         if (urlObj.origin === window.location.origin && !link.hasAttribute('download') && link.target !== '_blank') {
@@ -4529,6 +4617,16 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       current = idx;
       if (slides[current]) slides[current].classList.add('active');
       if (localThumbs[current]) localThumbs[current].classList.add('is-active');
+      slides.forEach((slide, i) => {
+        if (!isMobile) {
+          const isActiveSlide = i === current;
+          slide.inert = !isActiveSlide;
+          slide.setAttribute('aria-hidden', isActiveSlide ? 'false' : 'true');
+        } else {
+          slide.inert = false;
+          slide.setAttribute('aria-hidden', 'false');
+        }
+      });
       displayedIndex = idx;
       updateCounter(idx);
       if (window.history && window.history.replaceState) {
@@ -4568,6 +4666,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       });
     }
     function scheduleMobileGeometry() {
+      if ((window.visualViewport?.scale ?? 1) > 1.02) return;
       if (!mobileGeometryFrame) mobileGeometryFrame = requestAnimationFrame(() => {
         rebuildMobileCentres();
         if (mobileScrollReady) { syncMobileSlide(); scheduleMobileSettle(); }
@@ -4595,7 +4694,8 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     function mobileScrollBlocked() {
       return !mobileScrollReady || window.innerWidth > 800 || !mobileCentres.length
         || document.documentElement.classList.contains('jd-splash-active')
-        || document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving');
+        || document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')
+        || Boolean(mastersInfo?.open);
     }
     function clearMobilePhotoFocus() {
       mobilePhotoFocusImages.forEach(img => {
@@ -4760,7 +4860,11 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       const finger = e.touches[0];
       touchStartX = finger.clientX; touchStartY = finger.clientY;
       touchStartTime = Date.now(); hasSwiped = false; swipeIntentDetermined = false;
-      if (touchStartX < 30) return;
+      if (touchStartX < 30) {
+        touchGestureIgnored = true;
+        hasSwiped = true;
+        return;
+      }
       document.body.classList.add('user-has-interacted');
       if (window.innerWidth <= 800 && touchStartX < window.innerWidth - 30
         && !document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')
@@ -4823,7 +4927,9 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       }
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-      if (Math.abs(dx) > 45 && Math.abs(dx) > dy && !document.body.classList.contains('index-is-open')) {
+      if (Math.abs(dx) > 45 && Math.abs(dx) > dy
+        && !document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')
+        && !mastersInfo?.open) {
         dx < 0 ? goToRelative(1) : goToRelative(-1);
       }
     }, { passive: true });
@@ -4853,7 +4959,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       document.body.classList.add('user-has-interacted');
       if (thumbsOpen) return;
 
-      const isTouchOrMobile = window.innerWidth <= 800 || ('ontouchstart' in window);
+      const isTouchOrMobile = window.innerWidth <= 800 || !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       if (isTouchOrMobile) {
         if (e.clientX < window.innerWidth * 0.38) {
           goToRelative(-1);
@@ -4910,6 +5016,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
     listen(document, 'keydown', e => {
       if (thumbsOpen && e.key === 'Escape') { closeThumbsView(); return; }
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey
+        || document.documentElement.classList.contains('jd-splash-active')
         || document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')) return;
       if (e.target instanceof Element && e.target.closest('dialog[open], input, textarea, select, [contenteditable]')) return;
 
@@ -4940,7 +5047,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
 
     /* Cursor Physics (Instant) */
     const cursorArrow = document.getElementById('jd-cursor-arrow');
-    const isFinePointerDesktop = !('ontouchstart' in window) && !window.matchMedia('(pointer: coarse)').matches;
+    const isFinePointerDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 800;
     if (!isFinePointerDesktop) {
       if (cursor) cursor.style.display = 'none';
       document.body.style.cursor = 'auto';
@@ -5136,7 +5243,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       animatedThumbs = [];
     }
 
-    function animateVisibleThumbs() {
+    function animateVisibleThumbs(anchorThumb = null) {
       clearThumbAnimations();
       if (reducedMotion.matches || !thumbsPanel) return;
       const viewportH = window.innerHeight || document.documentElement.clientHeight || 900;
@@ -5146,24 +5253,43 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         const thumb = thumbs[i];
         const rect = thumb.getBoundingClientRect();
         if (rect.bottom > 0 && rect.top < viewportH + 40) {
-          visible.push(thumb);
-          if (visible.length >= 16) break;
+          visible.push({ el: thumb, rect });
+          if (visible.length >= 24) break;
         }
       }
       if (!visible.length) return;
-      const order = visible.slice();
-      for (let i = order.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [order[i], order[j]] = [order[j], order[i]];
+
+      let ordered = visible;
+      if (anchorThumb) {
+        const anchorRect = anchorThumb.getBoundingClientRect();
+        const ax = anchorRect.left + anchorRect.width / 2;
+        const ay = anchorRect.top + anchorRect.height / 2;
+        ordered = visible.slice().sort((a, b) => {
+          if (a.el === anchorThumb) return -1;
+          if (b.el === anchorThumb) return 1;
+          const da = Math.hypot(
+            (a.rect.left + a.rect.width / 2) - ax,
+            (a.rect.top + a.rect.height / 2) - ay
+          );
+          const db = Math.hypot(
+            (b.rect.left + b.rect.width / 2) - ax,
+            (b.rect.top + b.rect.height / 2) - ay
+          );
+          return da - db;
+        });
       }
-      const baseDelayMs = 140;
-      const stepMs = 125;
-      order.forEach((thumb, i) => {
-        thumb.style.setProperty('--thumb-delay', `${baseDelayMs + i * stepMs}ms`);
-        thumb.classList.add('thumb-animate');
+
+      let maxDelayMs = 0;
+      ordered.forEach((item, i) => {
+        const delayMs = anchorThumb
+          ? (item.el === anchorThumb ? 0 : Math.min(2600, 220 + (i - 1) * 140))
+          : Math.min(2600, 180 + i * 140);
+        if (delayMs > maxDelayMs) maxDelayMs = delayMs;
+        item.el.style.setProperty('--thumb-delay', `${delayMs}ms`);
+        item.el.classList.add('thumb-animate');
       });
-      animatedThumbs = order;
-      thumbAnimCleanupTimer = setTimeout(clearThumbAnimations, baseDelayMs + (order.length - 1) * stepMs + 1420);
+      animatedThumbs = ordered.map(item => item.el);
+      thumbAnimCleanupTimer = setTimeout(clearThumbAnimations, maxDelayMs + 1420);
     }
 
     localThumbs.forEach(thumb => {
@@ -5184,14 +5310,17 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       capturePanelReturnFocus();
       
       thumbsOpen = true;
-      localThumbs.forEach(thumb => {
-        if (thumb.classList.contains('is-filtered-out')) return;
-        const img = thumb.querySelector('img');
+      const selected = window.innerWidth <= 800 ? mobileNavigationIndex() : current;
+      const visibleLocalThumbs = Array.from(localThumbs).filter(t => !t.classList.contains('is-filtered-out'));
+      const eagerStart = Math.max(0, selected - 6);
+      const eagerEnd = Math.min(visibleLocalThumbs.length, selected + 11);
+      for (let i = eagerStart; i < eagerEnd; i++) {
+        const img = visibleLocalThumbs[i]?.querySelector('img');
         if (img) {
           img.loading = 'eager';
           if (typeof img.decode === 'function') img.decode().catch(() => {});
         }
-      });
+      }
       seriesIndicatorBtn?.setAttribute('aria-expanded', 'true');
       if (seriesIndicatorBtn?.dataset.labelClose) {
         seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelClose);
@@ -5210,21 +5339,21 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       syncOverlayInert();
       layoutThumbsGrid(true);
       thumbsPanel.scrollTop = 0;
+      let currentThumb = null;
       const currentCatSection = document.getElementById(`jd-thumbs-section-${categorySlug}`);
       if (currentCatSection) {
-        const selected = window.innerWidth <= 800 ? mobileNavigationIndex() : current;
-        const currentThumb = currentCatSection.querySelectorAll('.jd-thumb-global')[selected];
+        currentThumb = currentCatSection.querySelectorAll('.jd-thumb-global')[selected] || null;
         if (currentThumb) {
           document.querySelectorAll('.jd-thumb-global.is-active').forEach(el => el.classList.remove('is-active'));
           currentThumb.classList.add('is-active');
-          if (selected > 0) currentThumb.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+          if (selected > 0) currentThumb.scrollIntoView({ block: 'center', behavior: 'auto' });
         }
       }
-      animateVisibleThumbs();
+      animateVisibleThumbs(currentThumb);
       if (hintArrowsEl) hintArrowsEl.style.opacity = '0';
       const thumbsHeader = document.getElementById('jd-thumbs-header');
       if (thumbsHeader) thumbsHeader.setAttribute('aria-hidden', 'false');
-      if (window.innerWidth <= 800) thumbsPanel?.focus({ preventScroll: true });
+      thumbsPanel?.focus({ preventScroll: true });
     }
     
     function closeThumbsView(options = {}) {
@@ -5439,8 +5568,6 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
             setPreviewImage(targetSrc);
           }, 80);
         }
-        const href = link.getAttribute('href');
-        if (href) prefetchPage(href);
       }
 
       indexLinks.forEach(link => {
@@ -5518,6 +5645,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
       capturePanelReturnFocus();
       if (thumbsOpen) closeThumbsView({ restoreFocus: false });
       if (aboutPanel) {
+        aboutPanel.setAttribute('aria-modal', window.innerWidth <= 800 ? 'true' : 'false');
         aboutPanel.classList.add('is-open');
         document.body.classList.add('about-is-open');
         if (seriesIndicatorBtn?.dataset.labelAboutClose) {
@@ -5526,7 +5654,7 @@ const switchLangUrl = activeLang === 'fi' ? enTransUrl : fiTransUrl;
         if (cursor) cursor.style.opacity = '0';
         document.body.style.cursor = 'auto';
         syncOverlayInert();
-        if (window.innerWidth <= 800) aboutPanel.focus({ preventScroll: true });
+        aboutPanel.focus({ preventScroll: true });
       }
     };
     window.closeAboutPanel = function(options = {}) {
