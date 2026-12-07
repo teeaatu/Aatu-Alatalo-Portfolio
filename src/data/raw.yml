@@ -3,13 +3,22 @@
   height: 2000
   otsikko: Saga / Saga
   paikka: Oulu, Finland 2026 / Oulu 2026
-  alt_text: A young woman in a brown V-neck top, dark jeans, and a small cross necklace standing against a dark background, illuminated by warm directional light from the left. / Nuori nainen ruskeassa V-aukkoisessa paidassa, tummissa farkuissa ja pienessä ristikaulakorussa seisoo tummaa taustaa vasten vasemmalta tulevassa lämpimässä valossa.
+  alt_text: A young woman in a brown V-neck top, dark jeans, and a small cross
+    necklace standing against a dark background, illuminated by warm directional
+    light from the left. / Nuori nainen ruskeassa V-aukkoisessa paidassa,
+    tummissa farkuissa ja pienessä ristikaulakorussa seisoo tummaa taustaa
+    vasten vasemmalta tulevassa lämpimässä valossa.
 - kuva: https://media.aatualatalo.com/Photographs/juha_oamk__2026.webp
   width: 1500
   height: 2000
   otsikko: Portrait of Juha / Juha
   paikka: Oulu, Finland 2026 / Oulu 2026
-  alt_text: A bald, bearded man in a black buttoned shirt looking slightly to the side against a grey studio backdrop, his face and brown-grey beard illuminated by light from the right. / Kalju, tuuheapartainen mies mustassa napitetussa paidassa katsoo hieman sivulle harmaata studiotaustaa vasten. Hänen kasvonsa ja ruskeanharmaa partansa piirtyvät esiin oikealta tulevassa valossa.
+  alt_text: A bald, bearded man in a black buttoned shirt looking slightly to the
+    side against a grey studio backdrop, his face and brown-grey beard
+    illuminated by light from the right. / Kalju, tuuheapartainen mies mustassa
+    napitetussa paidassa katsoo hieman sivulle harmaata studiotaustaa vasten.
+    Hänen kasvonsa ja ruskeanharmaa partansa piirtyvät esiin oikealta tulevassa
+    valossa.
 - kuva: https://media.aatualatalo.com/Photographs/hanna_hotellilasaretti_oulu_2026.webp?v=1
   width: 1500
   height: 2100
@@ -18,14 +27,37 @@
   alt_text: A black and white portrait of a woman in a dark dress, seated and
     looking over her shoulder toward the camera.
   pinned: true
+- kuva: MG_9039.jpg
+  width: 1500
+  height: 1125
+  otsikko: Ronja in the Field / Ronja pellolla
+  paikka: Tyrnävä, Finland 2025
+  alt_text: A black and white portrait of a young person outdoors. A light leak or
+    lens flare partially covers their face. They look to the side, standing
+    between an open field and a bare bush.
+  pinned: true
+- kuva: https://media.aatualatalo.com/Photographs/unto_valikatto.webp
+  width: 2250
+  height: 3000
+  otsikko: Unto Välikatto (Hannu Suorsa)
+  paikka: Piippola, Finland 2026
+  alt_text: A seated man in a bowler hat looks to his left against a dark background.
+- kuva: DSC2284.jpg
+  width: 3024
+  height: 4536
+  otsikko: Graduate Portrait / Ylioppilas
+  paikka: Oulu, Finland 2025
+  alt_text: A recent graduate in a dark suit and Finnish graduation cap stands on
+    a muddy path beneath bare trees and power lines.
+  pinned: true
 - kuva: https://media.aatualatalo.com/Photographs/kaijonharju.webp
   width: 2000
   height: 1500
   otsikko: Kaijonharju Hoods
   paikka: Oulu, Finland 2026
-  alt_text: A red-bearded man in a green beanie and olive jacket standing on a paved
-    square in front of a weathered brick building with teal pillars and graffiti in
-    Kaijonharju, Oulu. Other people pass in the background.
+  alt_text: A red-bearded man in a green beanie and olive jacket standing on a
+    paved square in front of a weathered brick building with teal pillars and
+    graffiti in Kaijonharju, Oulu. Other people pass in the background.
   pinned: true
 - kuva: NeaYO.jpg
   width: 3000
@@ -33,44 +65,24 @@
   otsikko: Nea, Graduate / Nea Ylioppilas
   paikka: Oulu, Ainolanpuisto, Finland 2026
   alt_text: Close-up portrait of a person wearing a traditional Finnish graduation
-    cap (Ylioppilaslakki) and a black outfit, standing outdoors. In the background,
-    the Oulu dam is visible in soft focus, situated near the subject
+    cap (Ylioppilaslakki) and a black outfit, standing outdoors. In the
+    background, the Oulu dam is visible in soft focus, situated near the subject
   pinned: true
-- kuva: MG_9039.jpg
-  width: 1500
-  height: 1125
-  otsikko: Ronja in the Field / Ronja pellolla
-  paikka: Tyrnävä, Finland 2025
-  alt_text: A black and white portrait of a young person outdoors. A light leak or
-    lens flare partially covers their face. They look to the side, standing between
-    an open field and a bare bush.
-  pinned: true
-- kuva: https://media.aatualatalo.com/Photographs/unto_valikatto.webp
-  width: 2250
-  height: 3000
-  otsikko: Unto Välikatto (Hannu Suorsa)
-  paikka: Piippola, Finland 2026
-  alt_text: "A seated man in a bowler hat looks to his left against a dark background."
 - kuva: potret1.jpg
   width: 1500
   height: 2000
   otsikko: Portrait of Viljami / Viljami
   paikka: Ylivieska, Finland 2026
   alt_text: Black and white studio portrait of a young man with glasses wearing a
-    dark knitted sweater. He looks to his right, lit by strong side lighting against
-    a black background.
+    dark knitted sweater. He looks to his right, lit by strong side lighting
+    against a black background.
   pinned: true
 - kuva: Leila.jpg
   width: 1500
   height: 1000
   otsikko: Leila Palmu at the Torikatu Gallery / Leila Palmu Torikadun galleriassa
   paikka: Oulu, Finland 2025
-  alt_text: "Leila Palmu sits on a wooden stool in the Torikatu gallery in Oulu. Evening light falls across the wooden floor and her pink sweater; paintings hang behind her."
-  pinned: true
-- kuva: DSC2284.jpg
-  width: 3024
-  height: 4536
-  otsikko: Graduate Portrait / Ylioppilas
-  paikka: Oulu, Finland 2025
-  alt_text: "A recent graduate in a dark suit and Finnish graduation cap stands on a muddy path beneath bare trees and power lines."
+  alt_text: Leila Palmu sits on a wooden stool in the Torikatu gallery in Oulu.
+    Evening light falls across the wooden floor and her pink sweater; paintings
+    hang behind her.
   pinned: true

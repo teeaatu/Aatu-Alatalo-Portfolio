@@ -3,153 +3,178 @@
   height: 1500
   otsikko: Two Tones / Kaksi sävyä
   paikka: Lappeenranta, Finland 2026 / Lappeenranta 2026
-  alt_text: "Two people sit side by side on a bench facing the water in Lappeenranta, one in a light shirt and the other in a dark shirt, framed by a dark railing and a shadowed wall in the foreground."
+  alt_text: Two people sit side by side on a bench facing the water in
+    Lappeenranta, one in a light shirt and the other in a dark shirt, framed by
+    a dark railing and a shadowed wall in the foreground.
 - kuva: https://media.aatualatalo.com/Photographs/lapsetainola.webp
   width: 1500
   height: 2100
   otsikko: Untitled / Nimetön
   paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu, Suomi 2026
-  alt_text: "A barefoot toddler walks along a park path while an older child stands by the water beneath a leafy tree."
+  alt_text: A barefoot toddler walks along a park path while an older child stands
+    by the water beneath a leafy tree.
 - kuva: https://media.aatualatalo.com/Photographs/Katse_muualle_Kemi_2026.webp
   width: 2000
   height: 1500
   otsikko: Looking Away / Katse muualle
   paikka: Kemi, Finland 2026 / Kemi 2026
-  alt_text: "In Kemi, a younger person in a dark jacket and an older person in a light coat and cap stand at a street corner, looking in different directions."
+  alt_text: In Kemi, a younger person in a dark jacket and an older person in a
+    light coat and cap stand at a street corner, looking in different
+    directions.
 - kuva: https://media.aatualatalo.com/Photographs/Pysakointihalli_OULU_2026.webp
   width: 2100
   height: 1500
   otsikko: Parking Garage / Pysäköintihalli
   paikka: Oulu, Finland 2026 / Oulu 2026
-  alt_text: "A young man in a denim jacket, jeans, leather boots, and a headscarf sits against the tiled wall of a parking garage in Oulu."
+  alt_text: A young man in a denim jacket, jeans, leather boots, and a headscarf
+    sits against the tiled wall of a parking garage in Oulu.
 - kuva: https://media.aatualatalo.com/Photographs/kaksikko_helsinki_2026.webp
   width: 1500
   height: 2000
   otsikko: The Duo / Kaksikko
   paikka: Helsinki, Finland 2026 / Helsinki 2026
-  alt_text: "Two figures stand on the fog-covered steps of Helsinki Cathedral beneath a streetlamp."
+  alt_text: Two figures stand on the fog-covered steps of Helsinki Cathedral
+    beneath a streetlamp.
 - kuva: https://media.aatualatalo.com/Photographs/nuoriso_2026_piippola.webp
   width: 2000
   height: 1500
   otsikko: Youth in the Underpass / Nuoriso alikulkutunnelissa
   paikka: Piippola, Finland 2026 / Piippola 2026
-  alt_text: "A road-damage warning sign stands in a concrete underpass, where a group of young people appear as silhouettes."
-- kuva: https://media.aatualatalo.com/Photographs/kaksi_kissaa_punkaharju.webp
-  width: 2100
-  height: 1500
-  otsikko: Two Cats in the Window / Kaksi kissaa ikkunassa
-  paikka: Punkaharju, Finland 2026 / Punkaharju 2026
-  alt_text: "Two white cats look out through an open window of a traditional wooden house in Punkaharju, framed by leaves."
-- kuva: https://media.aatualatalo.com/Photographs/Koli_2026.webp
-  width: 1500
-  height: 2100
-  otsikko: Koli / Koli
-  paikka: Koli National Park, Finland 2026 / Kolin kansallispuisto 2026
-  alt_text: "A pine tree and three people stand on the rocky summit of Koli beneath a cloudy sky."
-- kuva: https://media.aatualatalo.com/Photographs/Sabrina.webp
-  width: 2100
-  height: 1500
-  otsikko: Sabrina / Sabrina
-  paikka: Helsinki, Finland 2026 / Helsinki 2026
-  alt_text: "A small child sits in a stroller on a wet cobblestone street in Helsinki, with a railing in the foreground and the Sabrina shop behind."
-- kuva: https://media.aatualatalo.com/Photographs/Kaksiihmista.webp
-  width: 2249
-  height: 1500
-  otsikko: Two People / Kaksi ihmistä
-  paikka: Finland 2026 / Suomi 2026
-  alt_text: "Two young people stand in a crowd amid blurred reflections; one looks left while the other stands behind him."
-- kuva: https://media.aatualatalo.com/Photographs/minaitse.webp
-  width: 1500
-  height: 1000
-  otsikko: Self-portrait / Minä itse
-  paikka: Finland 2025 / Suomi 2025
-  alt_text: "A person holding a camera appears in a slatted mirror, with tree prints and papers around the reflection."
-- kuva: https://media.aatualatalo.com/Photographs/kirjastomies.webp
-  width: 2250
-  height: 1500
-  otsikko: Man in the Library Staircase / Mies kirjaston portaikossa
-  paikka: Oulu, Finland 2026 / Oulu, Suomi 2026
-  alt_text: "A man stands on a modern library staircase in Oulu, framed by geometric lines and contrasting light."
-- kuva: https://media.aatualatalo.com/Photographs/poznan.webp
-  width: 2250
-  height: 1500
-  otsikko: Walking / Kävely
-  paikka: Poznan, Poland 2023 / Poznan, Puola 2023
-  alt_text: "A person in a dark coat walks along a paved sidewalk, seen from a low angle."
-- kuva: https://media.aatualatalo.com/Photographs/rajapintahelsinki.webp
-  width: 2100
-  height: 1500
-  otsikko: Untitled / Nimetön
-  paikka: Helsinki Central Railway Station 2026 / Helsinki päärautatieasema 2026
-  alt_text: "A blonde woman checks her phone beside a textured stone wall in Helsinki."
-  pinned: true
-- kuva: https://media.aatualatalo.com/Photographs/nainenkahvilassa.webp
-  width: 2000
-  height: 3000
-  otsikko: Woman in a Café / Nainen kahvilassa
-  paikka: Huovinen Bakery, Railway Station, Oulu 2026 / Huovisen leipomo rautatieasema, Oulu 2026
-  alt_text: "A young woman sits in a café with a mug and tray, against patterned wallpaper and wooden paneling."
-  pinned: true
+  alt_text: A road-damage warning sign stands in a concrete underpass, where a
+    group of young people appear as silhouettes.
 - kuva: Mysteeri.jpg
   width: 3000
   height: 2000
   otsikko: Mystery / Mysteeri
   paikka: Töölö, Helsinki, Finland 2026
-  alt_text: "A person walks along a Helsinki street as a puddle reflects them and the buildings; melting snow lines the road."
+  alt_text: A person walks along a Helsinki street as a puddle reflects them and
+    the buildings; melting snow lines the road.
   pinned: true
+- kuva: https://media.aatualatalo.com/Photographs/kaksi_kissaa_punkaharju.webp
+  width: 2100
+  height: 1500
+  otsikko: Two Cats in the Window / Kaksi kissaa ikkunassa
+  paikka: Punkaharju, Finland 2026 / Punkaharju 2026
+  alt_text: Two white cats look out through an open window of a traditional wooden
+    house in Punkaharju, framed by leaves.
+- kuva: https://media.aatualatalo.com/Photographs/Koli_2026.webp
+  width: 1500
+  height: 2100
+  otsikko: Koli / Koli
+  paikka: Koli National Park, Finland 2026 / Kolin kansallispuisto 2026
+  alt_text: A pine tree and three people stand on the rocky summit of Koli beneath
+    a cloudy sky.
 - kuva: suutelu.jpg
   width: 3173
   height: 4759
   otsikko: The Kiss / Suutelu
   paikka: Helsinki, Finland 2026
-  alt_text: "A couple kisses on a wet Helsinki street beneath neon signs, one holding a bouquet."
+  alt_text: A couple kisses on a wet Helsinki street beneath neon signs, one
+    holding a bouquet.
   pinned: true
-- kuva: Yhteiselo.webp
-  width: 2000
-  height: 3000
-  otsikko: Coexistence / Yhteiselo
-  paikka: Helsinki, Finland 2026
-  alt_text: "People walk across the snow-covered steps of Helsinki Cathedral in thick fog; a couple shares an umbrella."
+- kuva: https://media.aatualatalo.com/Photographs/poznan.webp
+  width: 2250
+  height: 1500
+  otsikko: Walking / Kävely
+  paikka: Poznan, Poland 2023 / Poznan, Puola 2023
+  alt_text: A person in a dark coat walks along a paved sidewalk, seen from a low angle.
+- kuva: https://media.aatualatalo.com/Photographs/Sabrina.webp
+  width: 2100
+  height: 1500
+  otsikko: Sabrina / Sabrina
+  paikka: Helsinki, Finland 2026 / Helsinki 2026
+  alt_text: A small child sits in a stroller on a wet cobblestone street in
+    Helsinki, with a railing in the foreground and the Sabrina shop behind.
 - kuva: DSC5474-1.jpg
   width: 1125
   height: 1500
   otsikko: Flugelhorn Player / Flyygelitorvensoittaja
   paikka: Oulu, Finland 2026
-  alt_text: "A bearded man plays a flugelhorn while a woman dances behind him on a dark stage."
+  alt_text: A bearded man plays a flugelhorn while a woman dances behind him on a
+    dark stage.
+  pinned: true
+- kuva: https://media.aatualatalo.com/Photographs/nainenkahvilassa.webp
+  width: 2000
+  height: 3000
+  otsikko: Woman in a Café / Nainen kahvilassa
+  paikka: Huovinen Bakery, Railway Station, Oulu 2026 / Huovisen leipomo
+    rautatieasema, Oulu 2026
+  alt_text: A young woman sits in a café with a mug and tray, against patterned
+    wallpaper and wooden paneling.
   pinned: true
 - kuva: DSC0283-1.jpg
   width: 1000
   height: 1500
   otsikko: Lyceum High School / Lyseon lukio
   paikka: Oulu, Finland 2025
-  alt_text: "A person in a long dark coat looks across a wet street toward a large building at dusk."
+  alt_text: A person in a long dark coat looks across a wet street toward a large
+    building at dusk.
+- kuva: https://media.aatualatalo.com/Photographs/Kaksiihmista.webp
+  width: 2249
+  height: 1500
+  otsikko: Two People / Kaksi ihmistä
+  paikka: Finland 2026 / Suomi 2026
+  alt_text: Two young people stand in a crowd amid blurred reflections; one looks
+    left while the other stands behind him.
+- kuva: https://media.aatualatalo.com/Photographs/minaitse.webp
+  width: 1500
+  height: 1000
+  otsikko: Self-portrait / Minä itse
+  paikka: Finland 2025 / Suomi 2025
+  alt_text: A person holding a camera appears in a slatted mirror, with tree
+    prints and papers around the reflection.
+- kuva: https://media.aatualatalo.com/Photographs/kirjastomies.webp
+  width: 2250
+  height: 1500
+  otsikko: Man in the Library Staircase / Mies kirjaston portaikossa
+  paikka: Oulu, Finland 2026 / Oulu, Suomi 2026
+  alt_text: A man stands on a modern library staircase in Oulu, framed by
+    geometric lines and contrasting light.
+- kuva: https://media.aatualatalo.com/Photographs/rajapintahelsinki.webp
+  width: 2100
+  height: 1500
+  otsikko: Untitled / Nimetön
+  paikka: Helsinki Central Railway Station 2026 / Helsinki päärautatieasema 2026
+  alt_text: A blonde woman checks her phone beside a textured stone wall in Helsinki.
+  pinned: true
+- kuva: Yhteiselo.webp
+  width: 2000
+  height: 3000
+  otsikko: Coexistence / Yhteiselo
+  paikka: Helsinki, Finland 2026
+  alt_text: People walk across the snow-covered steps of Helsinki Cathedral in
+    thick fog; a couple shares an umbrella.
 - kuva: DSC7503.jpg
   width: 1500
   height: 1000
   otsikko: Hailuoto Island / Hailuoto
   paikka: Oulu, Finland 2026
-  alt_text: "Snow-covered buoys sit on frozen water below a lighthouse on the winter shore."
+  alt_text: Snow-covered buoys sit on frozen water below a lighthouse on the
+    winter shore.
 - kuva: DSC7425.jpg
   width: 1500
   height: 1000
   otsikko: Bench and Trees / Penkki ja puut
   paikka: Oulu, Finland 2026
-  alt_text: "A snow-covered wooden bench stands beneath two heavily snow-laden trees, with buildings in the background."
+  alt_text: A snow-covered wooden bench stands beneath two heavily snow-laden
+    trees, with buildings in the background.
 - kuva: DSC6350.jpg
   width: 1500
   height: 1000
   otsikko: Mallards / Heinäsorsat
   paikka: Oulu, Finland 2026
-  alt_text: "Mallards swim through a narrow channel bordered by snow and ice."
+  alt_text: Mallards swim through a narrow channel bordered by snow and ice.
 - kuva: DSC6482.jpg
   width: 1500
   height: 1000
   otsikko: Jeans / Farkut
   paikka: Oulu, Finland 2026
-  alt_text: "A close-up shows the back pockets and label of Levi’s jeans resting on patterned fabric."
+  alt_text: A close-up shows the back pockets and label of Levi’s jeans resting on
+    patterned fabric.
 - kuva: DSC7145-2.jpg
   width: 1500
   height: 1000
   otsikko: Uleåborg / Oulu
   paikka: Oulu, Finland 2026
-  alt_text: "Several bicycles sit partly buried in a deep snowbank, their frames and handlebars covered in snow."
+  alt_text: Several bicycles sit partly buried in a deep snowbank, their frames
+    and handlebars covered in snow.

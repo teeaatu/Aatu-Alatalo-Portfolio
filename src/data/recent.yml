@@ -3,7 +3,11 @@
   height: 2000
   otsikko: Saga / Saga
   paikka: Oulu, Finland 2026 / Oulu 2026
-  alt_text: A young woman in a brown V-neck top, dark jeans, and a small cross necklace standing against a dark background, illuminated by warm directional light from the left. / Nuori nainen ruskeassa V-aukkoisessa paidassa, tummissa farkuissa ja pienessä ristikaulakorussa seisoo tummaa taustaa vasten vasemmalta tulevassa lämpimässä valossa.
+  alt_text: A young woman in a brown V-neck top, dark jeans, and a small cross
+    necklace standing against a dark background, illuminated by warm directional
+    light from the left. / Nuori nainen ruskeassa V-aukkoisessa paidassa,
+    tummissa farkuissa ja pienessä ristikaulakorussa seisoo tummaa taustaa
+    vasten vasemmalta tulevassa lämpimässä valossa.
 - kuva: https://media.aatualatalo.com/Photographs/hanna_hotellilasaretti_oulu_2026.webp?v=1
   width: 1500
   height: 2100
@@ -16,19 +20,19 @@
   height: 2000
   otsikko: Portrait of Juha / Juha
   paikka: Oulu, Finland 2026 / Oulu 2026
-  alt_text: A bald, bearded man in a black buttoned shirt looking slightly to the side against a grey studio backdrop, his face and brown-grey beard illuminated by light from the right. / Kalju, tuuheapartainen mies mustassa napitetussa paidassa katsoo hieman sivulle harmaata studiotaustaa vasten. Hänen kasvonsa ja ruskeanharmaa partansa piirtyvät esiin oikealta tulevassa valossa.
-- kuva: https://media.aatualatalo.com/Photographs/joulupuuro_muhos_2026.webp
-  width: 2100
-  height: 1500
-  otsikko: Christmas Porridge / Joulupuuro
-  paikka: Muhos, Finland 2026
-  alt_text: A hand serves creamy porridge from a bowl over a red tablecloth patterned with white hearts. A plate with porridge remnants and a glass sit in the foreground.
-- kuva: https://media.aatualatalo.com/Photographs/vihrea_takki_oulu_2026.webp
-  width: 2100
-  height: 1500
-  otsikko: Green Jacket / Vihreä takki
-  paikka: Oulu, Finland 2026 / Oulu 2026
-  alt_text: A man in a green jacket walks along a blue wall in Oulu. A low concrete wall and a young tree with autumn leaves fill the foreground.
+  alt_text: A bald, bearded man in a black buttoned shirt looking slightly to the
+    side against a grey studio backdrop, his face and brown-grey beard
+    illuminated by light from the right. / Kalju, tuuheapartainen mies mustassa
+    napitetussa paidassa katsoo hieman sivulle harmaata studiotaustaa vasten.
+    Hänen kasvonsa ja ruskeanharmaa partansa piirtyvät esiin oikealta tulevassa
+    valossa.
+- kuva: https://media.aatualatalo.com/Photographs/lapsetainola.webp
+  width: 1500
+  height: 2100
+  otsikko: Untitled / Nimetön
+  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu, Suomi 2026
+  alt_text: A barefoot toddler walks along a park path while an older child stands
+    by the water beneath a leafy tree.
 - kuva: https://media.aatualatalo.com/Photographs/Katse_muualle_Kemi_2026.webp
   width: 2000
   height: 1500
@@ -37,6 +41,14 @@
   alt_text: In Kemi, a younger person in a dark jacket and an older person in a
     light coat and cap stand at a street corner, looking in different
     directions.
+- kuva: https://media.aatualatalo.com/Photographs/joulupuuro_muhos_2026.webp
+  width: 2100
+  height: 1500
+  otsikko: Christmas Porridge / Joulupuuro
+  paikka: Muhos, Finland 2026
+  alt_text: A hand serves creamy porridge from a bowl over a red tablecloth
+    patterned with white hearts. A plate with porridge remnants and a glass sit
+    in the foreground.
 - kuva: https://media.aatualatalo.com/Photographs/Pysakointihalli_OULU_2026.webp
   width: 2100
   height: 1500
@@ -44,6 +56,13 @@
   paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: A young man in a denim jacket, jeans, boots, and a headscarf sits
     against the tiled wall of a parking garage in Oulu.
+- kuva: https://media.aatualatalo.com/Photographs/vihrea_takki_oulu_2026.webp
+  width: 2100
+  height: 1500
+  otsikko: Green Jacket / Vihreä takki
+  paikka: Oulu, Finland 2026 / Oulu 2026
+  alt_text: A man in a green jacket walks along a blue wall in Oulu. A low
+    concrete wall and a young tree with autumn leaves fill the foreground.
 - kuva: https://media.aatualatalo.com/Photographs/Kukatikkunassa.webp
   width: 1500
   height: 1875
@@ -59,13 +78,14 @@
   paikka: Alta, Norway 2026
   alt_text: Two anglers in waders examine their catch on the shore of Alta Fjord,
     with calm water and mountains behind them.
-- kuva: https://media.aatualatalo.com/Photographs/lapsetainola.webp
-  width: 1500
-  height: 2100
-  otsikko: Untitled / Nimetön
-  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu, Suomi 2026
-  alt_text: A barefoot toddler walks along a park path while an older child stands
-    by the water beneath a leafy tree.
+- kuva: https://media.aatualatalo.com/Photographs/Kaksiihmista.webp
+  width: 2249
+  height: 1500
+  otsikko: Two People / Kaksi ihmistä
+  paikka: Finland 2026 / Suomi 2026
+  alt_text: Two young people standing in a crowd with motion blurred reflections
+    surrounding them. One boy looks towards the left while another young man
+    stands behind him.
 - kuva: https://media.aatualatalo.com/Photographs/kuu_kolilla.webp
   width: 1500
   height: 2000
@@ -201,14 +221,6 @@
     commercial building with large red signs. Sunlight illuminates the
     building's corner, while the street behind it is in deep shadow.
   series: work4
-- kuva: https://media.aatualatalo.com/Photographs/Kaksiihmista.webp
-  width: 2249
-  height: 1500
-  otsikko: Two People / Kaksi ihmistä
-  paikka: Finland 2026 / Suomi 2026
-  alt_text: Two young people standing in a crowd with motion blurred reflections
-    surrounding them. One boy looks towards the left while another young man
-    stands behind him.
 - kuva: https://media.aatualatalo.com/Photographs/kotka_kaupungintalo.webp
   width: 1500
   height: 2100
