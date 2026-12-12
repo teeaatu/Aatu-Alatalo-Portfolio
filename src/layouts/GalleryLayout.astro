@@ -2283,14 +2283,19 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       #jd-slideshow > .jd-slide {
         position: relative;
         inset: auto;
-        height: 100lvh !important;
+        height: var(--jd-slide-step, 100lvh) !important;
         max-height: none !important;
         padding: calc((100lvh - 100svh) / 2 + 96px) 0 calc((100lvh - 100svh) / 2 + 94px) !important;
         opacity: 1 !important;
         pointer-events: auto;
         transition: none;
         will-change: auto;
+        /* A full lvh slide can exceed the visible viewport. Snap around its
+           centre so the browser cannot stop at either edge of a tall snap area. */
+        scroll-margin-block: -20vh;
         scroll-snap-align: center;
+        -webkit-backface-visibility: visible;
+        backface-visibility: visible;
         scroll-snap-stop: always;
       }
       /* Resolve the axis before native scroll snap can claim a sideways swipe. */
@@ -2303,10 +2308,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         justify-content: center;
         width: 100%;
         height: 100%;
-      }
-      #jd-slideshow > .jd-slide img {
-        transform: var(--jd-mobile-photo-transform, none);
-        filter: var(--jd-mobile-photo-filter, none);
       }
       #jd-slideshow > .jd-slide.is-filtered-out { display: none !important; }
       /* Opaque safe-area coverage keeps Safari's browser bars consistent. */
@@ -2654,7 +2655,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       @media (max-width: 800px) {
         body { min-height: 100vh !important; }
         #jd-slideshow > .jd-slide {
-          height: 100vh !important;
+          height: var(--jd-slide-step, 100vh) !important;
           padding: 96px 0 94px !important;
         }
         .jd-diptych-slide picture, .jd-diptych-slide img {
@@ -3682,7 +3683,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       picture.appendChild(webpSrc);
 
       const img = document.createElement('img');
-      img.src = imgData.src;
       img.alt = imgData.alt || '';
       if (imgData.width) img.width = imgData.width;
       if (imgData.height) img.height = imgData.height;
@@ -3698,6 +3698,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         img.src = imgData.full;
       };
       picture.appendChild(img);
+      img.src = imgData.src;
       return picture;
     }
 
@@ -3813,7 +3814,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         const target = visibleIndices[position];
         if (target === undefined) return;
         slideImages[target].forEach(img => {
-          img.loading = 'eager';
+          if (position === vi && img.fetchPriority === 'low') img.fetchPriority = 'auto';
+          if (img.loading !== 'eager') img.loading = 'eager';
           const source = img.currentSrc || img.src;
           if (!source || preparedImages.get(img) === source) return;
           preparedImages.set(img, source);
@@ -4634,7 +4636,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let mobileRequestedIndex = null;
     let mobileFingerDown = false;
     let mobileCentres = [];
-    const mobilePhotoFocusImages = new Set();
+    let mobileStepWidth = 0;
+    let mobileStepViewport = 0;
     let mobileGeometryFrame = 0;
     let mobileSettleTimer = 0;
     let mobileSettleFrame = 0;
@@ -4642,25 +4645,44 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let mobileViewportActive = window.innerWidth <= 800;
     syncSlideVisibility();
 
+    function needsMobileStep() {
+      return !mobileCentres.length || mobileStepWidth !== window.innerWidth
+        || Math.abs(window.innerHeight - mobileStepViewport) > mobileStepViewport * .25;
+    }
     function rebuildMobileCentres() {
       mobileGeometryFrame = 0;
-      if (window.innerWidth > 800) { mobileCentres = []; return; }
+      if (window.innerWidth > 800) {
+        mobileCentres = [];
+        slideshow.style.removeProperty('--jd-slide-step');
+        return;
+      }
+      // Some in-app browsers resize even lvh when their toolbars move.
+      // Keep the stride stable through small same-width viewport changes.
+      const remeasure = needsMobileStep();
+      if (remeasure) {
+        slideshow.style.removeProperty('--jd-slide-step');
+        mobileStepWidth = window.innerWidth;
+        mobileStepViewport = window.innerHeight;
+      }
       const y = window.scrollY;
       mobileCentres = visibleIndices.map(index => {
         const rect = slides[index].getBoundingClientRect();
         return { index, centre: rect.top + y + rect.height / 2, height: rect.height };
       });
+      if (remeasure && mobileCentres[0]?.height) {
+        slideshow.style.setProperty('--jd-slide-step', mobileCentres[0].height + 'px');
+      }
     }
     function scheduleMobileGeometry() {
+      if (window.innerWidth > 800 || !needsMobileStep()) return;
       if ((window.visualViewport?.scale ?? 1) > 1.02) return;
       if (!mobileGeometryFrame) mobileGeometryFrame = requestAnimationFrame(() => {
         const previousHeight = mobileCentres[0]?.height;
         rebuildMobileCentres();
         if (mobileScrollBlocked()) return;
-        // WebKit can keep the old pixel offset after resizing. A toolbar change
-        // alone leaves the large viewport unit (and slide height) unchanged.
+        // Restore the displayed work only after a real layout change.
         if (previousHeight && Math.abs(mobileCentres[0].height - previousHeight) > 1) {
-          alignMobileSlide(mobileRequestedIndex ?? current, 'instant');
+          alignMobileSlide(mobileRequestedIndex ?? displayedIndex, 'instant');
         }
         syncMobileSlide();
         scheduleMobileSettle();
@@ -4692,58 +4714,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         || document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')
         || Boolean(mastersInfo?.open);
     }
-    function clearMobilePhotoFocus() {
-      mobilePhotoFocusImages.forEach(img => {
-        img.style.removeProperty('--jd-mobile-photo-transform');
-        img.style.removeProperty('--jd-mobile-photo-filter');
-      });
-      mobilePhotoFocusImages.clear();
-    }
-    function syncMobilePhotoFocus(centre, nearest) {
-      if (reducedMotion.matches || Math.abs(centre - mobileCentres[nearest].centre) < 1) {
-        clearMobilePhotoFocus();
-        return;
-      }
-      const nextImages = new Set();
-      const first = Math.max(0, nearest - 1);
-      const last = Math.min(mobileCentres.length - 1, nearest + 1);
-      for (let position = first; position <= last; position++) {
-        const item = mobileCentres[position];
-        const distance = Math.abs(centre - item.centre);
-        // Keep the central part of the viewport sharp, then ease the effect
-        // in as the slide moves toward either edge.
-        const edgeDistance = Math.max(0, Math.min(1, (distance / window.innerHeight - 0.33) / 0.5));
-        const progress = edgeDistance * edgeDistance * edgeDistance * (edgeDistance * (edgeDistance * 6 - 15) + 10);
-        // Keep the same filter and transform throughout the visible slides,
-        // including at zero, so the browser can interpolate without switching
-        // between a filtered layer and `none` at the sharp boundary.
-        const transform = `scale(${1 - progress * 0.015})`;
-        const filter = `blur(${progress * 3.4}px) brightness(${1 - progress * 0.14})`;
-        slideImages[item.index].forEach(img => {
-          if (img.style.getPropertyValue('--jd-mobile-photo-transform') !== transform) {
-            img.style.setProperty('--jd-mobile-photo-transform', transform);
-          }
-          if (img.style.getPropertyValue('--jd-mobile-photo-filter') !== filter) {
-            img.style.setProperty('--jd-mobile-photo-filter', filter);
-          }
-          nextImages.add(img);
-        });
-      }
-
-      mobilePhotoFocusImages.forEach(img => {
-        if (nextImages.has(img)) return;
-        img.style.removeProperty('--jd-mobile-photo-transform');
-        img.style.removeProperty('--jd-mobile-photo-filter');
-      });
-      mobilePhotoFocusImages.clear();
-      nextImages.forEach(img => mobilePhotoFocusImages.add(img));
-    }
     function syncMobileSlide() {
       mobileScrollFrame = 0;
       if (mobileScrollBlocked()) return;
       const centre = window.scrollY + window.innerHeight / 2;
       const nearest = nearestMobilePosition();
-      syncMobilePhotoFocus(centre, nearest);
       let position = mobileCentres.findIndex(item => item.index === displayedIndex);
       if (position < 0) position = nearest;
       // Hysteresis: 60% forward, 60% back. Read cached centres, not every slide's layout.
@@ -4752,14 +4727,17 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       while (position > 0
         && centre < mobileCentres[position].centre - 0.6 * (mobileCentres[position].centre - mobileCentres[position - 1].centre)) position--;
       const index = mobileCentres[position].index;
-      if (index !== displayedIndex) { displayedIndex = index; updateCounter(index); }
+      if (index !== displayedIndex) {
+        displayedIndex = index;
+        updateCounter(index);
+        // Warm the next photos before momentum and snapping have finished.
+        if (mobileRequestedIndex === null) prepareNearbyImages(index);
+      }
     }
     function commitMobileSlide() {
       if (mobileScrollBlocked() || mobileFingerDown) return;
       clearTimeout(mobileSettleTimer);
       cancelAnimationFrame(mobileSettleFrame);
-      // Release full-size filtered layers as soon as native scrolling settles.
-      clearMobilePhotoFocus();
       const index = mobileCentres[nearestMobilePosition()].index;
       mobileRequestedIndex = null;
       if (index !== current) goToAbsolute(index, false, true);
@@ -4800,7 +4778,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       document.documentElement.classList.toggle('jd-mobile-panel-open', open);
       if (!mobilePanelOpen && open) {
         mobileRequestedIndex = mobileCentres[nearestMobilePosition()]?.index ?? current;
-        clearMobilePhotoFocus();
       }
       if (mobilePanelOpen && !open) requestAnimationFrame(() => {
         rebuildMobileCentres();
@@ -4821,7 +4798,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (!reducedMotion.matches) return;
       if (splashRunning) finishSplash();
       clearThumbAnimations();
-      clearMobilePhotoFocus();
       cancelWheelMotion();
       slideImages.forEach(images => images.forEach(img => photoFocusAnimations.get(img)?.cancel()));
       if (mobileRequestedIndex !== null && !mobilePanelOpen) alignMobileSlide(mobileRequestedIndex, 'instant');
@@ -4839,10 +4815,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         mobileRequestedIndex = null;
         mobileFingerDown = false;
         mobileTouch = null;
-        if (!active) {
-          clearMobilePhotoFocus();
-          if (target !== current) goToAbsolute(target, false, true);
-        }
+        if (!active && target !== current) goToAbsolute(target, false, true);
         syncSlideVisibility();
         rebuildMobileCentres();
         if (active) alignMobileSlide(current, 'instant');
