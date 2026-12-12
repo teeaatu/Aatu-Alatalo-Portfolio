@@ -231,6 +231,9 @@ const series = en ? [
   footer h2 { font-size: 1em; letter-spacing: normal; line-height: 1.2; }
   footer a { display: inline-block; padding: .4em 0; font-size: 9vw; letter-spacing: -.045em; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .1em; }
   footer p { font-size: clamp(1rem, 1.5vw, 1.6rem); max-width: 50ch; margin: auto; }
+  @media (max-width: 800px) {
+    footer button { display: none; }
+  }
   @media (max-width: 800px), (max-aspect-ratio: 4/5) {
     .triptych { grid-template-columns: 1fr; gap: 5vh; }
     .triptych img:nth-child(n) { margin: 0; }

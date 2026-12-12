@@ -1863,6 +1863,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: none !important;
     }
 
+    /* Visibility alone still lets lazy thumbnails compete with the first slides. */
+    #jd-thumbs-panel[data-deferred] .jd-thumbs-inner,
+    #jd-about-panel[data-deferred] .story { display: none; }
+
     /* ─── THUMBS PANEL ───────────────────────────────── */
     #jd-thumbs-panel {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -2265,7 +2269,17 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         overflow: visible !important;
         overscroll-behavior-y: contain !important;
       }
-      html.jd-mobile-panel-open { overflow-y: hidden !important; }
+      html.jd-mobile-panel-open:not(.jd-about-document) { overflow-y: hidden !important; }
+      /* Let the browser respond to document scrolling in About, just as in the gallery. */
+      html.jd-about-document {
+        scroll-snap-type: none;
+        scroll-padding-block: calc(80px + env(safe-area-inset-top, 0px)) calc(54px + env(safe-area-inset-bottom, 0px));
+      }
+      html.jd-about-document #jd-main { display: none; }
+      html.jd-about-document #jd-about-panel {
+        position: relative; inset: auto; overflow: visible;
+      }
+      #jd-about-panel:not(.is-open) { transition: none; }
       #jd-main {
         position: relative !important;
         inset: auto !important;
@@ -2279,6 +2293,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         height: auto !important;
         display: block;
         background: var(--jd-bg) !important;
+        /* Leave room to centre both ends if the browser grows beyond the original step. */
+        padding-block: max(0px, (100vh - var(--jd-slide-step, 100vh)) / 2);
       }
       #jd-slideshow > .jd-slide {
         position: relative;
@@ -2569,38 +2585,21 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
       .jd-postcard-map { height: 300px; }
       .jd-about-mobile-back {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        z-index: 100000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        min-height: 44px;
-        border: 0;
+        position: fixed; inset: auto 0 0; z-index: 2;
+        padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
         border-top: 1px solid #e6e6e6;
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(16px) saturate(180%);
-        -webkit-backdrop-filter: blur(16px) saturate(180%);
-        padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
-        font-family: var(--jd-font);
-        font-size: 0.92rem;
-        font-weight: 500;
-        letter-spacing: 0.03em;
-        color: #1a1a18;
-        -webkit-text-fill-color: currentColor;
-        cursor: pointer;
+        background: white;
+      }
+      body.about-is-open .jd-about-mobile-back { display: flex; }
+      .jd-about-mobile-back button {
+        flex: 1; min-height: 46px; padding: 8px 4px;
+        border: 0; background: transparent; color: #1a1a18;
+        font: 500 1rem/1.2 var(--jd-font);
         -webkit-tap-highlight-color: transparent;
-        transition: opacity 0.2s ease;
       }
-      .jd-about-mobile-back:active {
-        opacity: 0.65;
-      }
-      body.about-is-open .jd-about-mobile-back {
-        display: flex;
-      }
+      .jd-about-mobile-back button + button { border-left: 1px solid #e6e6e6; }
+      .jd-about-mobile-back button:active { opacity: .65; }
+      .jd-about-mobile-back button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 
       body.thumbs-is-open #jd-counter {
         left: 0 !important;
@@ -3182,14 +3181,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   </button>
 
   <!-- About panel -->
-  <div id="jd-about-panel" role="dialog" aria-modal="true" aria-label={lang === 'fi' ? 'Minusta' : 'About'} tabindex="-1" inert>
+  <div id="jd-about-panel" data-deferred role="dialog" aria-modal="true" aria-label={lang === 'fi' ? 'Minusta' : 'About'} tabindex="-1" inert>
     <About lang={lang} />
+    <div class="jd-about-mobile-back">
+      <button type="button" id="jd-about-mobile-back">{lang === 'en' ? '← Gallery' : '← Galleriaan'}</button>
+      <button type="button" data-about-top hidden>{lang === 'en' ? '↑ Top' : '↑ Alkuun'}</button>
+    </div>
   </div>
-
-  <!-- Mobile bottom back bar for About -->
-  <button type="button" id="jd-about-mobile-back" class="jd-about-mobile-back" aria-label={lang === 'en' ? 'Back to gallery' : 'Takaisin galleriaan'}>
-    <span>{lang === 'en' ? '← Back to gallery' : '← Takaisin galleriaan'}</span>
-  </button>
 
   <!-- Top-right close button for About -->
   <button type="button" id="jd-about-close-btn" class="jd-floating-close-btn" onclick="window.closeAboutPanel();" aria-label={lang === 'fi' ? 'Sulje' : 'Close'} title={lang === 'fi' ? 'Sulje' : 'Close'} inert>
@@ -3216,7 +3214,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   </div>
 
   <!-- Current series overview (justified contact sheet) -->
-  <div id="jd-thumbs-panel" role="dialog" aria-modal="true" aria-label={catLabel || (lang === 'en' ? 'Thumbnails' : 'Kuvasto')} tabindex="-1" inert>
+  <div id="jd-thumbs-panel" data-deferred role="dialog" aria-modal="true" aria-label={catLabel || (lang === 'en' ? 'Thumbnails' : 'Kuvasto')} tabindex="-1" inert>
     <div class="jd-thumbs-inner">
       <div class="jd-thumbs-section" id={`jd-thumbs-section-${categorySlug}`}>
         <div class="jd-thumbs-section-title">
@@ -3290,7 +3288,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   (() => {
   function initializeGallery() {
     if (window.__jdLangRedirecting) return;
-    document.documentElement.classList.remove('jd-mobile-panel-open');
+    document.documentElement.classList.remove('jd-mobile-panel-open', 'jd-about-document');
     const galleryEvents = new AbortController();
     const { signal } = galleryEvents;
     const listen = (target, type, handler, options) => target.addEventListener(type, handler, { ...options, signal });
@@ -4651,6 +4649,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     function rebuildMobileCentres() {
       mobileGeometryFrame = 0;
+      if (aboutPanel.classList.contains('is-open')) return;
       if (window.innerWidth > 800) {
         mobileCentres = [];
         slideshow.style.removeProperty('--jd-slide-step');
@@ -4673,8 +4672,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         slideshow.style.setProperty('--jd-slide-step', mobileCentres[0].height + 'px');
       }
     }
-    function scheduleMobileGeometry() {
-      if (window.innerWidth > 800 || !needsMobileStep()) return;
+    function scheduleMobileGeometry(layoutChanged = false) {
+      if (window.innerWidth > 800 || aboutPanel.classList.contains('is-open')) return;
+      if (!layoutChanged && !needsMobileStep() && typeof ResizeObserver === 'function') return;
       if ((window.visualViewport?.scale ?? 1) > 1.02) return;
       if (!mobileGeometryFrame) mobileGeometryFrame = requestAnimationFrame(() => {
         const previousHeight = mobileCentres[0]?.height;
@@ -4703,7 +4703,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       return mobileCentres[nearestMobilePosition()]?.index ?? current;
     }
     function alignMobileSlide(index, behavior = reducedMotion.matches ? 'instant' : 'smooth') {
-      if (window.innerWidth > 800 || !slides[index]) return;
+      if (window.innerWidth > 800 || !slides[index] || aboutPanel.classList.contains('is-open')) return;
       slides[index].scrollIntoView({ block: 'center', inline: 'nearest', behavior });
       scheduleMobileSettle(); // Also handles an already-centred target with no scroll event.
     }
@@ -4727,6 +4727,14 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       while (position > 0
         && centre < mobileCentres[position].centre - 0.6 * (mobileCentres[position].centre - mobileCentres[position - 1].centre)) position--;
       const index = mobileCentres[position].index;
+      // A new touch can interrupt the previous scrollend even after the photo
+      // is centred. Keep the active slide and URL in sync at that point.
+      if (index !== current && !mobileFingerDown
+        && (mobileRequestedIndex === null || mobileRequestedIndex === index)
+        && Math.abs(centre - mobileCentres[position].centre) < 2) {
+        commitMobileSlide();
+        return;
+      }
       if (index !== displayedIndex) {
         displayedIndex = index;
         updateCounter(index);
@@ -4762,7 +4770,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }, 120);
     }
     listen(window, 'scroll', () => {
-      if (!mobileScrollReady || window.innerWidth > 800) return;
+      if (!mobileScrollReady || window.innerWidth > 800 || mobilePanelOpen) return;
       lastMobileScrollAt = performance.now();
       if (!mobileScrollFrame) mobileScrollFrame = requestAnimationFrame(syncMobileSlide);
       scheduleMobileSettle();
@@ -4776,10 +4784,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     const mobilePanelObserver = new MutationObserver(() => {
       const open = document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open');
       document.documentElement.classList.toggle('jd-mobile-panel-open', open);
-      if (!mobilePanelOpen && open) {
+      if (!mobilePanelOpen && open && !aboutPanel.classList.contains('is-open')) {
         mobileRequestedIndex = mobileCentres[nearestMobilePosition()]?.index ?? current;
       }
       if (mobilePanelOpen && !open) requestAnimationFrame(() => {
+        if (signal.aborted || mobilePanelOpen) return;
         rebuildMobileCentres();
         alignMobileSlide(mobileRequestedIndex ?? current, 'instant');
       });
@@ -4803,8 +4812,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (mobileRequestedIndex !== null && !mobilePanelOpen) alignMobileSlide(mobileRequestedIndex, 'instant');
     });
     if (typeof ResizeObserver === 'function') {
-      const galleryResizeObserver = new ResizeObserver(scheduleMobileGeometry);
-      galleryResizeObserver.observe(slideshow);
+      const galleryResizeObserver = new ResizeObserver(() => scheduleMobileGeometry(true));
+      galleryResizeObserver.observe(slideshow, { box: 'border-box' });
       observers.push(galleryResizeObserver);
     }
     listen(window, 'resize', () => {
@@ -4823,7 +4832,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       scheduleMobileGeometry();
     }, { passive: true });
     if (window.visualViewport) {
-      listen(window.visualViewport, 'resize', scheduleMobileGeometry, { passive: true });
+      listen(window.visualViewport, 'resize', () => scheduleMobileGeometry(), { passive: true });
     }
     requestAnimationFrame(() => {
       rebuildMobileCentres();
@@ -4859,6 +4868,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         const item = mobileCentres[nearestMobilePosition()];
         mobileTouch = {
           id: finger.identifier, axis: null, startIndex: item?.index ?? current,
+          startScroll: window.scrollY, maxDrag: 0,
           settled: item && Math.abs(item.centre - window.scrollY - window.innerHeight / 2) < 3
         };
       }
@@ -4880,6 +4890,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           mobileTouch.axis = Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
         }
         if (mobileTouch.axis === 'vertical') {
+          mobileTouch.maxDrag = Math.max(mobileTouch.maxDrag, Math.abs(dy));
           document.body.classList.add('mobile-has-scrolled');
           hasSwiped = true;
           return; // Safari owns the drag, momentum, toolbar motion and snap.
@@ -4905,6 +4916,21 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         // A gesture arriving at the first/last work cannot leave its category.
         if (gesture.settled && outward && mobileNavigationIndex() === gesture.startIndex && Math.abs(dy) >= 60) {
           goToRelative(direction);
+        } else if (gesture.settled && !outward && !mobileFingerDown && gesture.maxDrag <= Math.abs(dy) + 12) {
+          // A slow, deliberate drag can fall just short of the native midpoint.
+          // Leave flicks, short pulls and direction reversals with the browser.
+          const travel = (window.scrollY - gesture.startScroll) * direction;
+          const step = mobileCentres[index]?.height;
+          if (travel > step / 3 && travel < step / 2 && !reducedMotion.matches) {
+            const target = visibleIndices[index + direction];
+            requestAnimationFrame(() => {
+              if (signal.aborted || mobileFingerDown || mobileScrollBlocked() || mobileRequestedIndex !== null) return;
+              const delta = (window.scrollY - gesture.startScroll) * direction;
+              if (delta > step / 4 && delta <= travel + 4 && visibleIndices[index + direction] === target) {
+                goToAbsolute(target);
+              }
+            });
+          }
         }
         return;
       }
@@ -5126,7 +5152,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     /* Thumbs view */
     function layoutThumbsGrid(force = false) {
       const grid = document.getElementById('jd-thumbs-grid-current');
-      if (!grid) return;
+      if (!grid || !thumbsOpen) return;
       const items = Array.from(grid.querySelectorAll('.jd-thumb-global:not(.is-filtered-out)'));
       if (!items.length) return;
       const containerW = grid.clientWidth;
@@ -5216,7 +5242,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       observers.push(thumbsResizeObserver);
     }
     listen(window, 'resize', scheduleThumbsLayout);
-    layoutThumbsGrid(true);
 
     function clearThumbAnimations() {
       clearTimeout(thumbAnimCleanupTimer);
@@ -5299,10 +5324,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       capturePanelReturnFocus();
       
       thumbsOpen = true;
+      thumbsPanel.removeAttribute('data-deferred');
       const selected = window.innerWidth <= 800 ? mobileNavigationIndex() : current;
       const visibleLocalThumbs = Array.from(localThumbs).filter(t => !t.classList.contains('is-filtered-out'));
-      const eagerStart = Math.max(0, selected - 6);
-      const eagerEnd = Math.min(visibleLocalThumbs.length, selected + 11);
+      const position = visibleIndices.indexOf(selected);
+      const eagerStart = Math.max(0, position - 6);
+      const eagerEnd = Math.min(visibleLocalThumbs.length, position + 11);
       for (let i = eagerStart; i < eagerEnd; i++) {
         const img = visibleLocalThumbs[i]?.querySelector('img');
         if (img) {
@@ -5650,29 +5677,54 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       });
     }
 
-    listen(aboutPanel.querySelector('[data-about-top]'), 'click', () => {
-      aboutPanel.focus({ preventScroll: true });
-      aboutPanel.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
-    });
-
     const progressLine = aboutPanel.querySelector('[data-about-progress]');
-    const backBar = document.getElementById('jd-about-mobile-back');
+    const backBar = aboutPanel.querySelector('.jd-about-mobile-back');
+    const mobileTop = backBar.querySelector('[data-about-top]');
     const topBar = document.getElementById('jd-bottom-nav');
     let aboutRange = 1;
+    let aboutFraction = 0;
+    let aboutWidth = window.innerWidth;
+    let aboutUsesPage = window.innerWidth <= 800;
+    function scrollAboutTo(top, behavior) {
+      (aboutUsesPage ? window : aboutPanel).scrollTo({ top, behavior });
+    }
+    for (const button of aboutPanel.querySelectorAll('[data-about-top]')) {
+      listen(button, 'click', () => {
+        aboutPanel.focus({ preventScroll: true });
+        scrollAboutTo(0, reducedMotion.matches ? 'instant' : 'smooth');
+      });
+    }
     function updateReadingProgress() {
-      const fraction = Math.max(0, Math.min(1, aboutPanel.scrollTop / aboutRange));
-      progressLine.style.transform = 'scaleY(' + fraction + ')';
+      if (!aboutPanel.classList.contains('is-open')) return;
+      const y = aboutUsesPage ? window.scrollY : aboutPanel.scrollTop;
+      aboutFraction = Math.max(0, Math.min(1, y / aboutRange));
+      progressLine.style.transform = 'scaleY(' + aboutFraction + ')';
+      // Show the second action only once there is a meaningful distance to travel.
+      const hideTop = !aboutUsesPage || y < window.innerHeight * .5;
+      if (mobileTop.hidden !== hideTop) mobileTop.hidden = hideTop;
     }
     function measureAbout() {
       if (!aboutPanel.classList.contains('is-open')) return;
+      const usePage = window.innerWidth <= 800;
+      const resized = aboutWidth !== window.innerWidth;
+      aboutWidth = window.innerWidth;
+      aboutUsesPage = usePage;
+      const viewport = usePage ? window.innerHeight : aboutPanel.clientHeight;
       const top = topBar?.offsetHeight || 0;
-      const bottom = backBar?.offsetHeight || 0;
-      aboutRange = Math.max(1, aboutPanel.scrollHeight - aboutPanel.clientHeight);
+      const bottom = backBar.offsetHeight;
+      const height = usePage ? document.documentElement.scrollHeight : aboutPanel.scrollHeight;
+      aboutRange = Math.max(1, height - viewport);
       progressLine.style.marginTop = top + 'px';
-      progressLine.style.height = Math.max(0, aboutPanel.clientHeight - top - bottom) + 'px';
+      progressLine.style.height = Math.max(0, viewport - top - bottom) + 'px';
+      if (resized) scrollAboutTo(aboutRange * aboutFraction, 'instant');
       updateReadingProgress();
     }
-    listen(aboutPanel, 'scroll', updateReadingProgress, { passive: true });
+    listen(window, 'scroll', () => {
+      if (aboutUsesPage && mobilePanelOpen) updateReadingProgress();
+    }, { passive: true });
+    listen(aboutPanel, 'scroll', () => {
+      if (!aboutUsesPage) updateReadingProgress();
+    }, { passive: true });
     listen(window, 'resize', measureAbout);
     if (typeof ResizeObserver === 'function') {
       const aboutResize = new ResizeObserver(measureAbout);
@@ -5681,7 +5733,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       observers.push(aboutResize);
     }
 
-    // Observe the dialog's own scroll area. Content is visible by default.
+    // The viewport also accounts for clipping by the desktop dialog.
     const aboutBlocks = aboutPanel.querySelectorAll(
       '[data-about-reveal], .skills li'
     );
@@ -5698,7 +5750,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
             }
             entry.target.classList.replace('jd-about-pending', 'jd-about-revealed');
           }
-        }, { root: aboutPanel })
+        })
       : null;
     if (aboutObserver) observers.push(aboutObserver);
 
@@ -5721,10 +5773,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (thumbsOpen) closeThumbsView({ restoreFocus: false });
       if (aboutPanel) {
         aboutPanel.setAttribute('aria-modal', window.innerWidth <= 800 ? 'true' : 'false');
-        aboutPanel.scrollTop = 0;
-        aboutPanel.classList.add('is-open');
-        syncAboutMotion();
+        aboutPanel.removeAttribute('data-deferred');
+        aboutWidth = window.innerWidth;
+        aboutUsesPage = aboutWidth <= 800;
+        if (aboutUsesPage && !mobilePanelOpen) mobileRequestedIndex = mobileNavigationIndex();
+        document.documentElement.classList.add('jd-about-document');
         document.body.classList.add('about-is-open');
+        aboutPanel.classList.add('is-open');
+        scrollAboutTo(0, 'instant');
+        syncAboutMotion();
         measureAbout();
         if (seriesIndicatorBtn?.dataset.labelAboutClose) {
           seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelAboutClose);
@@ -5741,6 +5798,14 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         aboutObserver?.disconnect();
         aboutPanel.classList.remove('is-open');
         document.body.classList.remove('about-is-open');
+        document.documentElement.classList.remove('jd-about-document');
+        if (window.location.hash === '#jd-about-panel') {
+          history.replaceState(history.state, '', location.pathname + location.search);
+        }
+        if (aboutUsesPage) {
+          rebuildMobileCentres();
+          alignMobileSlide(mobileRequestedIndex ?? current, 'instant');
+        }
         if (seriesIndicatorBtn?.dataset.labelOpen) {
           seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelOpen);
         }
