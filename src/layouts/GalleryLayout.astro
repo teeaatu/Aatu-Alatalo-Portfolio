@@ -2082,7 +2082,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-about-section { margin-bottom: 2rem; }
     .jd-about-section h2 { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.72; margin-bottom: 0.8rem; }
     .jd-about-section ul { list-style: none; padding: 0; margin: 0; }
-    .jd-about-section li, .jd-about-section:not(.jd-about-contact) > p { font-size: 0.95rem; line-height: 1.5; margin-bottom: 0.6rem; max-width: 540px; }
+    .jd-about-section li { font-size: 0.95rem; line-height: 1.5; margin-bottom: 0.6rem; max-width: 540px; }
+
+    .jd-about-software li { margin-bottom: 0.2rem; }
+    .jd-about-software li::before { content: "– " / ""; }
 
     .jd-about-badge-link {
       display: inline-flex;
@@ -3270,20 +3273,18 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           </ul>
         </div>
         <div class="jd-about-section">
-          <h2>{lang === 'en' ? 'Software experience' : 'Ohjelmisto-osaaminen'}</h2>
-          {lang === 'en' ? (
-            <>
-              <p>I choose my tools to suit each project. I edit most of my photographs in Capture One and also use Nik Collection and Dehancer for finishing touches. I’ve worked with Photoshop and Lightroom for about ten years.</p>
-              <p>I edit video in DaVinci Resolve and Adobe Premiere Pro. I have several years of experience with Premiere Pro and have also worked with Illustrator and InDesign.</p>
-              <p>I learn new software fastest by working on a project. When I’m after a particular colour palette for a series, I know which tools to look for even in an unfamiliar program. I look up how they work and try different approaches on my own images.</p>
-            </>
-          ) : (
-            <>
-              <p>Valitsen työkalut projektin mukaan. Käsittelen valokuvani pääasiassa Capture Onessa ja käytän viimeistelyssä myös Nik Collectionia ja Dehanceria. Photoshopia ja Lightroomia olen käyttänyt noin kymmenen vuotta.</p>
-              <p>Videoita leikkaan DaVinci Resolvella ja Adobe Premiere Prolla, jota olen käyttänyt jo vuosia. Minulla on kokemusta myös Illustratorista ja InDesignista.</p>
-              <p>Opin uudet ohjelmat nopeimmin käytännön projekteissa. Kun esimerkiksi haen kuvasarjaan tiettyä värimaailmaa, tiedän kokemuksesta, mitä työkaluja etsiä uudestakin ohjelmasta. Selvitän, miten ne toimivat, ja kokeilen eri ratkaisuja omilla kuvillani.</p>
-            </>
-          )}
+          <h2>{lang === 'en' ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
+          <ul class="jd-about-software" role="list">
+            <li>Capture One</li>
+            <li>Adobe Photoshop</li>
+            <li>Adobe Premiere Pro</li>
+            <li>Adobe Lightroom</li>
+            <li>DaVinci Resolve</li>
+            <li>Nik Collection</li>
+            <li>Dehancer</li>
+            <li>Adobe Illustrator</li>
+            <li>Adobe InDesign</li>
+          </ul>
         </div>
         <div class="jd-about-section jd-about-contact">
           <h2>{lang === 'en' ? 'Contact & Inquiries' : 'Yhteydenotto & Tiedustelut'}</h2>
