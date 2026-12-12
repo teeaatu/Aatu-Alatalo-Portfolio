@@ -2067,14 +2067,57 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), visibility 0s linear 0s;
     }
     .jd-about-content {
-      display: flex; flex-direction: row; max-width: 1260px; margin: auto;
+      display: flex; flex: none; width: 100%; max-width: 1260px; margin: auto;
       padding: calc(64px + 3rem) 3rem 5rem; gap: 4.5rem; align-items: center;
-      transform: translateY(20px); transition: transform 0.8s cubic-bezier(0.16,1,0.3,1), opacity 0.8s ease; opacity: 0;
     }
-    #jd-about-panel.is-open .jd-about-content { transform: translateY(0); opacity: 1; transition-delay: 0.1s; }
-    .jd-about-image { flex: 1.25; max-width: 580px; width: 100%; }
+    .jd-about-image { flex: 1.25; min-width: 0; max-width: 580px; width: 100%; }
     .jd-about-image img { width: 100%; height: auto; display: block; border-radius: 1px; }
-    .jd-about-text { flex: 1.2; color: #1a1a18; font-family: var(--jd-font); }
+    .jd-about-text { flex: 1.2; min-width: 0; color: #1a1a18; font-family: var(--jd-font); }
+
+    @keyframes jd-about-reveal {
+      from { opacity: 0; transform: translateY(22px); }
+      to { transform: translateY(0); }
+    }
+    @keyframes jd-about-portrait {
+      from { transform: translateY(0); }
+      to { transform: translateY(20px); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #jd-about-panel .jd-about-pending:not(:focus-within) { opacity: 0; }
+      .jd-about-revealed {
+        animation: jd-about-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      }
+      .jd-about-software .jd-about-revealed {
+        animation-duration: 480ms;
+        animation-delay: var(--about-row-delay, 0ms);
+      }
+      .jd-about-revealed:focus-within { animation-duration: 0s; }
+      .jd-about-bio p.jd-about-revealed:first-child { animation-delay: 80ms; }
+      .jd-about-bio p.jd-about-revealed:nth-child(2) { animation-delay: 140ms; }
+    }
+    @media (min-width: 801px) {
+      .jd-about-image { align-self: flex-start; }
+    }
+    @media (min-width: 801px) and (min-height: 360px) and (prefers-reduced-motion: no-preference) {
+      .jd-about-image {
+        position: sticky;
+        top: calc(64px + 3rem);
+      }
+      .jd-about-image img {
+        max-height: calc(100vh - 64px - 8rem);
+        object-fit: contain;
+        object-position: center top;
+      }
+    }
+    @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) and (animation-range: 0px 100px) {
+        #jd-about-panel .jd-about-image {
+          animation: jd-about-portrait linear both;
+          animation-timeline: scroll(nearest block);
+          animation-range: 0px min(100vw, 580px);
+        }
+      }
+    }
     .jd-about-text header { margin-bottom: 2.2rem; }
     .jd-about-text h1 { font-family: var(--jd-font-serif); font-size: 2.6rem; font-weight: 400; margin: 0 0 0.5rem 0; letter-spacing: 0.02em; }
     .jd-about-subtitle { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.72; }
@@ -2589,6 +2632,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         padding: calc(71px + env(safe-area-inset-top, 0px) + 1.5rem) calc(1.75rem + env(safe-area-inset-right, 0px)) calc(86px + env(safe-area-inset-bottom, 0px)) calc(1.75rem + env(safe-area-inset-left, 0px));
         gap: 2.5rem;
       }
+      .jd-about-image, .jd-about-text { flex: none; }
+      .jd-about-text { width: 100%; max-width: 540px; }
       .jd-about-text h1 { font-size: 2.2rem; }
       .jd-about-mobile-back {
         position: fixed;
@@ -3272,7 +3317,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
             <li>{lang === 'en' ? <><strong>Exhibitions</strong>: Exhibited at Piippolan Könkkölä and Kestilä Library 2023–2024.</> : <><strong>Näyttelyt</strong>: Teoksiani on ollut esillä Piippolan Könkkölässä sekä Kestilän kirjastossa vuosina 2023 ja 2024.</>}</li>
           </ul>
         </div>
-        <div class="jd-about-section">
+        <div class="jd-about-section jd-about-tools">
           <h2>{lang === 'en' ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
           <ul class="jd-about-software" role="list">
             <li>Capture One</li>
@@ -5781,6 +5826,39 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       else restorePanelFocusIfNoneOpen();
     };
 
+    // Observe the dialog's own scroll area. Content is visible by default.
+    const aboutBlocks = aboutPanel.querySelectorAll(
+      '.jd-about-text header, .jd-about-bio p, .jd-about-section:not(.jd-about-tools), .jd-about-tools h2, .jd-about-software li'
+    );
+    const aboutObserver = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(entries => {
+          if (!aboutPanel.classList.contains('is-open') || reducedMotion.matches) return;
+          let rowDelay = 0;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            aboutObserver.unobserve(entry.target);
+            if (entry.target.matches('.jd-about-software li')) {
+              entry.target.style.setProperty('--about-row-delay', rowDelay + 'ms');
+              rowDelay += 30;
+            }
+            entry.target.classList.replace('jd-about-pending', 'jd-about-revealed');
+          }
+        }, { root: aboutPanel })
+      : null;
+    if (aboutObserver) observers.push(aboutObserver);
+
+    function syncAboutMotion() {
+      if (!aboutObserver) return;
+      aboutObserver.disconnect();
+      const animate = aboutPanel.classList.contains('is-open') && !reducedMotion.matches;
+      for (const block of aboutBlocks) {
+        block.classList.toggle('jd-about-pending', animate);
+        block.classList.remove('jd-about-revealed');
+        if (animate) aboutObserver.observe(block);
+      }
+    }
+    listen(reducedMotion, 'change', syncAboutMotion);
+
     window.openAboutPanel = function() {
       cancelWheelMotion();
       mobileTouch = null;
@@ -5788,7 +5866,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (thumbsOpen) closeThumbsView({ restoreFocus: false });
       if (aboutPanel) {
         aboutPanel.setAttribute('aria-modal', window.innerWidth <= 800 ? 'true' : 'false');
+        aboutPanel.scrollTop = 0;
         aboutPanel.classList.add('is-open');
+        syncAboutMotion();
         document.body.classList.add('about-is-open');
         if (seriesIndicatorBtn?.dataset.labelAboutClose) {
           seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelAboutClose);
@@ -5802,6 +5882,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     window.closeAboutPanel = function(options = {}) {
       if (!aboutPanel?.classList.contains('is-open')) return;
       if (aboutPanel) {
+        aboutObserver?.disconnect();
         aboutPanel.classList.remove('is-open');
         document.body.classList.remove('about-is-open');
         if (seriesIndicatorBtn?.dataset.labelOpen) {
