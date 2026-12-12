@@ -2082,7 +2082,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-about-section { margin-bottom: 2rem; }
     .jd-about-section h2 { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.72; margin-bottom: 0.8rem; }
     .jd-about-section ul { list-style: none; padding: 0; margin: 0; }
-    .jd-about-section li { font-size: 0.95rem; line-height: 1.5; margin-bottom: 0.6rem; max-width: 540px; }
+    .jd-about-section li, .jd-about-section:not(.jd-about-contact) > p { font-size: 0.95rem; line-height: 1.5; margin-bottom: 0.6rem; max-width: 540px; }
 
     .jd-about-badge-link {
       display: inline-flex;
@@ -3266,6 +3266,20 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           <ul>
             <li>{lang === 'en' ? <><strong>Exhibitions</strong>: Exhibited at Piippolan Könkkölä and Kestilä Library 2023–2024.</> : <><strong>Näyttelyt</strong>: Teoksiani on ollut esillä Piippolan Könkkölässä sekä Kestilän kirjastossa vuosina 2023 ja 2024.</>}</li>
           </ul>
+        </div>
+        <div class="jd-about-section">
+          <h2>{lang === 'en' ? 'Software experience' : 'Ohjelmisto-osaaminen'}</h2>
+          {lang === 'en' ? (
+            <>
+              <p>I’ve used Adobe Photoshop and Lightroom for about ten years. Today, I do most of my photo editing in Capture One. I also use Nik Collection and Dehancer for the finishing touches.</p>
+              <p>I have several years of hands-on experience editing video in Adobe Premiere Pro. I’ve also worked with Adobe Illustrator and InDesign.</p>
+            </>
+          ) : (
+            <>
+              <p>Olen käyttänyt Adobe Photoshopia ja Lightroomia noin kymmenen vuotta. Nykyisin käsittelen valokuvani pääasiassa Capture Onessa. Kuvien viimeistelyssä käytän myös Nik Collectionia ja Dehanceria.</p>
+              <p>Olen leikannut videoita Adobe Premiere Prolla jo usean vuoden ajan. Lisäksi olen käyttänyt Adobe Illustratoria ja InDesignia.</p>
+            </>
+          )}
         </div>
         <div class="jd-about-section jd-about-contact">
           <h2>{lang === 'en' ? 'Contact & Inquiries' : 'Yhteydenotto & Tiedustelut'}</h2>
