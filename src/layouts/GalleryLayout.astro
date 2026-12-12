@@ -515,12 +515,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-bottom-btn {
       display: inline-block;
       transform-origin: center;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease !important;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, var(--about-ink-fade, color 0s) !important;
       will-change: transform, opacity;
     }
     .jd-bottom-btn:active {
       transform: scale(0.97) !important; opacity: 0.6 !important;
-      transition: transform 0.06s ease, opacity 0.06s ease !important;
+      transition: transform 0.06s ease, opacity 0.06s ease, var(--about-ink-fade, color 0s) !important;
     }
     :where(.jd-bottom-btn, .jd-brand-link, .jd-series-indicator, .jd-index-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact, .jd-floating-close-btn, .jd-menu-close-btn, .jd-thumb-global, .jd-thumbs-footer-link, #jd-counter, .jd-hint-arrow, .jd-filter-btn, #jd-about-panel a, #jd-masters-info-close, #jd-masters-info a):focus-visible {
       outline: 2px solid #1a1a18 !important;
@@ -1970,6 +1970,36 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     #jd-about-close-btn {
       display: none !important;
     }
+    /* The story and its controls share one continuous background. */
+    body.about-is-open #jd-bottom-nav,
+    body.about-is-open #jd-about-panel,
+    body.about-is-open .jd-about-mobile-back {
+      background-color: var(--about-paper, white);
+    }
+    body.about-is-open #jd-normal-nav,
+    body.about-is-open .jd-about-mobile-back,
+    body.about-is-open .jd-about-mobile-back button + button {
+      border-color: rgba(0, 0, 0, calc(.1 * var(--about-rule, 1)));
+    }
+    body.about-is-open #jd-bottom-nav .jd-bottom-btn,
+    body.about-is-open #jd-bottom-nav .jd-series-back-label,
+    body.about-is-open .jd-about-mobile-back button {
+      color: var(--about-ink, #1a1a18) !important;
+      outline-color: currentColor !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      body.about-is-open {
+        --about-ink-fade: color .32s cubic-bezier(.42, 0, .58, 1);
+      }
+      body.about-is-open #jd-about-panel .story,
+      body.about-is-open .jd-about-mobile-back button {
+        transition: var(--about-ink-fade);
+      }
+      body.about-is-open #jd-bottom-nav .jd-series-back-label {
+        transition: opacity .2s ease, var(--about-ink-fade);
+      }
+    }
+
     .jd-about-mobile-back {
       display: none;
     }
@@ -2073,65 +2103,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), visibility 0s linear 0s;
     }
     #jd-about-panel:focus { outline: none; }
-    #jd-about-panel .jd-about-badge-link:focus-visible { outline-color: white !important; }
-    .jd-about-badge-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 1rem;
-      margin-top: 1rem;
-      padding: 0.5rem 1.1rem 0.5rem 0.5rem;
-      background: #0d0d0d;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 4px;
-      text-decoration: none !important;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-      max-width: 100%;
-    }
-    .jd-about-badge-link:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
-      opacity: 0.92;
-    }
-    .jd-about-badge-img {
-      width: 64px;
-      height: auto;
-      border-radius: 2px;
-      display: block;
-      flex-shrink: 0;
-    }
-    .jd-about-badge-text {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-    .jd-about-badge-title {
-      font-family: var(--jd-font-serif);
-      font-size: 1rem;
-      color: #ffffff;
-      letter-spacing: 0.02em;
-      line-height: 1.2;
-    }
-    .jd-about-badge-sub {
-      font-family: var(--jd-font);
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #d4af37;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-    .jd-badge-arrow {
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-      display: inline-block;
-      stroke: #d4af37;
-    }
-    .jd-about-badge-link:hover .jd-badge-arrow {
-      transform: translate(2px, -2px);
-    }
-
-
     /* Kun About-paneeli on auki: normaali kursori ja piilotetaan taustan alareunatekstit */
     body.about-is-open {
       cursor: auto !important;
@@ -2882,7 +2853,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       .jd-slide img { transform: none !important; filter: none !important; }
       #jd-index-panel .jd-index-link span, #jd-index-panel .jd-top-nav a,
       #jd-works-trigger, .jd-index-contact, .jd-bottom-btn:active,
-      .jd-menu-close-btn:active, .jd-floating-close-btn:active, .jd-badge-arrow {
+      .jd-menu-close-btn:active, .jd-floating-close-btn:active {
         transform: none !important;
       }
       body:not(.thumbs-is-open) #jd-counter:active { transform: translateX(-50%) !important; }
@@ -5673,7 +5644,14 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         if (!chapter) return;
         event.preventDefault();
         chapter.focus({ preventScroll: true });
-        chapter.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+        const behavior = reducedMotion.matches ? 'instant' : 'smooth';
+        if (chapter === mastersChapter) {
+          // Align the opening space of the chapter with the header.
+          const y = aboutUsesPage ? window.scrollY : aboutPanel.scrollTop;
+          scrollAboutTo(y + chapter.getBoundingClientRect().top - topBar.getBoundingClientRect().bottom + 1, behavior);
+        } else {
+          chapter.scrollIntoView({ block: 'start', behavior });
+        }
       });
     }
 
@@ -5681,6 +5659,26 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     const backBar = aboutPanel.querySelector('.jd-about-mobile-back');
     const mobileTop = backBar.querySelector('[data-about-top]');
     const topBar = document.getElementById('jd-bottom-nav');
+    const mastersChapter = aboutPanel.querySelector('#about-awards');
+    let lastAboutShade = null;
+    function syncAboutTone(viewport) {
+      // Fade the whole page across half a viewport. The same curve runs in
+      // reverse when leaving the chapter, including when scrolling upwards.
+      const bounds = mastersChapter.getBoundingClientRect();
+      const depth = Math.min(viewport - bounds.top, bounds.bottom);
+      const t = Math.max(0, Math.min(1, (depth / viewport - .08) / .52));
+      const shade = 255 - Math.round(250 * t * t * (3 - 2 * t));
+      if (shade === lastAboutShade) return;
+      lastAboutShade = shade;
+      // Preserve contrast even when the reader stops halfway through a fade.
+      const ink = shade < 118 ? '#fff' : shade < 152 ? '#000' : '#1a1a18';
+      const rule = Math.max(0, (shade - 160) / 95);
+      for (const surface of [topBar, aboutPanel]) {
+        surface.style.setProperty('--about-paper', 'rgb(' + shade + ', ' + shade + ', ' + shade + ')');
+        surface.style.setProperty('--about-ink', ink);
+        surface.style.setProperty('--about-rule', String(rule));
+      }
+    }
     let aboutRange = 1;
     let aboutFraction = 0;
     let aboutWidth = window.innerWidth;
@@ -5697,6 +5695,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     function updateReadingProgress() {
       if (!aboutPanel.classList.contains('is-open')) return;
       const y = aboutUsesPage ? window.scrollY : aboutPanel.scrollTop;
+      syncAboutTone(aboutUsesPage ? window.innerHeight : aboutPanel.clientHeight);
       aboutFraction = Math.max(0, Math.min(1, y / aboutRange));
       progressLine.style.transform = 'scaleY(' + aboutFraction + ')';
       // Show the second action only once there is a meaningful distance to travel.
@@ -5730,6 +5729,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       const aboutResize = new ResizeObserver(measureAbout);
       aboutResize.observe(aboutPanel.querySelector('article'));
       aboutResize.observe(aboutPanel);
+      aboutResize.observe(topBar);
+      aboutResize.observe(backBar);
       observers.push(aboutResize);
     }
 
@@ -5796,6 +5797,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (!aboutPanel?.classList.contains('is-open')) return;
       if (aboutPanel) {
         aboutObserver?.disconnect();
+        lastAboutShade = null;
+        for (const surface of [topBar, aboutPanel]) {
+          surface.style.removeProperty('--about-paper');
+          surface.style.removeProperty('--about-ink');
+          surface.style.removeProperty('--about-rule');
+        }
         aboutPanel.classList.remove('is-open');
         document.body.classList.remove('about-is-open');
         document.documentElement.classList.remove('jd-about-document');

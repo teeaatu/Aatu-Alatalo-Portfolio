@@ -66,19 +66,6 @@ const series = en ? [
           {alt} loading="lazy" decoding="async" width="1600" height="1067" draggable="false" data-about-reveal />
       ))}
     </div>
-    <a href="https://www.hasselblad.com/inspiration/masters/2026/" target="_blank" rel="noopener noreferrer" class="jd-about-badge-link" aria-label="Hasselblad Masters 2026 Finalist">
-      <img src="/assets/thumbnails/badge_mobile.webp" alt="Hasselblad Masters 2026 Finalist" class="jd-about-badge-img" loading="lazy" width="128" height="106" />
-      <div class="jd-about-badge-text">
-        <span class="jd-about-badge-title">Hasselblad Masters 2026</span>
-        <span class="jd-about-badge-sub">
-          Project//21 Finalist
-          <svg aria-hidden="true" class="jd-badge-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-          </svg>
-        </span>
-      </div>
-    </a>
   </section>
   <div class="record">
     <section data-about-reveal>
@@ -133,6 +120,7 @@ const series = en ? [
   .reading {
     position: sticky; top: 0; height: 0; flex: none; z-index: 1;
     pointer-events: none; mix-blend-mode: difference;
+    opacity: var(--about-rule, 1);
   }
   .reading span {
     display: block; margin-left: auto; width: 1px; background: white;
@@ -163,7 +151,7 @@ const series = en ? [
   .story {
     --page: 100vh;
     flex: none;
-    color: #1a1a18;
+    color: var(--about-ink, #1a1a18);
     font: clamp(1.2rem, 2vw, 2.15rem)/1.32 var(--jd-font);
     overflow-wrap: anywhere;
   }
@@ -212,16 +200,20 @@ const series = en ? [
   .practice figcaption { padding-inline: 0; }
   .practice p:first-child { font-size: clamp(1.65rem, 3vw, 4rem); line-height: 1.09; letter-spacing: -.025em; max-width: 36ch; }
   .practice p:last-child { max-width: 36ch; }
-  .masters { text-align: center; padding: 16vh 4% 12vh; background: #050505; color: white; }
+  .masters {
+    text-align: center;
+    min-height: var(--page);
+    padding: calc(var(--page) * .22) 5% calc(var(--page) * .26);
+  }
   .masters h2 { font-size: 13vw; }
-  .masters p { margin: 2rem auto 10vh; }
-  .triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1vw; align-items: start; margin-bottom: 6vh; }
+  .masters p { margin: clamp(2rem, 5vh, 4rem) auto 14vh; }
+  .triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; align-items: start; }
   .triptych img { display: block; width: 100%; height: auto; }
   .triptych img:nth-child(2) { margin-top: 6vw; }
   .triptych img:last-child { margin-top: 12vw; }
   .record { padding: 15vh 7% 0; }
   .record section {
-    border-top: 1px solid #ccc;
+    border-top: 1px solid rgba(0, 0, 0, calc(.2 * var(--about-rule, 1)));
     display: grid;
     grid-template-columns: 44% 56%;
     align-items: start;
@@ -242,7 +234,7 @@ const series = en ? [
     footer button { display: none; }
   }
   @media (max-width: 800px), (max-aspect-ratio: 4/5) {
-    .triptych { grid-template-columns: 1fr; gap: 5vh; }
+    .triptych { grid-template-columns: 1fr; gap: 9vh; }
     .triptych img:nth-child(n) { margin: 0; }
     .record section { display: block; padding: 7vh 0; }
     .practice { display: flex; flex-direction: column; gap: 6vh; padding-block: 8vh; }
