@@ -38,11 +38,14 @@ const series = en ? [
       <p data-about-reveal>{en ? 'I am a 21-year-old photographer from the Tyrnävä Lakeus region, currently based in Oulu, Finland, studying media at Oulu University of Applied Sciences. I took up photography in 2014, and my camera has been a daily companion for more than a decade.' : 'Olen 21-vuotias valokuvaaja, joka on varttunut Tyrnävän Lakeuden seudulla ja asuu nykyään Oulussa. Opiskelen tällä hetkellä medianomiksi Oulun ammattikorkeakoulussa. Aloitin valokuvauksen vuonna 2014, ja kamera on kulkenut mukanani jo yli vuosikymmenen.'}</p>
     </section>
   </div>
-  <figure>
-    <img class="panorama" src="https://media.aatualatalo.com/Photographs/twotones_lappeenranta_2026.webp"
-      loading="lazy" decoding="async" width="2100" height="1500" draggable="false"
-      alt={en ? 'Two people in light and dark shirts sit on a bench facing the water.' : 'Kaksi ihmistä vaaleassa ja tummassa paidassa istuu penkillä veden äärellä.'} />
-    <figcaption><em>{en ? 'Two Tones' : 'Kaksi sävyä'}</em> — Lappeenranta, 2026</figcaption>
+  <figure class="featured">
+    <img src="https://media.aatualatalo.com/Photographs/lapsetainola.webp"
+      srcset="https://media.aatualatalo.com/Photographs/thumbs/lapsetainola_mobile.webp 429w,
+              https://media.aatualatalo.com/Photographs/thumbs/lapsetainola_desktop.webp 1143w,
+              https://media.aatualatalo.com/Photographs/lapsetainola.webp 1500w"
+      sizes="min(100vw, 60vh)" loading="lazy" decoding="async" width="1500" height="2100" draggable="false"
+      alt={en ? 'A barefoot toddler walks along a park path while an older child stands by the water beneath a leafy tree.' : 'Pieni lapsi kävelee paljain jaloin puistokäytävällä. Vanhempi lapsi seisoo veden äärellä lehtevän puun alla.'} />
+    <figcaption><em>{en ? 'Untitled' : 'Nimetön'}</em> — {en ? 'Ainola Park' : 'Ainolanpuisto'}, Oulu, 2026</figcaption>
   </figure>
   <div class="practice">
     <p data-about-reveal>{en ? 'My visual approach draws on organic tones, natural light, and a timeless, film-inspired aesthetic translated into digital imagery. I focus on documentary street photography, portraits, artistic photography, and event coverage (such as the Qstock Festival).' : 'Kuvaustyylini ammentaa orgaanisista sävyistä, luonnonvalosta ja analogisen ajattoman estetiikan yhdistämisestä digitaaliseen ilmaisuun. Työskentelen erityisesti dokumentaarisen katukuvauksen, muotokuvien ja taidekuvauksen parissa sekä taltioin tapahtumia (kuten Qstock-festivaalia).'}</p>
@@ -194,7 +197,11 @@ const series = en ? [
   .subtitle { margin-top: 6vh; font-size: clamp(1rem, 1.65vw, 2rem); }
   .beginning h2 { font-size: 18vw; margin-bottom: .28em; }
   .beginning p { max-width: 32ch; }
-  .panorama { width: 100%; height: auto; display: block; }
+  .featured { width: min(100%, 60vh); margin-inline: auto; }
+  @supports (height: 100svh) {
+    .featured { width: min(100%, 60svh); }
+  }
+  .featured img { width: 100%; height: auto; display: block; }
   figcaption { padding: .8rem 5%; font-size: 1rem; text-align: right; }
   .practice {
     display: grid; grid-template-columns: 1fr 1fr; gap: 8vh 6vw;
@@ -231,6 +238,9 @@ const series = en ? [
   footer h2 { font-size: 1em; letter-spacing: normal; line-height: 1.2; }
   footer a { display: inline-block; padding: .4em 0; font-size: 9vw; letter-spacing: -.045em; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .1em; }
   footer p { font-size: clamp(1rem, 1.5vw, 1.6rem); max-width: 50ch; margin: auto; }
+  @media (max-width: 800px) {
+    footer button { display: none; }
+  }
   @media (max-width: 800px), (max-aspect-ratio: 4/5) {
     .triptych { grid-template-columns: 1fr; gap: 5vh; }
     .triptych img:nth-child(n) { margin: 0; }
@@ -304,7 +314,7 @@ const series = en ? [
         animation-timeline: view();
         animation-range: cover 45% cover 95%;
       }
-      .panorama {
+      .featured img {
         animation: unfold linear both;
         animation-timeline: view();
         animation-range: entry 0% cover 38%;
