@@ -40,6 +40,12 @@ const series = en ? [
   </figure>
   <div class="practice">
     <p data-about-reveal>{en ? 'My visual approach draws on organic tones, natural light, and a timeless, film-inspired aesthetic translated into digital imagery. I focus on documentary street photography, portraits, artistic photography, and event coverage (such as the Qstock Festival).' : 'Kuvaustyylini ammentaa orgaanisista sävyistä, luonnonvalosta ja analogisen ajattoman estetiikan yhdistämisestä digitaaliseen ilmaisuun. Työskentelen erityisesti dokumentaarisen katukuvauksen, muotokuvien ja taidekuvauksen parissa sekä taltioin tapahtumia (kuten Qstock-festivaalia).'}</p>
+    <figure data-about-reveal>
+      <img src="https://media.aatualatalo.com/Photographs/autohalli_oulu_2026.webp?v=1"
+        alt={en ? 'A person climbs narrow concrete stairs beneath a curved wall in red light.' : 'Ihminen nousee kapeita betoniportaita punertavan valon värjäämän kaarevan seinän alla.'}
+        width="1500" height="2000" loading="lazy" decoding="async" draggable="false" />
+      <figcaption><em>{en ? 'Parking Garage Stairway' : 'Autohallin portaat'}</em> — Oulu, 2026</figcaption>
+    </figure>
     <p data-about-reveal>{en ? 'I also teach photography and camera techniques. Explaining why I frame a shot or use light in a particular way helps me understand the choices I often make by instinct.' : 'Opetan myös valokuvausta ja kameratekniikkaa. Kun selitän toiselle, miksi rajaan kuvan tai käytän valoa tietyllä tavalla, ymmärrän itsekin paremmin valintoja, joita teen usein vaistomaisesti.'}</p>
   </div>
   <section class="masters">
@@ -74,19 +80,33 @@ const series = en ? [
       <h2>2023–24</h2>
       <p><em>{en ? 'Exhibitions' : 'Näyttelyt'}</em><br/>{en ? 'Exhibited at Piippolan Könkkölä and Kestilä Library in 2023 and 2024.' : 'Teoksiani on ollut esillä Piippolan Könkkölässä sekä Kestilän kirjastossa vuosina 2023 ja 2024.'}</p>
     </section>
-    <section>
-      <h2 class="tools" data-about-reveal>{en ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
-      <ul class="jd-about-software" role="list">
-        <li>Capture One</li>
-        <li>Dehancer</li>
-        <li>Adobe Photoshop</li>
-        <li>Nik Collection</li>
-        <li>Adobe Premiere Pro</li>
-        <li>Adobe Illustrator</li>
-        <li>DaVinci Resolve</li>
-        <li>Adobe Lightroom</li>
-        <li>Adobe InDesign</li>
-      </ul>
+    <section class="skills">
+      <div>
+        <h2 data-about-reveal>{en ? 'Skills' : 'Osaaminen'}</h2>
+        <ul role="list">
+          <li>{en ? 'Photography' : 'Valokuvaus'}</li>
+          <li>{en ? 'Studio lighting' : 'Studiovalaistus'}</li>
+          <li>{en ? 'Photo editing' : 'Kuvankäsittely'}</li>
+          <li>{en ? 'Colour grading' : 'Värimäärittely'}</li>
+          <li>{en ? 'Videography' : 'Videokuvaus'}</li>
+          <li>{en ? 'Video editing' : 'Videoeditointi'}</li>
+          <li>{en ? 'Teaching photography' : 'Valokuvauksen opetus'}</li>
+        </ul>
+      </div>
+      <div>
+        <h2 data-about-reveal>{en ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
+        <ul class="jd-about-software" role="list">
+          <li>Capture One</li>
+          <li>Dehancer</li>
+          <li>Adobe Photoshop</li>
+          <li>Nik Collection</li>
+          <li>Adobe Premiere Pro</li>
+          <li>Adobe Illustrator</li>
+          <li>DaVinci Resolve</li>
+          <li>Adobe Lightroom</li>
+          <li>Adobe InDesign</li>
+        </ul>
+      </div>
     </section>
   </div>
   <footer data-about-reveal>
@@ -139,9 +159,15 @@ const series = en ? [
   .beginning p { max-width: 32ch; }
   .panorama { width: 100%; height: auto; display: block; }
   figcaption { padding: .8rem 5%; font-size: 1rem; text-align: right; }
-  .practice { padding: 12vh 9% 18vh; }
-  .practice p:first-child { font-size: clamp(1.9rem, 4vw, 5rem); line-height: 1.09; letter-spacing: -.025em; max-width: 36ch; }
-  .practice p + p { max-width: 36ch; margin: 12vh 0 0 auto; }
+  .practice {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8vh 6vw;
+    align-items: start; padding: 12vh 7% 16vh;
+  }
+  .practice figure { width: 100%; grid-column: 2; grid-row: 1 / 3; }
+  .practice img { display: block; width: 100%; height: auto; }
+  .practice figcaption { padding-inline: 0; }
+  .practice p:first-child { font-size: clamp(1.65rem, 3vw, 4rem); line-height: 1.09; letter-spacing: -.025em; max-width: 36ch; }
+  .practice p:last-child { max-width: 36ch; }
   .masters { text-align: center; padding: 16vh 4% 12vh; background: #101010; color: white; }
   .masters h2 { font-size: 13vw; }
   .masters p { margin: 2rem auto 10vh; }
@@ -158,9 +184,11 @@ const series = en ? [
     padding: 9vh 0 12vh;
   }
   .record h2 { font-size: 8vw; }
-  .record .tools { font-size: 5vw; max-width: 10ch; }
+  .record .skills { grid-template-columns: 1fr 1fr; gap: 5vw; }
+  .record .skills h2 { font-size: 4.3vw; margin-bottom: .65em; line-height: 1.1; }
   .record em { font-size: 1.4em; }
-  ul { list-style: none; font-size: clamp(1.45rem, 3.6vw, 5rem); letter-spacing: -.02em; }
+  ul { list-style: none; font-size: clamp(1.45rem, 3vw, 4rem); letter-spacing: -.02em; }
+  li { display: flex; gap: .25em; }
   li::before { content: '— '; }
   footer { margin: 0 7%; border-top: 1px solid #ccc; padding: 18vh 0 max(20vh, 110px); text-align: center; }
   footer h2 { font-size: 1em; letter-spacing: normal; line-height: 1.2; }
@@ -170,8 +198,11 @@ const series = en ? [
     .triptych { grid-template-columns: 1fr; gap: 5vh; }
     .triptych img:nth-child(n) { margin: 0; }
     .record section { display: block; padding: 7vh 0; }
-    .record h2, .record .tools { font-size: 12vw; margin-bottom: .5em; max-width: none; }
+    .practice { display: flex; flex-direction: column; gap: 6vh; padding-block: 8vh; }
+    .skills div + div { margin-top: 7vh; }
+    .record .skills h2 { font-size: min(9vw, 3rem); }
     .cue { bottom: 60px; }
+    .record h2 { font-size: 12vw; margin-bottom: .5em; max-width: none; }
   }
   @media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
     .opening { display: block; padding: 0 7%; }
