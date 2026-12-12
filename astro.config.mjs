@@ -14,6 +14,8 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   vite: {
+    // Keep traditional media queries in the minified stylesheet for older phones.
+    build: { cssTarget: ['chrome90', 'safari14'] },
     plugins: [yaml(), creativeDevPlugin()]
   }
 });
