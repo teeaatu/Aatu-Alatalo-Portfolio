@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import About from '../components/About.astro';
 import CreativeToolbar from '../components/creative/CreativeToolbar.astro';
 import {
   CATEGORIES,
@@ -237,7 +238,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="only light">
   <meta name="google" content="notranslate">
   <meta name="format-detection" content="telephone=no">
 
@@ -286,16 +287,17 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         try { localStorage.setItem(SPLASH_KEY, now); } catch (e) {}
         try { sessionStorage.setItem(SPLASH_KEY, now); } catch (e) {}
       };
-      var skip = false;
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var skip = reduceMotion;
       try {
         var forceSplash = new URLSearchParams(location.search).has('splash');
-        skip = !forceSplash && !window.jdIsSplashExpired();
+        skip = reduceMotion || (!forceSplash && !window.jdIsSplashExpired());
         var navigation = JSON.parse(sessionStorage.getItem('jd-category-arrival') || 'null');
         sessionStorage.removeItem('jd-category-arrival');
         if (skip && navigation
           && navigation.path === location.pathname.replace(/\/$/, '')
           && Date.now() - navigation.started < 30000
-          && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          && !reduceMotion) {
           document.documentElement.classList.add('jd-category-arrival');
           window.jdCategoryArrivalTitle = navigation.title;
         }
@@ -308,11 +310,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           || document.documentElement.classList.contains('jd-category-arrival')
           || (document.documentElement.classList.contains('jd-splash-active')
             && !document.documentElement.classList.contains('jd-splash-revealing'));
-        var scheme = darkCanvas ? 'dark' : 'light';
+        // A black browser bar must not opt the photographs or labels into auto-darkening.
         var colour = darkCanvas ? '#000000' : '#ffffff';
-        document.documentElement.style.colorScheme = scheme;
         document.documentElement.style.backgroundColor = colour;
-        document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', scheme);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
       };
       window.jdSyncBrowserTheme();
@@ -327,6 +327,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     document.addEventListener('astro:before-swap', event => {
       // Keep the real black curtain across the DOM swap. No snapshot or fade
       // from the router is needed on top of the gallery's own transition.
+      // Skipping the native animation rejects ready, even on a successful swap.
+      event.viewTransition.ready.catch(error => {
+        if (error.name !== 'AbortError') throw error;
+      });
       event.viewTransition.skipTransition();
       const root = event.newDocument.documentElement;
       root.classList.add('jd-no-splash');
@@ -482,6 +486,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
     :root {
       color-scheme: light;
+      color-scheme: only light;
       --jd-bg:       #ffffff;
       --jd-text:     #1a1a18;
       --jd-dimmed:   #888880;
@@ -500,7 +505,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
 
     /* The gallery stays light even when the browser canvas uses a dark theme. */
-    body { color-scheme: light; }
+    body { color-scheme: light; color-scheme: only light; }
 
     a { color: inherit; text-decoration: none; }
     a[href], button, [role="button"] { cursor: pointer; }
@@ -647,7 +652,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       border-radius: 0;
       background: transparent;
       color: #1a1a18;
-      -webkit-text-fill-color: #1a1a18;
+      -webkit-text-fill-color: currentColor;
       font-family: var(--jd-font);
       font-size: 0.95rem;
       font-weight: 500;
@@ -724,7 +729,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-size: 0.95rem;
       letter-spacing: 0.04em;
       color: #1a1a18;
-      -webkit-text-fill-color: #1a1a18;
+      -webkit-text-fill-color: currentColor;
       pointer-events: none;
       user-select: none;
       white-space: nowrap;
@@ -877,7 +882,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-weight: 500;
       letter-spacing: 0.07em !important;
       color: #1a1a18 !important;
-      -webkit-text-fill-color: #1a1a18 !important;
+      -webkit-text-fill-color: currentColor !important;
       text-decoration: none;
     }
     .jd-header-center {
@@ -889,7 +894,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-series-indicator {
       gap: 0.48rem;
       color: #1a1a18 !important;
-      -webkit-text-fill-color: #1a1a18 !important;
+      -webkit-text-fill-color: currentColor !important;
     }
     .jd-series-states {
       display: grid;
@@ -939,7 +944,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     .jd-series-back-label {
       color: #1a1a18;
-      -webkit-text-fill-color: #1a1a18;
+      -webkit-text-fill-color: currentColor;
       transition: opacity 0.2s ease;
     }
     @media (hover: hover) {
@@ -977,7 +982,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       padding: 0 !important;
       margin-right: -10px;
       color: #1a1a18 !important;
-      -webkit-text-fill-color: #1a1a18 !important;
+      -webkit-text-fill-color: currentColor !important;
     }
     .jd-menu-icon {
       display: block;
@@ -1087,26 +1092,30 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       46% { transform: translate(-0.45px, -0.45px) scale(0.92); }
       60%, 66% { transform: translate(1.3px, 1.3px) scale(1.06); }
     }
+    @media (prefers-reduced-motion: no-preference) and (prefers-color-scheme: light) {
+      @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+        #jd-series-name,
+        .jd-series-count,
+        #jd-counter-cat,
+        .jd-counter-nums {
+          background-image: linear-gradient(105deg, #1a1a18 0%, #1a1a18 34%, #73736d 50%, #1a1a18 66%, #1a1a18 100%);
+          background-size: 300% 100%;
+          background-position: 100% 0;
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent !important;
+        }
+        #jd-series-name,
+        #jd-counter-cat {
+          animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s 2;
+        }
+        .jd-series-count,
+        .jd-counter-nums {
+          animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0.16s 2;
+        }
+      }
+    }
     @media (prefers-reduced-motion: no-preference) {
-      #jd-series-name,
-      .jd-series-count,
-      #jd-counter-cat,
-      .jd-counter-nums {
-        background-image: linear-gradient(105deg, #1a1a18 0%, #1a1a18 34%, #9a9a92 50%, #1a1a18 66%, #1a1a18 100%);
-        background-size: 300% 100%;
-        background-position: 100% 0;
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent !important;
-      }
-      #jd-series-name,
-      #jd-counter-cat {
-        animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s 2;
-      }
-      .jd-series-count,
-      .jd-counter-nums {
-        animation: jdCounterToneWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0.16s 2;
-      }
       .jd-series-sep,
       .jd-counter-dot {
         animation: jdCounterDotWave 3.4s cubic-bezier(0.37, 0, 0.63, 1) 0s 2;
@@ -1143,7 +1152,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       .jd-series-indicator:hover .jd-series-count {
         animation: none;
         background-image: none;
-        -webkit-text-fill-color: #1a1a18 !important;
+        -webkit-text-fill-color: currentColor !important;
       }
       .jd-series-indicator:hover .jd-series-sep {
         animation: none;
@@ -1164,7 +1173,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     .jd-bottom-btn {
       background: none; border: none;
-      color: #1a1a18 !important; -webkit-text-fill-color: #1a1a18 !important;
+      color: #1a1a18 !important; -webkit-text-fill-color: currentColor !important;
       font-family: var(--jd-font);
       font-size: 0.95rem; font-weight: 500; letter-spacing: 0.04em; text-transform: none !important;
       cursor: pointer !important; pointer-events: auto;
@@ -1174,7 +1183,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       white-space: nowrap;
     }
     .jd-bottom-btn:hover {
-      color: #1a1a18 !important; -webkit-text-fill-color: #1a1a18 !important;
+      color: #1a1a18 !important; -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
     }
     .jd-index-trigger {
@@ -1304,24 +1313,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      #jd-shutter-container, .jd-shutter-title { display: none; }
-      .jd-slide, body.is-leaving #jd-cursor-custom,
-      #jd-index-panel, #jd-index-overlay, #jd-thumbs-panel, .jd-thumbs-inner, .jd-thumbs-header, #jd-about-panel,
-      .jd-about-content, .jd-preview-layer, .jd-floating-close-btn,
-      .jd-splash-screen, .jd-splash-inner, .jd-splash-title, .jd-splash-subtitle,
-      .jd-text-content, .jd-text-content *, .jd-index-submenu, .jd-index-chevron, .jd-index-link span, .jd-bottom-btn {
-        transition: none !important;
-        animation: none !important;
-      }
-      .jd-bottom-btn:active { transform: none !important; }
-      .jd-splash-title, .jd-splash-subtitle {
-        opacity: 1 !important;
-        filter: none !important;
-        transform: none !important;
-      }
-    }
-
     /* ─── INDEX PANEL ────────────────────────────────── */
     #jd-index-overlay {
       position: fixed; inset: 0;
@@ -1336,7 +1327,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     #jd-index-panel {
       position: fixed !important; top: 0 !important; right: 0; left: auto;
-      width: var(--jd-panel-w); height: 100dvh !important;
+      width: var(--jd-panel-w);
+      height: 100dvh !important;
       background: rgba(255, 255, 255, 0.97);
       -webkit-backdrop-filter: saturate(180%) blur(24px);
       backdrop-filter: saturate(180%) blur(24px);
@@ -1409,7 +1401,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 1;
       transform: scale(1);
     }
-    @media (max-width: 768px) {
+    @media (max-width: 800px) {
       #jd-index-preview-container {
         display: none !important;
       }
@@ -1590,8 +1582,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-top-nav-links {
       display: flex !important;
       align-items: center !important;
-      gap: 1.25rem !important;
-      flex-wrap: nowrap !important;
+      min-width: 0;
+      gap: 0 1.25rem !important;
+      flex-wrap: wrap !important;
       white-space: nowrap !important;
     }
     .jd-index-contact {
@@ -1709,7 +1702,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       padding: 0.75rem 0;
       min-height: 44px;
       color: #1a1a18 !important;
-      -webkit-text-fill-color: #1a1a18 !important;
+      -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
       border-bottom: 1px solid rgba(26, 26, 24, 0.06);
       text-decoration: none;
@@ -1732,7 +1725,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     .jd-index-link span {
       color: #1a1a18 !important;
-      -webkit-text-fill-color: #1a1a18 !important;
+      -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
     }
@@ -1985,7 +1978,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       letter-spacing: 0.03em;
       line-height: 1.3;
       color: #1a1a18;
-      -webkit-text-fill-color: #1a1a18;
+      -webkit-text-fill-color: currentColor;
       white-space: nowrap;
     }
     .jd-counter-frame {
@@ -2063,6 +2056,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
     /* ─── ABOUT PANEL ────────────────────────────────── */
     #jd-about-panel {
+      scroll-padding-block: 84px;
       position: fixed; inset: 0;
       background: #ffffff; z-index: 350;
       overflow-y: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; pointer-events: none;
@@ -2074,24 +2068,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 1; visibility: visible; pointer-events: auto;
       transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), visibility 0s linear 0s;
     }
-    .jd-about-content {
-      display: flex; flex-direction: row; max-width: 1260px; margin: auto;
-      padding: calc(64px + 3rem) 3rem 5rem; gap: 4.5rem; align-items: center;
-      transform: translateY(20px); transition: transform 0.8s cubic-bezier(0.16,1,0.3,1), opacity 0.8s ease; opacity: 0;
-    }
-    #jd-about-panel.is-open .jd-about-content { transform: translateY(0); opacity: 1; transition-delay: 0.1s; }
-    .jd-about-image { flex: 1.25; max-width: 580px; width: 100%; }
-    .jd-about-image img { width: 100%; height: auto; display: block; border-radius: 1px; }
-    .jd-about-text { flex: 1.2; color: #1a1a18; font-family: var(--jd-font); }
-    .jd-about-text header { margin-bottom: 2.2rem; }
-    .jd-about-text h1 { font-family: var(--jd-font-serif); font-size: 2.6rem; font-weight: 400; margin: 0 0 0.5rem 0; letter-spacing: 0.02em; }
-    .jd-about-subtitle { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.72; }
-    .jd-about-bio { font-size: 1.1rem; line-height: 1.65; margin-bottom: 2.5rem; max-width: 540px; }
-    .jd-about-section { margin-bottom: 2rem; }
-    .jd-about-section h2 { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.72; margin-bottom: 0.8rem; }
-    .jd-about-section ul { list-style: none; padding: 0; margin: 0; }
-    .jd-about-section li { font-size: 0.95rem; line-height: 1.5; margin-bottom: 0.6rem; max-width: 540px; }
-
+    #jd-about-panel:focus { outline: none; }
+    #jd-about-panel .jd-about-badge-link:focus-visible { outline-color: white !important; }
     .jd-about-badge-link {
       display: inline-flex;
       align-items: center;
@@ -2195,9 +2173,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       .jd-top-nav-links { 
         display: flex !important;
         align-items: center !important;
-        gap: 0.7rem !important; 
-        font-size: 0.95rem !important; 
-        flex-wrap: nowrap !important;
+        column-gap: 0.7rem !important;
+        font-size: 0.95rem !important;
         white-space: nowrap !important;
       }
       .jd-top-nav a,
@@ -2231,7 +2208,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         padding: 0.7rem 0 !important; 
         gap: 1rem !important;
         color: #1a1a18 !important;
-        -webkit-text-fill-color: #1a1a18 !important;
+        -webkit-text-fill-color: currentColor !important;
         opacity: 1 !important;
         border-bottom: 1px solid rgba(26, 26, 24, 0.06) !important; 
       }
@@ -2250,7 +2227,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
       .jd-index-link span {
         color: #1a1a18 !important;
-        -webkit-text-fill-color: #1a1a18 !important;
+        -webkit-text-fill-color: currentColor !important;
         opacity: 1 !important;
       }
       .jd-index-link span:first-child {
@@ -2259,13 +2236,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       .jd-count {
         font-size: 0.9rem !important;
         color: #1a1a18 !important;
-        -webkit-text-fill-color: #1a1a18 !important;
+        -webkit-text-fill-color: currentColor !important;
         opacity: 0.7 !important;
         margin-left: auto !important;
       }
       #jd-index-overlay.is-open { width: 100%; }
-      html { background: #000000 !important; color-scheme: dark; }
-      body { background: var(--jd-bg) !important; color-scheme: light; }
+      html { background: #000000 !important; }
+      body { background: var(--jd-bg) !important; }
       html.jd-splash-active:not(.jd-splash-revealing), html.jd-splash-active:not(.jd-splash-revealing) body { background: #000000 !important; }
       /* One native vertical scroll surface. Stable page sizes avoid reflow
          while Safari expands or retracts its browser controls. */
@@ -2315,6 +2292,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         will-change: auto;
         scroll-snap-align: center;
         scroll-snap-stop: always;
+      }
+      /* Resolve the axis before native scroll snap can claim a sideways swipe. */
+      #jd-slideshow > .jd-slide:not(.jd-text-slide) {
+        touch-action: pan-y pinch-zoom;
       }
       #jd-slideshow > .jd-slide > picture {
         display: flex;
@@ -2402,7 +2383,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       #jd-normal-nav { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.75rem !important; width: 100%; padding-bottom: 4px; border-bottom: 1px solid #e6e6e6; }
       .jd-header-center { display: none !important; }
       .jd-index-trigger { margin-right: -8px; }
-      #jd-bottom-nav .jd-bottom-btn { padding: 8px 0 !important; font-size: 0.92rem !important; font-weight: 500 !important; letter-spacing: 0.04em !important; color: #1a1a18 !important; -webkit-text-fill-color: #1a1a18 !important; white-space: nowrap; }
+      #jd-bottom-nav .jd-bottom-btn { padding: 8px 0 !important; font-size: 0.92rem !important; font-weight: 500 !important; letter-spacing: 0.04em !important; color: #1a1a18 !important; -webkit-text-fill-color: currentColor !important; white-space: nowrap; }
       #jd-bottom-nav .jd-brand-link { font-size: 1.05rem !important; letter-spacing: 0.07em !important; }
       #jd-bottom-nav .jd-index-trigger { padding: 0 !important; }
       .jd-filter-dropdown-container { top: auto; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); right: calc(18px + env(safe-area-inset-right, 0px)); }
@@ -2476,7 +2457,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         transform: translateX(-50%) !important; 
         text-align: center !important; 
         color: #1a1a18 !important; 
-        -webkit-text-fill-color: #1a1a18 !important; 
+        -webkit-text-fill-color: currentColor !important;
         font-family: var(--jd-font) !important; 
         z-index: 100000 !important; 
         pointer-events: auto !important; 
@@ -2536,7 +2517,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         font-weight: 400 !important;
         letter-spacing: 0.03em !important;
         color: #1a1a18 !important;
-        -webkit-text-fill-color: #1a1a18 !important;
+        -webkit-text-fill-color: currentColor !important;
         margin-top: 5px !important;
         line-height: 1.2 !important;
         max-width: calc(100vw - 100px) !important;
@@ -2586,12 +2567,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         display: none !important;
       }
       .jd-postcard-map { height: 300px; }
-      .jd-about-content {
-        flex-direction: column;
-        padding: calc(71px + env(safe-area-inset-top, 0px) + 1.5rem) calc(1.75rem + env(safe-area-inset-right, 0px)) calc(86px + env(safe-area-inset-bottom, 0px)) calc(1.75rem + env(safe-area-inset-left, 0px));
-        gap: 2.5rem;
-      }
-      .jd-about-text h1 { font-size: 2.2rem; }
       .jd-about-mobile-back {
         position: fixed;
         left: 0;
@@ -2614,7 +2589,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         font-weight: 500;
         letter-spacing: 0.03em;
         color: #1a1a18;
-        -webkit-text-fill-color: #1a1a18;
+        -webkit-text-fill-color: currentColor;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
         transition: opacity 0.2s ease;
@@ -2669,6 +2644,45 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         margin-top: 2rem;
         padding-top: 1rem;
       }
+    }
+
+    /* Isolate fallbacks so CSS minification keeps the older viewport units. */
+    @supports not (height: 100lvh) {
+      #jd-index-panel { height: 100vh !important; }
+      #jd-index-preview-container { height: 100vh; }
+      #jd-masters-info { max-height: calc(100vh - 48px); }
+      @media (max-width: 800px) {
+        body { min-height: 100vh !important; }
+        #jd-slideshow > .jd-slide {
+          height: 100vh !important;
+          padding: 96px 0 94px !important;
+        }
+        .jd-diptych-slide picture, .jd-diptych-slide img {
+          max-height: calc((100vh - 214px) / 2) !important;
+        }
+      }
+    }
+
+    /* Keep links clear of the fixed close button. Allow wrapping with larger fonts. */
+    @media (max-width: 380px), (min-width: 801px) and (max-width: 1100px) {
+      .jd-top-nav-links {
+        width: 100%;
+        justify-content: space-between;
+        column-gap: 4px !important;
+      }
+    }
+    @media (max-width: 380px) {
+      #jd-index-panel { --menu-inset: clamp(16px, 30vw - 80px, 28px); padding-inline: var(--menu-inset) !important; }
+      .jd-top-nav { padding-right: calc(58px + env(safe-area-inset-right, 0px) - var(--menu-inset)) !important; }
+    }
+    @media (min-width: 801px) and (max-width: 1100px) {
+      #jd-index-panel { --menu-inset: clamp(16px, 10vw - 64px, 40px); padding-inline: var(--menu-inset); }
+      .jd-top-nav { padding-right: calc(70px - var(--menu-inset)) !important; }
+      .jd-top-nav-links { font-size: 0.95rem !important; max-width: 317px; }
+    }
+    @media (min-width: 801px) and (any-pointer: coarse) {
+      .jd-top-nav a, .jd-top-nav-works { min-height: 44px; }
+      .jd-social-icon-link { min-width: 26px; }
     }
 
     .jd-mobile-edge { display: none; }
@@ -2851,6 +2865,44 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         filter: blur(0px);
         transform: translate3d(0, 0, 0);
       }
+    }
+
+    /* Include the controls with explicit press transitions. Keep positioning
+       transforms (such as the centred counter) intact when motion is off. */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after,
+      #jd-bottom-nav *, #jd-index-panel *, #jd-counter, #jd-counter *,
+      #jd-index-close-btn, #jd-about-close-btn, #jd-thumbs-close-btn {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+      #jd-shutter-container, .jd-shutter-title { display: none; }
+      /* The media query can take effect before JS receives its change event. */
+      .jd-slide img { transform: none !important; filter: none !important; }
+      #jd-index-panel .jd-index-link span, #jd-index-panel .jd-top-nav a,
+      #jd-works-trigger, .jd-index-contact, .jd-bottom-btn:active,
+      .jd-menu-close-btn:active, .jd-floating-close-btn:active, .jd-badge-arrow {
+        transform: none !important;
+      }
+      body:not(.thumbs-is-open) #jd-counter:active { transform: translateX(-50%) !important; }
+      .jd-splash-title, .jd-splash-subtitle {
+        opacity: 1 !important;
+        filter: none !important;
+        transform: none !important;
+      }
+    }
+    @media (forced-colors: active), (prefers-contrast: more) {
+      #jd-series-name, .jd-series-count, #jd-counter-cat, .jd-counter-nums {
+        background-image: none !important;
+        animation: none !important;
+        -webkit-text-fill-color: currentColor !important;
+      }
+    }
+    @media (forced-colors: active) {
+      #jd-cursor-custom { display: none !important; }
+      body { cursor: auto !important; }
+      .jd-thumb-global.is-active img { outline-color: Highlight !important; }
     }
   </style>
 </head>
@@ -3130,84 +3182,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
   <!-- About panel -->
   <div id="jd-about-panel" role="dialog" aria-modal="true" aria-label={lang === 'fi' ? 'Minusta' : 'About'} tabindex="-1" inert>
-    <div class="jd-about-content">
-      <div class="jd-about-image">
-        <picture>
-          <source srcset="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_mobile.webp 800w, /assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp 1080w" type="image/webp" sizes="(max-width:768px) 100vw, 50vw">
-          <img src="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp" alt={lang === 'en' ? 'Aatu Alatalo, photographer' : 'Aatu Alatalo, valokuvaaja'} loading="lazy" width="1080" height="1440" draggable="false" oncontextmenu="return false;">
-        </picture>
-      </div>
-      <div class="jd-about-text">
-        <header>
-          <h1>Aatu Alatalo</h1>
-          <div class="jd-about-subtitle">
-            {lang === 'en' ? 'Photographer Oulu & Hasselblad Masters Finalist' : 'Valokuvaaja Oulu & Hasselblad Masters -finalisti'}
-          </div>
-        </header>
-        <div class="jd-about-bio">
-          {lang === 'en' ? (
-            <>
-              <p>I am a 21-year-old photographer from the Tyrnävä Lakeus region, currently based in Oulu, Finland, studying media at Oulu University of Applied Sciences. I began photography in 2014, and over the past decade, my camera has become an inseparable part of my everyday life.</p>
-              <p style="margin-top: 0.85rem;">My visual approach draws on organic tones, natural light, and a timeless, film-inspired aesthetic translated into digital imagery. I focus on documentary street photography, portraits, artistic photography, and event coverage (such as the Qstock Festival). Alongside my creative work, I actively mentor and guide others in photography fundamentals.</p>
-            </>
-          ) : (
-            <>
-              <p>Olen 21-vuotias valokuvaaja, joka on varttunut Tyrnävän Lakeuden seudulla ja asuu nykyään Oulussa. Opiskelen tällä hetkellä medianomiksi Oulun ammattikorkeakoulussa. Aloitin valokuvauksen vuonna 2014, ja vuosikymmenen aikana kamerasta on tullut erottamaton osa arkeani.</p>
-              <p style="margin-top: 0.85rem;">Kuvaustyylini ammentaa orgaanisista sävyistä, luonnonvalosta ja analogisen ajattoman estetiikan yhdistämisestä digitaaliseen ilmaisuun. Työskentelen erityisesti dokumentaarisen katukuvauksen, muotokuvien ja taidekuvauksen parissa sekä taltioin tapahtumia (kuten Qstock-festivaalia). Oman kuvaamiseni ohella opastan ja autan mielelläni muita valokuvauksen ja kameratekniikan parissa.</p>
-            </>
-          )}
-        </div>
-        <div class="jd-about-section">
-          <h2>{lang === 'en' ? 'Awards and Recognitions' : 'Palkinnot ja tunnustukset'}</h2>
-          <ul>
-            <li>
-              {lang === 'en' ? (
-                <><strong>Hasselblad Masters 2026</strong>: Finalist in Project//21 category.</>
-              ) : (
-                <><strong>Hasselblad Masters 2026</strong>: Finalisti Project//21 -kategoriassa.</>
-              )}
-            </li>
-            <li>
-              {lang === 'en' ? (
-                <><strong>SAKUstars 2023</strong>: Honorable mention in "Photographic Art in a Day".</>
-              ) : (
-                <><strong>SAKUstars 2023</strong>: Kunniamaininta sarjassa "Valokuvataidetta päivässä".</>
-              )}
-            </li>
-          </ul>
-          <a href="https://www.hasselblad.com/inspiration/masters/2026/" target="_blank" rel="noopener noreferrer" class="jd-about-badge-link" aria-label="Hasselblad Masters 2026 Finalist">
-            <img src="/assets/thumbnails/badge_mobile.webp" alt="Hasselblad Masters 2026 Finalist" class="jd-about-badge-img" loading="lazy" width="128" height="106" />
-            <div class="jd-about-badge-text">
-              <span class="jd-about-badge-title">Hasselblad Masters 2026</span>
-              <span class="jd-about-badge-sub">
-                Project//21 Finalist
-                <svg aria-hidden="true" class="jd-badge-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="7" y1="17" x2="17" y2="7"></line>
-                  <polyline points="7 7 17 7 17 17"></polyline>
-                </svg>
-              </span>
-            </div>
-          </a>
-        </div>
-        <div class="jd-about-section">
-          <h2>{lang === 'en' ? 'Exhibitions & Projects' : 'Näyttelyt ja projektit'}</h2>
-          <ul>
-            <li>{lang === 'en' ? <><strong>Exhibitions</strong>: Exhibited at Piippolan Könkkölä and Kestilä Library 2023–2024.</> : <><strong>Näyttelyt</strong>: Teoksiani on ollut esillä Piippolan Könkkölässä sekä Kestilän kirjastossa vuosina 2023 ja 2024.</>}</li>
-          </ul>
-        </div>
-        <div class="jd-about-section jd-about-contact">
-          <h2>{lang === 'en' ? 'Contact & Inquiries' : 'Yhteydenotto & Tiedustelut'}</h2>
-          <p style="font-size: 1.05rem; margin-bottom: 0.4rem;">
-            <a href="mailto:info@aatualatalo.com" style="text-decoration: underline; text-underline-offset: 4px; font-weight: 500;">
-              info@aatualatalo.com
-            </a>
-          </p>
-          <p style="font-size: 0.92rem; opacity: 0.75; margin: 0; line-height: 1.5;">
-            {lang === 'en' ? 'Oulu & Northern Ostrobothnia — Available for assignments, workshops, and collaborations across Finland by arrangement.' : 'Oulu & Pohjois-Pohjanmaa — Saatavilla toimeksiantoihin, opetukseen ja yhteistöihin myös valtakunnallisesti sopimuksen mukaan.'}
-          </p>
-        </div>
-      </div>
-    </div>
+    <About lang={lang} />
   </div>
 
   <!-- Mobile bottom back bar for About -->
@@ -3385,6 +3360,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       refreshTint();
     }
     // ─── SPLASH SCREEN CONTROLLER ───────────────────────────
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const initialSplashEl = document.getElementById('jd-splash');
     const splashSubtitleText = initialSplashEl?.querySelector('#jd-splash-subtitle')?.textContent
       || (document.documentElement.lang === 'en' ? 'PHOTOGRAPHER' : 'VALOKUVAAJA');
@@ -3441,7 +3417,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         if (splashDismissed) return;
         splashDismissed = true;
         clearTimeout(splashAutoTimer);
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { finishSplash(el); return; }
+        if (reducedMotion.matches) { finishSplash(el); return; }
         el.classList.add('jd-splash-text-exit');
         splashExitTimer = setTimeout(() => {
           if (signal.aborted) return;
@@ -3464,7 +3440,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       listen(window, 'keydown', dismissSplash, { once: true });
     }
     function replaySplashIfExpired() {
-      if (splashRunning || signal.aborted || document.visibilityState !== 'visible') return;
+      if (reducedMotion.matches || splashRunning || signal.aborted || document.visibilityState !== 'visible') return;
       if (typeof window.jdIsSplashExpired !== 'function' || !window.jdIsSplashExpired()) return;
       if (typeof window.closeIndexPanel === 'function') window.closeIndexPanel({ restoreFocus: false });
       if (typeof window.closeAboutPanel === 'function') window.closeAboutPanel({ restoreFocus: false });
@@ -3479,7 +3455,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     function touchSplashActivity(force = false) {
       if (!force && document.visibilityState !== 'visible') return;
-      if (!force && !splashRunning && typeof window.jdIsSplashExpired === 'function' && window.jdIsSplashExpired()) {
+      if (!force && !reducedMotion.matches && !splashRunning && typeof window.jdIsSplashExpired === 'function' && window.jdIsSplashExpired()) {
         replaySplashIfExpired();
         return;
       }
@@ -3764,8 +3740,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       };
       slide.querySelectorAll('img').forEach(img => {
         if (!img.complete || !img.naturalWidth) return;
-        photoFocusAnimations.get(img)?.cancel();
-        const frames = entering ? [edgeFrame, settledFrame] : [settledFrame, edgeFrame];
+        // A quick reversal should continue from the visible frame.
+        const running = photoFocusAnimations.get(img);
+        let start = entering ? edgeFrame : settledFrame;
+        if (running) {
+          const { filter, transform } = getComputedStyle(img);
+          start = { filter, transform };
+          running.cancel();
+        }
+        const frames = [start, entering ? settledFrame : edgeFrame];
         if (typeof img.animate === 'function') {
           const animation = img.animate(frames, {
             duration: motion.duration,
@@ -4199,7 +4182,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let wheelIdleTimer = 0;
     let wheelDelta = 0;
     let wheelCommitting = false;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const wheelStep = 36;
     const wheelBoundaryStep = 150;
     const wheelSnapDuration = 500;
@@ -4218,6 +4200,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let boundaryPullTimer = 0;
 
     function applyBoundaryEdgePull(direction, delta) {
+      if (reducedMotion.matches) return;
       const slide = slides[current];
       if (!slide) return;
       clearTimeout(boundaryPullTimer);
@@ -4578,11 +4561,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         return;
       }
 
-      if (!wheelMotion) retargetWheelMotion(index);
+      if (!reducedMotion.matches && !wheelMotion) retargetWheelMotion(index);
       wheelCommitting = true;
       goToAbsolute(visibleIndices[next]);
       wheelCommitting = false;
-      retargetWheelMotion(visibleIndices.indexOf(current));
+      if (!reducedMotion.matches) retargetWheelMotion(visibleIndices.indexOf(current));
     }
 
     // Bind directly to the stable stage for browsers that latch wheel input
@@ -4592,6 +4575,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (!slideshow.contains(e.target)) browseDesktopWithWheel(e);
     }, { passive: false, capture: true });
     listen(window, 'resize', () => { cancelWheelMotion(); wheelWidth = slideshow.clientWidth; });
+
+    // Mobile slides belong to the scroll surface. Desktop slides overlap.
+    function setSlideHidden(slide, hidden) {
+      slide.inert = hidden;
+      slide.setAttribute('aria-hidden', String(hidden));
+    }
+    function syncSlideVisibility() {
+      slides.forEach((slide, i) => setSlideHidden(slide, !mobileViewportActive && i !== current));
+    }
 
     function goToAbsolute(idx, skipFilterCheck = false, fromNativeScroll = false) {
       if (visibleTotal === 0) return;
@@ -4607,7 +4599,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       const didChangeSlide = idx !== current;
       const isMobile = window.innerWidth <= 800;
       const direction = Math.sign(idx - current) || 1;
-      if (didChangeSlide && !isMobile && !wheelCommitting) {
+      if (didChangeSlide && !isMobile && !wheelCommitting && !fromNativeScroll) {
         // Keep wheel browsing as a pure horizontal slide; focus motion runs on click/keyboard changes.
         animatePhotoFocus(outgoingSlide, direction, false, desktopPhotoMotion);
         animatePhotoFocus(slides[idx], direction, true, desktopPhotoMotion);
@@ -4617,16 +4609,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       current = idx;
       if (slides[current]) slides[current].classList.add('active');
       if (localThumbs[current]) localThumbs[current].classList.add('is-active');
-      slides.forEach((slide, i) => {
-        if (!isMobile) {
-          const isActiveSlide = i === current;
-          slide.inert = !isActiveSlide;
-          slide.setAttribute('aria-hidden', isActiveSlide ? 'false' : 'true');
-        } else {
-          slide.inert = false;
-          slide.setAttribute('aria-hidden', 'false');
-        }
-      });
+      if (didChangeSlide && !isMobile) {
+        setSlideHidden(outgoingSlide, true);
+        setSlideHidden(slides[current], false);
+      }
       displayedIndex = idx;
       updateCounter(idx);
       if (window.history && window.history.replaceState) {
@@ -4638,9 +4624,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       prepareNearbyImages(idx);
     }
 
-    /* Mobile uses native root scrolling and CSS snap, with no JS transforms. */
+    /* Native root scrolling and CSS snap own mobile slide positions. */
     let touchStartX = 0, touchStartY = 0, touchStartTime = 0, hasSwiped = false;
-    let swipeIntentDetermined = false;
     let mobileTouch = null;
     let touchGestureIgnored = false;
     let mobileScrollFrame = 0;
@@ -4655,6 +4640,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let mobileSettleFrame = 0;
     let lastMobileScrollAt = -Infinity;
     let mobileViewportActive = window.innerWidth <= 800;
+    syncSlideVisibility();
 
     function rebuildMobileCentres() {
       mobileGeometryFrame = 0;
@@ -4662,14 +4648,22 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       const y = window.scrollY;
       mobileCentres = visibleIndices.map(index => {
         const rect = slides[index].getBoundingClientRect();
-        return { index, centre: rect.top + y + rect.height / 2 };
+        return { index, centre: rect.top + y + rect.height / 2, height: rect.height };
       });
     }
     function scheduleMobileGeometry() {
       if ((window.visualViewport?.scale ?? 1) > 1.02) return;
       if (!mobileGeometryFrame) mobileGeometryFrame = requestAnimationFrame(() => {
+        const previousHeight = mobileCentres[0]?.height;
         rebuildMobileCentres();
-        if (mobileScrollReady) { syncMobileSlide(); scheduleMobileSettle(); }
+        if (mobileScrollBlocked()) return;
+        // WebKit can keep the old pixel offset after resizing. A toolbar change
+        // alone leaves the large viewport unit (and slide height) unchanged.
+        if (previousHeight && Math.abs(mobileCentres[0].height - previousHeight) > 1) {
+          alignMobileSlide(mobileRequestedIndex ?? current, 'instant');
+        }
+        syncMobileSlide();
+        scheduleMobileSettle();
       });
     }
     function nearestMobilePosition() {
@@ -4692,7 +4686,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       scheduleMobileSettle(); // Also handles an already-centred target with no scroll event.
     }
     function mobileScrollBlocked() {
-      return !mobileScrollReady || window.innerWidth > 800 || !mobileCentres.length
+      // A resize can emit scrollend before the next layout measurement.
+      return !mobileScrollReady || mobileGeometryFrame !== 0 || window.innerWidth > 800 || !mobileCentres.length
         || document.documentElement.classList.contains('jd-splash-active')
         || document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')
         || Boolean(mastersInfo?.open);
@@ -4704,14 +4699,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       });
       mobilePhotoFocusImages.clear();
     }
-    function syncMobilePhotoFocus() {
-      if (window.innerWidth > 800 || !mobileCentres.length || reducedMotion.matches) {
+    function syncMobilePhotoFocus(centre, nearest) {
+      if (reducedMotion.matches || Math.abs(centre - mobileCentres[nearest].centre) < 1) {
         clearMobilePhotoFocus();
         return;
       }
-
-      const centre = window.scrollY + window.innerHeight / 2;
-      const nearest = nearestMobilePosition();
       const nextImages = new Set();
       const first = Math.max(0, nearest - 1);
       const last = Math.min(mobileCentres.length - 1, nearest + 1);
@@ -4749,10 +4741,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     function syncMobileSlide() {
       mobileScrollFrame = 0;
       if (mobileScrollBlocked()) return;
-      syncMobilePhotoFocus();
       const centre = window.scrollY + window.innerHeight / 2;
+      const nearest = nearestMobilePosition();
+      syncMobilePhotoFocus(centre, nearest);
       let position = mobileCentres.findIndex(item => item.index === displayedIndex);
-      if (position < 0) position = nearestMobilePosition();
+      if (position < 0) position = nearest;
       // Hysteresis: 60% forward, 60% back. Read cached centres, not every slide's layout.
       while (position < mobileCentres.length - 1
         && centre > mobileCentres[position].centre + 0.6 * (mobileCentres[position + 1].centre - mobileCentres[position].centre)) position++;
@@ -4763,7 +4756,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     function commitMobileSlide() {
       if (mobileScrollBlocked() || mobileFingerDown) return;
-      syncMobilePhotoFocus();
+      clearTimeout(mobileSettleTimer);
+      cancelAnimationFrame(mobileSettleFrame);
+      // Release full-size filtered layers as soon as native scrolling settles.
+      clearMobilePhotoFocus();
       const index = mobileCentres[nearestMobilePosition()].index;
       mobileRequestedIndex = null;
       if (index !== current) goToAbsolute(index, false, true);
@@ -4821,16 +4817,33 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         alignMobileSlide(mobileRequestedIndex ?? current, 'instant');
       });
     });
-    const galleryResizeObserver = new ResizeObserver(scheduleMobileGeometry);
-    galleryResizeObserver.observe(slideshow);
-    observers.push(galleryResizeObserver);
+    listen(reducedMotion, 'change', () => {
+      if (!reducedMotion.matches) return;
+      if (splashRunning) finishSplash();
+      clearThumbAnimations();
+      clearMobilePhotoFocus();
+      cancelWheelMotion();
+      slideImages.forEach(images => images.forEach(img => photoFocusAnimations.get(img)?.cancel()));
+      if (mobileRequestedIndex !== null && !mobilePanelOpen) alignMobileSlide(mobileRequestedIndex, 'instant');
+    });
+    if (typeof ResizeObserver === 'function') {
+      const galleryResizeObserver = new ResizeObserver(scheduleMobileGeometry);
+      galleryResizeObserver.observe(slideshow);
+      observers.push(galleryResizeObserver);
+    }
     listen(window, 'resize', () => {
       const active = window.innerWidth <= 800;
       if (active !== mobileViewportActive) {
         mobileViewportActive = active;
+        const target = mobileRequestedIndex ?? displayedIndex;
         mobileRequestedIndex = null;
         mobileFingerDown = false;
-        if (!active) clearMobilePhotoFocus();
+        mobileTouch = null;
+        if (!active) {
+          clearMobilePhotoFocus();
+          if (target !== current) goToAbsolute(target, false, true);
+        }
+        syncSlideVisibility();
         rebuildMobileCentres();
         if (active) alignMobileSlide(current, 'instant');
       }
@@ -4855,11 +4868,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       mobileRequestedIndex = null;
       clearTimeout(mobileSettleTimer);
       cancelAnimationFrame(mobileSettleFrame);
-      touchGestureIgnored = e.touches.length !== 1;
+      touchGestureIgnored = e.touches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1.02
+        || Boolean(e.target.closest('.jd-postcard-map'));
+      hasSwiped = touchGestureIgnored;
       if (touchGestureIgnored) return;
       const finger = e.touches[0];
       touchStartX = finger.clientX; touchStartY = finger.clientY;
-      touchStartTime = Date.now(); hasSwiped = false; swipeIntentDetermined = false;
+      touchStartTime = Date.now();
       if (touchStartX < 30) {
         touchGestureIgnored = true;
         hasSwiped = true;
@@ -4867,8 +4882,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
       document.body.classList.add('user-has-interacted');
       if (window.innerWidth <= 800 && touchStartX < window.innerWidth - 30
-        && !document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')
-        && !e.target.closest('.jd-postcard-map')) {
+        && !document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')) {
         const item = mobileCentres[nearestMobilePosition()];
         mobileTouch = {
           id: finger.identifier, axis: null, startIndex: item?.index ?? current,
@@ -4878,7 +4892,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }, { passive: true });
 
     slideshow.addEventListener('touchmove', e => {
-      if (touchStartX < 30) return;
+      if (touchGestureIgnored) return;
       if (e.touches.length !== 1) {
         mobileTouch = null;
         touchGestureIgnored = true;
@@ -4898,12 +4912,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           return; // Safari owns the drag, momentum, toolbar motion and snap.
         }
       }
-      if (!swipeIntentDetermined && (Math.abs(dx) > 25 || Math.abs(dy) > 25)) {
-        swipeIntentDetermined = true;
-        hasSwiped = true;
-      }
-      if (swipeIntentDetermined && Math.abs(dx) > Math.abs(dy) && e.cancelable) e.preventDefault();
-    }, { passive: false });
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 25) hasSwiped = true;
+    }, { passive: true });
 
     slideshow.addEventListener('touchend', e => {
       mobileFingerDown = e.touches.length > 0;
@@ -4943,7 +4953,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }, { passive: true });
     listen(window, 'orientationchange', () => {
       mobileTouch = null;
-      requestAnimationFrame(() => { rebuildMobileCentres(); alignMobileSlide(displayedIndex, 'instant'); });
+      scheduleMobileGeometry();
     });
 
     slideshow.addEventListener('click', e => {
@@ -4959,8 +4969,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       document.body.classList.add('user-has-interacted');
       if (thumbsOpen) return;
 
-      const isTouchOrMobile = window.innerWidth <= 800 || !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      if (isTouchOrMobile) {
+      if (!desktopCursor.matches) {
         if (e.clientX < window.innerWidth * 0.38) {
           goToRelative(-1);
         } else {
@@ -5045,15 +5054,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
     /* Wheel to open/close index feature removed */
 
-    /* Cursor Physics (Instant) */
+    /* Follow the current pointer and layout, including split-screen changes. */
     const cursorArrow = document.getElementById('jd-cursor-arrow');
-    const isFinePointerDesktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches && window.innerWidth > 800;
-    if (!isFinePointerDesktop) {
-      if (cursor) cursor.style.display = 'none';
-      document.body.style.cursor = 'auto';
-    }
+    const desktopCursor = window.matchMedia('(min-width: 801px) and (hover: hover) and (pointer: fine)');
     function syncDesktopCursor(x = lastMouseX, y = lastMouseY, target = null) {
-      if (!isFinePointerDesktop) return;
+      if (!desktopCursor.matches) {
+        if (cursor) cursor.style.opacity = '0';
+        document.body.style.cursor = 'auto';
+        return;
+      }
       const overlayOpen = document.body.classList.contains('index-is-open')
         || document.body.classList.contains('about-is-open')
         || thumbsOpen
@@ -5080,20 +5089,24 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           cursor.style.opacity = '1';
         }
         document.body.style.cursor = 'none';
-        if (cursorArrow) cursorArrow.textContent = x > window.innerWidth / 2 ? '→' : '←';
+        const arrow = x > window.innerWidth / 2 ? '→' : '←';
+        if (cursorArrow && cursorArrow.textContent !== arrow) cursorArrow.textContent = arrow;
       }
     }
-    if (isFinePointerDesktop) {
-      document.body.style.cursor = 'none';
-      listen(document, 'mousemove', e => {
-        setWheelCounterVisible(false);
-        lastMouseX = e.clientX;
-        lastMouseY = e.clientY;
-        if (window.jdCursorFrozen) return;
-        syncDesktopCursor(e.clientX, e.clientY, e.target);
-      });
-      listen(document, 'mouseleave', () => { if (cursor) cursor.style.opacity = '0'; });
-    }
+    syncDesktopCursor();
+    listen(desktopCursor, 'change', () => syncDesktopCursor());
+    listen(document, 'mousemove', e => {
+      if (!desktopCursor.matches) return;
+      if (document.body.classList.contains('is-wheel-browsing')) setWheelCounterVisible(false);
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      if (window.jdCursorFrozen) return;
+      syncDesktopCursor(e.clientX, e.clientY, e.target);
+    });
+    listen(document, 'mouseleave', () => {
+      lastMouseX = lastMouseY = null;
+      syncDesktopCursor();
+    });
 
     let panelReturnFocus = null;
 
@@ -5279,11 +5292,14 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         });
       }
 
+      // Keep the selected photo first and start every visible thumbnail within 650 ms.
+      const hasAnchor = ordered[0].el === anchorThumb;
+      const lead = hasAnchor ? 160 : 120;
+      const step = Math.min(110, (650 - lead) / Math.max(1, ordered.length - (hasAnchor ? 2 : 1)));
       let maxDelayMs = 0;
       ordered.forEach((item, i) => {
-        const delayMs = anchorThumb
-          ? (item.el === anchorThumb ? 0 : Math.min(2600, 220 + (i - 1) * 140))
-          : Math.min(2600, 180 + i * 140);
+        const rank = hasAnchor ? i - 1 : i;
+        const delayMs = rank < 0 ? 0 : Math.round(lead + rank * step);
         if (delayMs > maxDelayMs) maxDelayMs = delayMs;
         item.el.style.setProperty('--thumb-delay', `${delayMs}ms`);
         item.el.classList.add('thumb-animate');
@@ -5521,7 +5537,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let activeSrc = '';
     let coverPreloaded = false;
 
-    function setPreviewImage(src) {
+    async function setPreviewImage(src) {
       if (!imgA || !imgB || !src || src === activeSrc) return;
       activeSrc = src;
 
@@ -5529,7 +5545,16 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       const currentImg = currentLayer === 'a' ? imgA : imgB;
 
       nextImg.src = src;
+      // Keep the old preview visible until the new one can actually be painted.
+      if (typeof nextImg.decode === 'function') {
+        try { await nextImg.decode(); }
+        catch {
+          if (activeSrc === src) activeSrc = '';
+          return;
+        }
+      }
       requestAnimationFrame(() => {
+        if (signal.aborted || activeSrc !== src) return;
         nextImg.classList.add('is-active');
         currentImg.classList.remove('is-active');
         currentLayer = currentLayer === 'a' ? 'b' : 'a';
@@ -5537,7 +5562,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
 
     function preloadCoverImages() {
-      if (coverPreloaded || window.innerWidth <= 768) return;
+      if (coverPreloaded || !desktopCursor.matches) return;
       coverPreloaded = true;
       indexLinks.forEach(link => {
         const src = link.getAttribute('data-preview-src');
@@ -5559,11 +5584,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
 
       function previewIndexLink(link) {
-        if (window.innerWidth <= 768) return;
+        if (window.innerWidth <= 800) return;
         if (previewHideTimeout) { clearTimeout(previewHideTimeout); previewHideTimeout = null; }
+        clearTimeout(previewSwitchTimeout);
         const targetSrc = link.getAttribute('data-preview-src');
         if (targetSrc && targetSrc !== activeSrc) {
-          if (previewSwitchTimeout) clearTimeout(previewSwitchTimeout);
           previewSwitchTimeout = setTimeout(() => {
             setPreviewImage(targetSrc);
           }, 80);
@@ -5582,6 +5607,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       });
 
       indexPanel?.addEventListener('mouseleave', () => {
+        clearTimeout(previewSwitchTimeout);
         previewHideTimeout = setTimeout(() => {
           imgA.classList.remove('is-active');
           imgB.classList.remove('is-active');
@@ -5616,7 +5642,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       syncOverlayInert();
 
       // Autoselect active category preview and warm desktop covers only when menu opens.
-      if (window.innerWidth > 768 && imgA) {
+      if (window.innerWidth > 800 && imgA) {
         const activeLink = document.querySelector('.jd-index-link.active');
         const activeCover = activeLink?.getAttribute('data-preview-src');
         if (activeCover) setPreviewImage(activeCover);
@@ -5639,6 +5665,82 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       else restorePanelFocusIfNoneOpen();
     };
 
+    // Keep the dialog hash intact when moving between chapters.
+    for (const link of aboutPanel.querySelectorAll('nav a[href^="#about-"]')) {
+      listen(link, 'click', event => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        const chapter = aboutPanel.querySelector(link.hash);
+        if (!chapter) return;
+        event.preventDefault();
+        chapter.focus({ preventScroll: true });
+        chapter.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+      });
+    }
+
+    listen(aboutPanel.querySelector('[data-about-top]'), 'click', () => {
+      aboutPanel.focus({ preventScroll: true });
+      aboutPanel.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    });
+
+    const progressLine = aboutPanel.querySelector('[data-about-progress]');
+    const backBar = document.getElementById('jd-about-mobile-back');
+    const topBar = document.getElementById('jd-bottom-nav');
+    let aboutRange = 1;
+    function updateReadingProgress() {
+      const fraction = Math.max(0, Math.min(1, aboutPanel.scrollTop / aboutRange));
+      progressLine.style.transform = 'scaleY(' + fraction + ')';
+    }
+    function measureAbout() {
+      if (!aboutPanel.classList.contains('is-open')) return;
+      const top = topBar?.offsetHeight || 0;
+      const bottom = backBar?.offsetHeight || 0;
+      aboutRange = Math.max(1, aboutPanel.scrollHeight - aboutPanel.clientHeight);
+      progressLine.style.marginTop = top + 'px';
+      progressLine.style.height = Math.max(0, aboutPanel.clientHeight - top - bottom) + 'px';
+      updateReadingProgress();
+    }
+    listen(aboutPanel, 'scroll', updateReadingProgress, { passive: true });
+    listen(window, 'resize', measureAbout);
+    if (typeof ResizeObserver === 'function') {
+      const aboutResize = new ResizeObserver(measureAbout);
+      aboutResize.observe(aboutPanel.querySelector('article'));
+      aboutResize.observe(aboutPanel);
+      observers.push(aboutResize);
+    }
+
+    // Observe the dialog's own scroll area. Content is visible by default.
+    const aboutBlocks = aboutPanel.querySelectorAll(
+      '[data-about-reveal], .skills li'
+    );
+    const aboutObserver = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(entries => {
+          if (!aboutPanel.classList.contains('is-open') || reducedMotion.matches) return;
+          let rowDelay = 0;
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            aboutObserver.unobserve(entry.target);
+            if (entry.target.matches('.skills li')) {
+              entry.target.style.setProperty('--about-row-delay', rowDelay + 'ms');
+              rowDelay += 30;
+            }
+            entry.target.classList.replace('jd-about-pending', 'jd-about-revealed');
+          }
+        }, { root: aboutPanel })
+      : null;
+    if (aboutObserver) observers.push(aboutObserver);
+
+    function syncAboutMotion() {
+      if (!aboutObserver) return;
+      aboutObserver.disconnect();
+      const animate = aboutPanel.classList.contains('is-open') && !reducedMotion.matches;
+      for (const block of aboutBlocks) {
+        block.classList.toggle('jd-about-pending', animate);
+        block.classList.remove('jd-about-revealed');
+        if (animate) aboutObserver.observe(block);
+      }
+    }
+    listen(reducedMotion, 'change', syncAboutMotion);
+
     window.openAboutPanel = function() {
       cancelWheelMotion();
       mobileTouch = null;
@@ -5646,8 +5748,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (thumbsOpen) closeThumbsView({ restoreFocus: false });
       if (aboutPanel) {
         aboutPanel.setAttribute('aria-modal', window.innerWidth <= 800 ? 'true' : 'false');
+        aboutPanel.scrollTop = 0;
         aboutPanel.classList.add('is-open');
+        syncAboutMotion();
         document.body.classList.add('about-is-open');
+        measureAbout();
         if (seriesIndicatorBtn?.dataset.labelAboutClose) {
           seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelAboutClose);
         }
@@ -5660,6 +5765,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     window.closeAboutPanel = function(options = {}) {
       if (!aboutPanel?.classList.contains('is-open')) return;
       if (aboutPanel) {
+        aboutObserver?.disconnect();
         aboutPanel.classList.remove('is-open');
         document.body.classList.remove('about-is-open');
         if (seriesIndicatorBtn?.dataset.labelOpen) {
