@@ -1,0 +1,229 @@
+---
+interface Props { lang: string }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const series = en ? [
+  'A scarecrow stands with arms outstretched in a frosty field under a faint green glow.',
+  'A farm building silhouetted against the starry night sky.',
+  'A lit Christmas tree and light spilling from a small house onto a frosty field.',
+] : [
+  'Linnunpelätin seisoo kädet levällään kuuraisella pellolla vihertävän taivaan alla.',
+  'Maatilan rakennus piirtyy tummana tähtitaivasta vasten.',
+  'Pienen talon ikkunasta lankeaa valoa kuuraiselle pellolle valaistun joulukuusen viereen.',
+];
+---
+
+<article class="story">
+  <div class="opening">
+    <div class="portrait">
+      <picture>
+        <source srcset="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_mobile.webp 800w, /assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp 1080w" type="image/webp" sizes="(max-width:768px) 100vw, 50vw">
+        <img src="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp" alt={en ? 'Aatu Alatalo, photographer' : 'Aatu Alatalo, valokuvaaja'} loading="lazy" width="1080" height="1440" draggable="false" oncontextmenu="return false;">
+      </picture>
+    </div>
+    <header>
+      <h1 data-about-reveal>Aatu <em>Alatalo</em></h1>
+      <p class="subtitle">{en ? 'Photographer' : 'Valokuvaaja'} — Oulu<br/>
+        {en ? 'Hasselblad Masters Finalist' : 'Hasselblad Masters -finalisti'}</p>
+      <span class="cue" aria-hidden="true">↓</span>
+    </header>
+    <section class="beginning">
+      <h2 data-about-reveal>2014</h2>
+      <p data-about-reveal>{en ? 'I am a 21-year-old photographer from the Tyrnävä Lakeus region, currently based in Oulu, Finland, studying media at Oulu University of Applied Sciences. I took up photography in 2014, and my camera has been a daily companion for more than a decade.' : 'Olen 21-vuotias valokuvaaja, joka on varttunut Tyrnävän Lakeuden seudulla ja asuu nykyään Oulussa. Opiskelen tällä hetkellä medianomiksi Oulun ammattikorkeakoulussa. Aloitin valokuvauksen vuonna 2014, ja kamera on kulkenut mukanani jo yli vuosikymmenen.'}</p>
+    </section>
+  </div>
+  <figure>
+    <img class="panorama" src="https://media.aatualatalo.com/Photographs/twotones_lappeenranta_2026.webp"
+      loading="lazy" decoding="async" width="2100" height="1500" draggable="false"
+      alt={en ? 'Two people in light and dark shirts sit on a bench facing the water.' : 'Kaksi ihmistä vaaleassa ja tummassa paidassa istuu penkillä veden äärellä.'} />
+    <figcaption><em>{en ? 'Two Tones' : 'Kaksi sävyä'}</em> — Lappeenranta, 2026</figcaption>
+  </figure>
+  <div class="practice">
+    <p data-about-reveal>{en ? 'My visual approach draws on organic tones, natural light, and a timeless, film-inspired aesthetic translated into digital imagery. I focus on documentary street photography, portraits, artistic photography, and event coverage (such as the Qstock Festival).' : 'Kuvaustyylini ammentaa orgaanisista sävyistä, luonnonvalosta ja analogisen ajattoman estetiikan yhdistämisestä digitaaliseen ilmaisuun. Työskentelen erityisesti dokumentaarisen katukuvauksen, muotokuvien ja taidekuvauksen parissa sekä taltioin tapahtumia (kuten Qstock-festivaalia).'}</p>
+    <p data-about-reveal>{en ? 'I also teach photography and camera techniques. Explaining why I frame a shot or use light in a particular way helps me understand the choices I often make by instinct.' : 'Opetan myös valokuvausta ja kameratekniikkaa. Kun selitän toiselle, miksi rajaan kuvan tai käytän valoa tietyllä tavalla, ymmärrän itsekin paremmin valintoja, joita teen usein vaistomaisesti.'}</p>
+  </div>
+  <section class="masters">
+    <h2 data-about-reveal>Hasselblad<br/><em>Masters 2026</em></h2>
+    <p data-about-reveal>{en ? 'Finalist' : 'Finalisti'} — Project//21</p>
+    <div class="triptych">
+      {series.map((alt, i) => (
+        <img src={`/assets/thumbnails/Hasselblad%20Masters%202026${i ? '%20' + i : ''}_desktop.webp`}
+          {alt} loading="lazy" decoding="async" width="1600" height="1067" draggable="false" data-about-reveal />
+      ))}
+    </div>
+    <a href="https://www.hasselblad.com/inspiration/masters/2026/" target="_blank" rel="noopener noreferrer" class="jd-about-badge-link" aria-label="Hasselblad Masters 2026 Finalist">
+      <img src="/assets/thumbnails/badge_mobile.webp" alt="Hasselblad Masters 2026 Finalist" class="jd-about-badge-img" loading="lazy" width="128" height="106" />
+      <div class="jd-about-badge-text">
+        <span class="jd-about-badge-title">Hasselblad Masters 2026</span>
+        <span class="jd-about-badge-sub">
+          Project//21 Finalist
+          <svg aria-hidden="true" class="jd-badge-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </span>
+      </div>
+    </a>
+  </section>
+  <div class="record">
+    <section data-about-reveal>
+      <h2>2023</h2>
+      <p><em>SAKUstars</em><br/>{en ? 'Honorable mention in “Photographic Art in a Day”.' : 'Kunniamaininta sarjassa ”Valokuvataidetta päivässä”.'}</p>
+    </section>
+    <section data-about-reveal>
+      <h2>2023–24</h2>
+      <p><em>{en ? 'Exhibitions' : 'Näyttelyt'}</em><br/>{en ? 'Exhibited at Piippolan Könkkölä and Kestilä Library in 2023 and 2024.' : 'Teoksiani on ollut esillä Piippolan Könkkölässä sekä Kestilän kirjastossa vuosina 2023 ja 2024.'}</p>
+    </section>
+    <section>
+      <h2 class="tools" data-about-reveal>{en ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
+      <ul class="jd-about-software" role="list">
+        <li>Capture One</li>
+        <li>Dehancer</li>
+        <li>Adobe Photoshop</li>
+        <li>Nik Collection</li>
+        <li>Adobe Premiere Pro</li>
+        <li>Adobe Illustrator</li>
+        <li>DaVinci Resolve</li>
+        <li>Adobe Lightroom</li>
+        <li>Adobe InDesign</li>
+      </ul>
+    </section>
+  </div>
+  <footer data-about-reveal>
+    <h2>{en ? 'Contact & Inquiries' : 'Yhteydenotto & tiedustelut'}</h2>
+    <a href="mailto:info@aatualatalo.com">info@aatualatalo.com</a>
+    <p>
+      {en ? 'Oulu & Northern Ostrobothnia — Available for assignments, workshops, and collaborations across Finland by arrangement.' : 'Oulu & Pohjois-Pohjanmaa — Saatavilla toimeksiantoihin, opetukseen ja yhteistöihin myös valtakunnallisesti sopimuksen mukaan.'}
+    </p>
+  </footer>
+</article>
+
+<style>
+  .story {
+    --page: 100vh;
+    flex: none;
+    color: #1a1a18;
+    font: clamp(1.2rem, 2vw, 2.15rem)/1.32 var(--jd-font);
+    overflow-wrap: anywhere;
+  }
+  @supports (height: 100svh) {
+    .story { --page: 100svh; }
+  }
+  h1, h2 { font-weight: 400; line-height: .88; letter-spacing: -.045em; }
+  .opening {
+    display: grid;
+    grid-template-columns: 48% 48%;
+    gap: 0 4%;
+    padding: 0 5% 10vh;
+  }
+  .portrait {
+    grid-row: span 2;
+    align-self: start;
+    height: var(--page);
+    padding-top: 64px;
+  }
+  .portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  header, .beginning {
+    min-height: var(--page);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 90px 0 50px;
+  }
+  header { position: relative; }
+  h1 { font-size: min(14vw, 23vh); }
+  h1 em { display: block; margin-left: .34em; }
+  .subtitle { margin-top: 6vh; font-size: clamp(1rem, 1.65vw, 2rem); }
+  .cue { position: absolute; bottom: 3vh; font-size: 1.5rem; }
+  .beginning h2 { font-size: 18vw; margin-bottom: .28em; }
+  .beginning p { max-width: 32ch; }
+  .panorama { width: 100%; height: auto; display: block; }
+  figcaption { padding: .8rem 5%; font-size: 1rem; text-align: right; }
+  .practice { padding: 12vh 9% 18vh; }
+  .practice p:first-child { font-size: clamp(1.9rem, 4vw, 5rem); line-height: 1.09; letter-spacing: -.025em; max-width: 36ch; }
+  .practice p + p { max-width: 36ch; margin: 12vh 0 0 auto; }
+  .masters { text-align: center; padding: 16vh 4% 12vh; background: #101010; color: white; }
+  .masters h2 { font-size: 13vw; }
+  .masters p { margin: 2rem auto 10vh; }
+  .triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1vw; align-items: start; margin-bottom: 6vh; }
+  .triptych img { display: block; width: 100%; height: auto; }
+  .triptych img:nth-child(2) { margin-top: 6vw; }
+  .triptych img:last-child { margin-top: 12vw; }
+  .record { padding: 15vh 7% 0; }
+  .record section {
+    border-top: 1px solid #ccc;
+    display: grid;
+    grid-template-columns: 44% 56%;
+    align-items: start;
+    padding: 9vh 0 12vh;
+  }
+  .record h2 { font-size: 8vw; }
+  .record .tools { font-size: 5vw; max-width: 10ch; }
+  .record em { font-size: 1.4em; }
+  ul { list-style: none; font-size: clamp(1.45rem, 3.6vw, 5rem); letter-spacing: -.02em; }
+  li::before { content: '— '; }
+  footer { margin: 0 7%; border-top: 1px solid #ccc; padding: 18vh 0 max(20vh, 110px); text-align: center; }
+  footer h2 { font-size: 1em; letter-spacing: normal; line-height: 1.2; }
+  footer a { display: inline-block; padding: .4em 0; font-size: 9vw; letter-spacing: -.045em; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .1em; }
+  footer p { font-size: clamp(1rem, 1.5vw, 1.6rem); max-width: 50ch; margin: auto; }
+  @media (max-width: 800px), (max-aspect-ratio: 4/5) {
+    .triptych { grid-template-columns: 1fr; gap: 5vh; }
+    .triptych img:nth-child(n) { margin: 0; }
+    .record section { display: block; padding: 7vh 0; }
+    .record h2, .record .tools { font-size: 12vw; margin-bottom: .5em; max-width: none; }
+    .cue { bottom: 60px; }
+  }
+  @media (max-width: 650px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+    .opening { display: block; padding: 0 7%; }
+    .portrait { height: calc(var(--page) * .54); min-height: 270px; padding-top: 58px; }
+    header { min-height: calc(var(--page) * .46); padding: 0 0 78px; align-items: center; text-align: center; }
+    h1 { font-size: min(23vw, 12vh); }
+    h1 em { margin: 0; }
+    .subtitle { margin-top: 1.4rem; }
+    .cue { right: 0; bottom: 80px; }
+    .beginning { min-height: 78vh; padding: 12vh 0; }
+    .beginning h2 { font-size: 36vw; }
+  }
+  @media (max-height: 550px) {
+    .cue { display: none; }
+    header { padding-bottom: 65px; }
+  }
+  @media (prefers-reduced-motion: reduce) and (min-width: 651px) and (min-aspect-ratio: 81/100) {
+    .portrait { grid-row: 1; }
+    .beginning { grid-column: span 2; min-height: auto; align-items: center; }
+  }
+  @keyframes name-exit {
+    to { transform: translateX(-6vw); }
+  }
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(36px); }
+  }
+  @keyframes unfold {
+    from { clip-path: inset(0 24%); }
+    to { clip-path: inset(0); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @media (min-width: 651px) and (min-aspect-ratio: 81/100) {
+      .portrait { position: sticky; top: 0; }
+    }
+    .triptych img:nth-child(2) { --about-row-delay: 80ms; }
+    .triptych img:last-child { --about-row-delay: 160ms; }
+    .jd-about-pending:not(:focus-within) { opacity: 0; }
+    .jd-about-revealed:not(:focus-within) {
+      animation: arrive 850ms cubic-bezier(.22, 1, .36, 1) backwards;
+      animation-delay: var(--about-row-delay, 0ms);
+    }
+    @supports (animation-timeline: view()) and (animation-range: entry 0% cover 38%) {
+      h1 em {
+        animation: name-exit linear both;
+        animation-timeline: view();
+        animation-range: cover 45% cover 95%;
+      }
+      .panorama {
+        animation: unfold linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 38%;
+      }
+    }
+  }
+</style>

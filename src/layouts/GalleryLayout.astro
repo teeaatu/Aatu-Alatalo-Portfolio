@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import About from '../components/About.astro';
 import CreativeToolbar from '../components/creative/CreativeToolbar.astro';
 import {
   CATEGORIES,
@@ -2055,6 +2056,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
     /* ─── ABOUT PANEL ────────────────────────────────── */
     #jd-about-panel {
+      scroll-padding-block: 84px;
       position: fixed; inset: 0;
       background: #ffffff; z-index: 350;
       overflow-y: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; pointer-events: none;
@@ -2066,70 +2068,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 1; visibility: visible; pointer-events: auto;
       transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), visibility 0s linear 0s;
     }
-    .jd-about-content {
-      display: flex; flex: none; width: 100%; max-width: 1260px; margin: auto;
-      padding: calc(64px + 3rem) 3rem 5rem; gap: 4.5rem; align-items: center;
-    }
-    .jd-about-image { flex: 1.25; min-width: 0; max-width: 580px; width: 100%; }
-    .jd-about-image img { width: 100%; height: auto; display: block; border-radius: 1px; }
-    .jd-about-text { flex: 1.2; min-width: 0; color: #1a1a18; font-family: var(--jd-font); }
-
-    @keyframes jd-about-reveal {
-      from { opacity: 0; transform: translateY(22px); }
-      to { transform: translateY(0); }
-    }
-    @keyframes jd-about-portrait {
-      from { transform: translateY(0); }
-      to { transform: translateY(20px); }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      #jd-about-panel .jd-about-pending:not(:focus-within) { opacity: 0; }
-      .jd-about-revealed {
-        animation: jd-about-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-      }
-      .jd-about-software .jd-about-revealed {
-        animation-duration: 480ms;
-        animation-delay: var(--about-row-delay, 0ms);
-      }
-      .jd-about-revealed:focus-within { animation-duration: 0s; }
-      .jd-about-bio p.jd-about-revealed:first-child { animation-delay: 80ms; }
-      .jd-about-bio p.jd-about-revealed:nth-child(2) { animation-delay: 140ms; }
-    }
-    @media (min-width: 801px) {
-      .jd-about-image { align-self: flex-start; }
-    }
-    @media (min-width: 801px) and (min-height: 360px) and (prefers-reduced-motion: no-preference) {
-      .jd-about-image {
-        position: sticky;
-        top: calc(64px + 3rem);
-      }
-      .jd-about-image img {
-        max-height: calc(100vh - 64px - 8rem);
-        object-fit: contain;
-        object-position: center top;
-      }
-    }
-    @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
-      @supports (animation-timeline: scroll()) and (animation-range: 0px 100px) {
-        #jd-about-panel .jd-about-image {
-          animation: jd-about-portrait linear both;
-          animation-timeline: scroll(nearest block);
-          animation-range: 0px min(100vw, 580px);
-        }
-      }
-    }
-    .jd-about-text header { margin-bottom: 2.2rem; }
-    .jd-about-text h1 { font-family: var(--jd-font-serif); font-size: 2.6rem; font-weight: 400; margin: 0 0 0.5rem 0; letter-spacing: 0.02em; }
-    .jd-about-subtitle { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.72; }
-    .jd-about-bio { font-size: 1.1rem; line-height: 1.65; margin-bottom: 2.5rem; max-width: 540px; }
-    .jd-about-section { margin-bottom: 2rem; }
-    .jd-about-section h2 { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.72; margin-bottom: 0.8rem; }
-    .jd-about-section ul { list-style: none; padding: 0; margin: 0; }
-    .jd-about-section li { font-size: 0.95rem; line-height: 1.5; margin-bottom: 0.6rem; max-width: 540px; }
-
-    .jd-about-software li { margin-bottom: 0.2rem; }
-    .jd-about-software li::before { content: "– " / ""; }
-
+    #jd-about-panel:focus { outline: none; }
+    #jd-about-panel .jd-about-badge-link:focus-visible { outline-color: white !important; }
     .jd-about-badge-link {
       display: inline-flex;
       align-items: center;
@@ -2627,14 +2567,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         display: none !important;
       }
       .jd-postcard-map { height: 300px; }
-      .jd-about-content {
-        flex-direction: column;
-        padding: calc(71px + env(safe-area-inset-top, 0px) + 1.5rem) calc(1.75rem + env(safe-area-inset-right, 0px)) calc(86px + env(safe-area-inset-bottom, 0px)) calc(1.75rem + env(safe-area-inset-left, 0px));
-        gap: 2.5rem;
-      }
-      .jd-about-image, .jd-about-text { flex: none; }
-      .jd-about-text { width: 100%; max-width: 540px; }
-      .jd-about-text h1 { font-size: 2.2rem; }
       .jd-about-mobile-back {
         position: fixed;
         left: 0;
@@ -3250,100 +3182,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
   <!-- About panel -->
   <div id="jd-about-panel" role="dialog" aria-modal="true" aria-label={lang === 'fi' ? 'Minusta' : 'About'} tabindex="-1" inert>
-    <div class="jd-about-content">
-      <div class="jd-about-image">
-        <picture>
-          <source srcset="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_mobile.webp 800w, /assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp 1080w" type="image/webp" sizes="(max-width:768px) 100vw, 50vw">
-          <img src="/assets/thumbnails/aatu-alatalo-valokuvaaja-oulu_desktop.webp" alt={lang === 'en' ? 'Aatu Alatalo, photographer' : 'Aatu Alatalo, valokuvaaja'} loading="lazy" width="1080" height="1440" draggable="false" oncontextmenu="return false;">
-        </picture>
-      </div>
-      <div class="jd-about-text">
-        <header>
-          <h1>Aatu Alatalo</h1>
-          <div class="jd-about-subtitle">
-            {lang === 'en' ? 'Photographer Oulu & Hasselblad Masters Finalist' : 'Valokuvaaja Oulu & Hasselblad Masters -finalisti'}
-          </div>
-        </header>
-        <div class="jd-about-bio">
-          {lang === 'en' ? (
-            <>
-              <p>I am a 21-year-old photographer from the Tyrnävä Lakeus region, currently based in Oulu, Finland, studying media at Oulu University of Applied Sciences. I took up photography in 2014, and my camera has been a daily companion for more than a decade.</p>
-              <p style="margin-top: 0.85rem;">My visual approach draws on organic tones, natural light, and a timeless, film-inspired aesthetic translated into digital imagery. I focus on documentary street photography, portraits, artistic photography, and event coverage (such as the Qstock Festival).</p>
-              <p style="margin-top: 0.85rem;">I also teach photography and camera techniques. Explaining why I frame a shot or use light in a particular way helps me understand the choices I often make by instinct.</p>
-            </>
-          ) : (
-            <>
-              <p>Olen 21-vuotias valokuvaaja, joka on varttunut Tyrnävän Lakeuden seudulla ja asuu nykyään Oulussa. Opiskelen tällä hetkellä medianomiksi Oulun ammattikorkeakoulussa. Aloitin valokuvauksen vuonna 2014, ja kamera on kulkenut mukanani jo yli vuosikymmenen.</p>
-              <p style="margin-top: 0.85rem;">Kuvaustyylini ammentaa orgaanisista sävyistä, luonnonvalosta ja analogisen ajattoman estetiikan yhdistämisestä digitaaliseen ilmaisuun. Työskentelen erityisesti dokumentaarisen katukuvauksen, muotokuvien ja taidekuvauksen parissa sekä taltioin tapahtumia (kuten Qstock-festivaalia).</p>
-              <p style="margin-top: 0.85rem;">Opetan myös valokuvausta ja kameratekniikkaa. Kun selitän toiselle, miksi rajaan kuvan tai käytän valoa tietyllä tavalla, ymmärrän itsekin paremmin valintoja, joita teen usein vaistomaisesti.</p>
-            </>
-          )}
-        </div>
-        <div class="jd-about-section">
-          <h2>{lang === 'en' ? 'Awards and Recognitions' : 'Palkinnot ja tunnustukset'}</h2>
-          <ul>
-            <li>
-              {lang === 'en' ? (
-                <><strong>Hasselblad Masters 2026</strong>: Finalist in Project//21 category.</>
-              ) : (
-                <><strong>Hasselblad Masters 2026</strong>: Finalisti Project//21 -kategoriassa.</>
-              )}
-            </li>
-            <li>
-              {lang === 'en' ? (
-                <><strong>SAKUstars 2023</strong>: Honorable mention in "Photographic Art in a Day".</>
-              ) : (
-                <><strong>SAKUstars 2023</strong>: Kunniamaininta sarjassa "Valokuvataidetta päivässä".</>
-              )}
-            </li>
-          </ul>
-          <a href="https://www.hasselblad.com/inspiration/masters/2026/" target="_blank" rel="noopener noreferrer" class="jd-about-badge-link" aria-label="Hasselblad Masters 2026 Finalist">
-            <img src="/assets/thumbnails/badge_mobile.webp" alt="Hasselblad Masters 2026 Finalist" class="jd-about-badge-img" loading="lazy" width="128" height="106" />
-            <div class="jd-about-badge-text">
-              <span class="jd-about-badge-title">Hasselblad Masters 2026</span>
-              <span class="jd-about-badge-sub">
-                Project//21 Finalist
-                <svg aria-hidden="true" class="jd-badge-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="7" y1="17" x2="17" y2="7"></line>
-                  <polyline points="7 7 17 7 17 17"></polyline>
-                </svg>
-              </span>
-            </div>
-          </a>
-        </div>
-        <div class="jd-about-section">
-          <h2>{lang === 'en' ? 'Exhibitions & Projects' : 'Näyttelyt ja projektit'}</h2>
-          <ul>
-            <li>{lang === 'en' ? <><strong>Exhibitions</strong>: Exhibited at Piippolan Könkkölä and Kestilä Library 2023–2024.</> : <><strong>Näyttelyt</strong>: Teoksiani on ollut esillä Piippolan Könkkölässä sekä Kestilän kirjastossa vuosina 2023 ja 2024.</>}</li>
-          </ul>
-        </div>
-        <div class="jd-about-section jd-about-tools">
-          <h2>{lang === 'en' ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
-          <ul class="jd-about-software" role="list">
-            <li>Capture One</li>
-            <li>Dehancer</li>
-            <li>Adobe Photoshop</li>
-            <li>Nik Collection</li>
-            <li>Adobe Premiere Pro</li>
-            <li>Adobe Illustrator</li>
-            <li>DaVinci Resolve</li>
-            <li>Adobe Lightroom</li>
-            <li>Adobe InDesign</li>
-          </ul>
-        </div>
-        <div class="jd-about-section jd-about-contact">
-          <h2>{lang === 'en' ? 'Contact & Inquiries' : 'Yhteydenotto & Tiedustelut'}</h2>
-          <p style="font-size: 1.05rem; margin-bottom: 0.4rem;">
-            <a href="mailto:info@aatualatalo.com" style="text-decoration: underline; text-underline-offset: 4px; font-weight: 500;">
-              info@aatualatalo.com
-            </a>
-          </p>
-          <p style="font-size: 0.92rem; opacity: 0.75; margin: 0; line-height: 1.5;">
-            {lang === 'en' ? 'Oulu & Northern Ostrobothnia — Available for assignments, workshops, and collaborations across Finland by arrangement.' : 'Oulu & Pohjois-Pohjanmaa — Saatavilla toimeksiantoihin, opetukseen ja yhteistöihin myös valtakunnallisesti sopimuksen mukaan.'}
-          </p>
-        </div>
-      </div>
-    </div>
+    <About lang={lang} />
   </div>
 
   <!-- Mobile bottom back bar for About -->
@@ -5828,7 +5667,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
     // Observe the dialog's own scroll area. Content is visible by default.
     const aboutBlocks = aboutPanel.querySelectorAll(
-      '.jd-about-text header, .jd-about-bio p, .jd-about-section:not(.jd-about-tools), .jd-about-tools h2, .jd-about-software li'
+      '[data-about-reveal], .jd-about-software li'
     );
     const aboutObserver = typeof IntersectionObserver === 'function'
       ? new IntersectionObserver(entries => {
