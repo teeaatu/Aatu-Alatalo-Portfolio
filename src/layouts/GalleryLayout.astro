@@ -5677,6 +5677,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       });
     }
 
+    listen(aboutPanel.querySelector('[data-about-top]'), 'click', () => {
+      aboutPanel.focus({ preventScroll: true });
+      aboutPanel.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    });
+
     const progressLine = aboutPanel.querySelector('[data-about-progress]');
     const backBar = document.getElementById('jd-about-mobile-back');
     const topBar = document.getElementById('jd-bottom-nav');
