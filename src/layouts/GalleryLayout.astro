@@ -858,7 +858,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       background: var(--jd-bg);
       display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
       z-index: 100000; pointer-events: auto; cursor: auto;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, visibility 0.25s ease;
+      /* Restore keyboard access immediately while the header fades back in. */
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
       white-space: nowrap;
     }
     #jd-normal-nav {
@@ -1469,6 +1470,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     #jd-index-panel.is-open #jd-index-close-btn {
       opacity: 1 !important;
       visibility: visible !important;
+      /* Catch a second tap immediately, even on the first frame of the fade. */
+      transition-property: opacity, transform !important;
       pointer-events: auto !important;
     }
     .jd-menu-close-btn {
@@ -1870,6 +1873,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     /* ─── THUMBS PANEL ───────────────────────────────── */
     #jd-thumbs-panel {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      overflow-anchor: none;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -2109,6 +2113,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), visibility 0s linear 0s;
     }
     #jd-about-panel:focus { outline: none; }
+    /* A reveal animation must not carry the scroll position along with it. */
+    #jd-about-panel [data-about-reveal] { overflow-anchor: none; }
     /* Kun About-paneeli on auki: normaali kursori ja piilotetaan taustan alareunatekstit */
     body.about-is-open {
       cursor: auto !important;
@@ -2246,7 +2252,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         overflow: visible !important;
         overscroll-behavior-y: contain !important;
       }
-      html.jd-mobile-panel-open:not(.jd-about-document) { overflow-y: hidden !important; }
+      html.jd-mobile-panel-open { overflow-y: hidden !important; }
       /* Let the browser respond to document scrolling in About, just as in the gallery. */
       html.jd-about-document {
         scroll-snap-type: none;
@@ -3052,7 +3058,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         <button type="button" id="jd-works-trigger" class="jd-top-nav-works">
           {lang === 'en' ? 'Works' : 'Kategoriat'}
         </button>
-        <a href="#" role="button" id="jd-about-trigger" onclick="window.closeIndexPanel({ restoreFocus: false }); window.openAboutPanel(); return false;">
+        <a href="#jd-about-panel" role="button" id="jd-about-trigger" aria-controls="jd-about-panel">
           {lang === 'en' ? 'About' : 'Minusta'}
         </a>
         <a href={switchLangUrl} class="jd-lang-toggle" data-lang-choice={lang === 'fi' ? 'en' : 'fi'} data-cat-label={switchLangCatLabel}>
@@ -3157,8 +3163,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     </svg>
   </button>
 
-  <!-- About panel -->
-  <div id="jd-about-panel" data-deferred role="dialog" aria-modal="true" aria-label={lang === 'fi' ? 'Minusta' : 'About'} tabindex="-1" inert>
+  <!-- The menu and return controls outside the dialogs remain accessible. -->
+  <div id="jd-about-panel" data-deferred role="dialog" aria-label={lang === 'fi' ? 'Minusta' : 'About'} tabindex="-1" inert>
     <About lang={lang} />
     <div class="jd-about-mobile-back">
       <button type="button" id="jd-about-mobile-back">{lang === 'en' ? '← Gallery' : '← Galleriaan'}</button>
@@ -3191,7 +3197,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   </div>
 
   <!-- Current series overview (justified contact sheet) -->
-  <div id="jd-thumbs-panel" data-deferred role="dialog" aria-modal="true" aria-label={catLabel || (lang === 'en' ? 'Thumbnails' : 'Kuvasto')} tabindex="-1" inert>
+  <div id="jd-thumbs-panel" data-deferred role="dialog" aria-label={catLabel || (lang === 'en' ? 'Thumbnails' : 'Kuvasto')} tabindex="-1" inert>
     <div class="jd-thumbs-inner">
       <div class="jd-thumbs-section" id={`jd-thumbs-section-${categorySlug}`}>
         <div class="jd-thumbs-section-title">
@@ -3236,7 +3242,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       </div>
 
       <div class="jd-thumbs-footer">
-        <button type="button" class="jd-thumbs-footer-link" id="jd-thumbs-open-index">
+        <button type="button" class="jd-thumbs-footer-link" id="jd-thumbs-open-index" aria-controls="jd-index-panel" aria-expanded="false">
           {lang === 'en' ? 'All series' : 'Kaikki sarjat'}
         </button>
         {computedNextUrl && computedNextLabel && (
@@ -3494,6 +3500,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     const slideshow = document.getElementById('jd-slideshow');
     const thumbsPanel = document.getElementById('jd-thumbs-panel');
     const indexBtnBottom = document.getElementById('jd-index-btn-bottom');
+    const allSeriesBtn = document.getElementById('jd-thumbs-open-index');
     const seriesIndicatorBtn = document.getElementById('jd-series-indicator');
     const brandLink = document.getElementById('jd-brand-link');
     const counterEl = document.getElementById('jd-counter');
@@ -3923,12 +3930,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         const targetSeries = link.dataset.eventSeries || 'all';
         if (isEventsCategory) {
           e.preventDefault();
-          link.classList.add('is-tapped');
+          showGalleryFromMenu();
           applyFilter(targetSeries, { updateUrl: true });
-          setTimeout(() => {
-            link.classList.remove('is-tapped');
-            window.closeIndexPanel();
-          }, reducedMotion.matches ? 0 : 140);
         }
       });
     });
@@ -3996,9 +3999,29 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
 
     /* Navigation */
-    function goToCategory(url, titleText = '') {
+    // Keep the view on the existing history entry, without adding a Back
+    // step for each menu visit. A translation can reuse the same position.
+    function currentGalleryView() {
+      if (aboutPanel.classList.contains('is-open')) return { panel: 'about', progress: aboutFraction };
+      if (thumbsOpen) {
+        const range = Math.max(1, thumbsPanel.scrollHeight - thumbsPanel.clientHeight);
+        return { panel: 'thumbs', progress: thumbsPanel.scrollTop / range };
+      }
+      return null;
+    }
+
+    function clearGalleryView() {
+      const aboutLink = location.hash === '#jd-about-panel';
+      if (history.state?.jdView || aboutLink) {
+        history.replaceState({ ...history.state, jdView: null }, '', aboutLink ? location.pathname + location.search : location.href);
+      }
+    }
+
+    function goToCategory(url, titleText = '', keepView = false) {
       if (document.body.matches('.prepare-leave, .is-leaving')) return;
       const destination = new URL(url, location.href);
+      const view = currentGalleryView();
+      if (view) history.replaceState({ ...history.state, jdView: view }, '');
       // The static preview serves a redirect document at slashless URLs.
       // Fetch the actual gallery directory so the router can swap it in.
       if (destination.origin === location.origin && !destination.pathname.endsWith('/')
@@ -4006,18 +4029,20 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         destination.pathname += '/';
       }
       const visit = () => {
-      if (window.jdNavigateCategory) {
-          window.jdNavigateCategory(destination.href, { info: { title: titleText } })
+        if (window.jdNavigateCategory) {
+          window.jdNavigateCategory(destination.href, {
+            info: { title: titleText },
+            state: keepView ? { jdView: view } : undefined
+          })
             .catch(() => { window.location.href = destination.href; });
-      } else {
+        } else {
           window.location.href = destination.href;
-      }
-    };
-    if (reducedMotion.matches) { visit(); return; }
+        }
+      };
+      if (reducedMotion.matches) { visit(); return; }
 
-      if (typeof window.closeIndexPanel === 'function') window.closeIndexPanel({ restoreFocus: false });
-      if (typeof window.closeAboutPanel === 'function') window.closeAboutPanel({ restoreFocus: false });
-      if (typeof closeThumbsView === 'function') closeThumbsView({ restoreFocus: false });
+      // Leave the current view under the curtain until the page swap.
+      window.closeIndexPanel({ restoreFocus: false });
 
       if (titleText && shutterTitle) {
         shutterTitle.textContent = titleText;
@@ -4074,6 +4099,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = e.target.closest('a');
       if (link && link.href) {
+        // The home page and /recent/ are aliases. Local controls handle these
+        // clicks without starting a second navigation in the capture phase.
+        if ((link === brandLink && categorySlug === 'recent') || link.matches('.jd-index-link.active')) return;
         if (link.classList.contains('jd-lang-toggle')) {
           const langChoice = link.getAttribute('data-lang-choice');
           if (langChoice === 'fi' || langChoice === 'en') {
@@ -4100,7 +4128,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
               if (textNode) titleText = textNode.textContent.trim();
             }
             
-            goToCategory(link.href, titleText);
+            goToCategory(link.href, titleText, link.classList.contains('jd-lang-toggle'));
           }
         }
       }
@@ -4760,9 +4788,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }, { passive: true });
     const mobilePanelObserver = new MutationObserver(() => {
       const open = document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open');
-      document.documentElement.classList.toggle('jd-mobile-panel-open', open);
-      if (!mobilePanelOpen && open && !aboutPanel.classList.contains('is-open')) {
-        mobileRequestedIndex = mobileCentres[nearestMobilePosition()]?.index ?? current;
+      // About scrolls with the document. Freeze it only while the menu covers it.
+      document.documentElement.classList.toggle('jd-mobile-panel-open', document.body.matches('.index-is-open, .thumbs-is-open'));
+      if (!mobilePanelOpen && open && window.innerWidth <= 800 && !aboutPanel.classList.contains('is-open')) {
+        // A tap can open the menu or grid mid-scroll. Settle on the same
+        // target as the grid, not a passing photo or the previous counter.
+        const selected = mobileNavigationIndex();
+        mobileRequestedIndex = selected;
+        if (selected !== current || selected !== displayedIndex) goToAbsolute(selected, false, true);
+        alignMobileSlide(selected, 'instant');
       }
       if (mobilePanelOpen && !open) requestAnimationFrame(() => {
         if (signal.aborted || mobilePanelOpen) return;
@@ -4999,7 +5033,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     bindHintArrow('.jd-hint-arrow.right', 1);
 
     listen(document, 'keydown', e => {
-      if (thumbsOpen && e.key === 'Escape') { closeThumbsView(); return; }
+      if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat) {
+        if (indexPanel.classList.contains('is-open')) window.closeIndexPanel();
+        else if (aboutPanel.classList.contains('is-open')) window.closeAboutPanel();
+        else if (thumbsOpen) closeThumbsView();
+        return;
+      }
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey
         || document.documentElement.classList.contains('jd-splash-active')
         || document.body.matches('.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving')) return;
@@ -5084,44 +5123,29 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       syncDesktopCursor();
     });
 
-    let panelReturnFocus = null;
-
-    function capturePanelReturnFocus() {
-      if (!panelReturnFocus && document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
-        panelReturnFocus = document.activeElement;
-      }
-    }
-
     function syncOverlayInert() {
       const indexOpen = Boolean(indexPanel?.classList.contains('is-open'));
       const aboutOpen = Boolean(aboutPanel?.classList.contains('is-open'));
       const anyOpen = indexOpen || aboutOpen || thumbsOpen;
       if (indexPanel) indexPanel.inert = !indexOpen;
       if (indexCloseBtn) indexCloseBtn.inert = !indexOpen;
-      if (aboutPanel) aboutPanel.inert = !aboutOpen;
-      if (aboutCloseBtn) aboutCloseBtn.inert = !aboutOpen;
-      if (thumbsPanel) thumbsPanel.inert = !thumbsOpen;
-      if (thumbsCloseBtn) thumbsCloseBtn.inert = !thumbsOpen;
+      if (aboutPanel) aboutPanel.inert = indexOpen || !aboutOpen;
+      if (aboutCloseBtn) aboutCloseBtn.inert = indexOpen || !aboutOpen;
+      if (thumbsPanel) thumbsPanel.inert = indexOpen || !thumbsOpen;
+      if (thumbsCloseBtn) thumbsCloseBtn.inert = indexOpen || !thumbsOpen;
       if (bottomNavEl) bottomNavEl.inert = indexOpen;
       if (mastersInfoButton) mastersInfoButton.inert = anyOpen;
       if (jdMain) jdMain.inert = anyOpen;
       if (counterEl) counterEl.inert = indexOpen || aboutOpen;
       if (hintArrowsEl) hintArrowsEl.inert = anyOpen;
-      return anyOpen;
     }
 
-    function restorePanelFocusIfNoneOpen() {
-      const anyOpen = syncOverlayInert();
-      if (!anyOpen && panelReturnFocus) {
-        const target = panelReturnFocus;
-        panelReturnFocus = null;
-        requestAnimationFrame(() => {
-          if (signal.aborted || syncOverlayInert()) return;
-          if (target.isConnected && !target.closest('[inert]')) {
-            target.focus({ preventScroll: true });
-          }
-        });
-      }
+    function finishPanelClose(options, trigger) {
+      syncOverlayInert();
+      if (options.restoreFocus === false) return;
+      // A chosen destination can hide the original trigger (e.g. All series).
+      const target = trigger?.closest('[inert]') ? indexBtnBottom : trigger;
+      target?.focus({ preventScroll: true });
     }
     syncOverlayInert();
     listen(window, 'resize', () => syncOverlayInert(), { passive: true });
@@ -5294,12 +5318,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
     });
 
-    function openThumbsView() {
+    function openThumbsView(progress = null) {
       cancelWheelMotion();
       mobileTouch = null;
       if (thumbsOpen) return;
-      capturePanelReturnFocus();
-      
       thumbsOpen = true;
       thumbsPanel.removeAttribute('data-deferred');
       const selected = window.innerWidth <= 800 ? mobileNavigationIndex() : current;
@@ -5325,7 +5347,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       document.body.classList.add('thumbs-is-open');
       if (cursor) cursor.style.display = 'none';
       document.body.style.cursor = 'auto';
-      thumbsPanel.setAttribute('aria-modal', window.innerWidth <= 800 ? 'true' : 'false');
       thumbsPanel.classList.add('is-open');
       
       if (typeof window.closeIndexPanel === 'function') window.closeIndexPanel({ restoreFocus: false });
@@ -5339,9 +5360,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         if (currentThumb) {
           document.querySelectorAll('.jd-thumb-global.is-active').forEach(el => el.classList.remove('is-active'));
           currentThumb.classList.add('is-active');
-          if (selected > 0) currentThumb.scrollIntoView({ block: 'center', behavior: 'auto' });
+          if (progress === null && selected > 0) currentThumb.scrollIntoView({ block: 'center', behavior: 'auto' });
         }
       }
+      if (progress !== null) thumbsPanel.scrollTop = progress * (thumbsPanel.scrollHeight - thumbsPanel.clientHeight);
       animateVisibleThumbs(currentThumb);
       if (hintArrowsEl) hintArrowsEl.style.opacity = '0';
       const thumbsHeader = document.getElementById('jd-thumbs-header');
@@ -5354,6 +5376,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       clearThumbAnimations();
       
       thumbsOpen = false;
+      clearGalleryView();
       seriesIndicatorBtn?.setAttribute('aria-expanded', 'false');
       if (seriesIndicatorBtn?.dataset.labelOpen) {
         seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelOpen);
@@ -5369,8 +5392,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (hintArrowsEl) hintArrowsEl.style.opacity = '1';
       const thumbsHeader = document.getElementById('jd-thumbs-header');
       if (thumbsHeader) thumbsHeader.setAttribute('aria-hidden', 'true');
-      if (options.restoreFocus === false) syncOverlayInert();
-      else restorePanelFocusIfNoneOpen();
+      finishPanelClose(options, window.innerWidth <= 800 ? counterEl : seriesIndicatorBtn);
     }
     seriesIndicatorBtn?.addEventListener('click', e => {
       e.stopPropagation();
@@ -5390,25 +5412,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
     });
     thumbsCloseBtn?.addEventListener('click', () => closeThumbsView());
-    document.getElementById('jd-thumbs-open-index')?.addEventListener('click', () => {
-      closeThumbsView({ restoreFocus: false });
-      if (typeof window.openIndexPanel === 'function') window.openIndexPanel();
-    });
-    document.querySelector('.jd-thumbs-next-link')?.addEventListener('click', e => {
-      e.preventDefault();
-      const link = e.currentTarget;
-      const href = link.getAttribute('href');
-      const label = link.getAttribute('data-cat-label') || '';
-      if (href) goToCategory(href, label);
-    });
+    allSeriesBtn?.addEventListener('click', () => window.openIndexPanel(allSeriesBtn));
 
     /* Index button */
     indexBtnBottom?.addEventListener('click', e => {
       e.stopPropagation();
-      if (typeof window.openIndexPanel === 'function') {
-        const panel = document.getElementById('jd-index-panel');
-        panel?.classList.contains('is-open') ? window.closeIndexPanel() : window.openIndexPanel();
-      }
+      indexPanel.classList.contains('is-open') ? window.closeIndexPanel() : window.openIndexPanel();
     });
 
     /* Mobile counter click/tap to open series overview */
@@ -5419,13 +5428,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     counterEl?.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        openThumbsView();
+        counterEl.click();
       } else if (e.key === ' ') {
         e.preventDefault();
       }
     });
     counterEl?.addEventListener('keyup', e => {
-      if (e.key === ' ') openThumbsView();
+      if (e.key === ' ') counterEl.click();
     });
 
     /* Page entrance animation */
@@ -5594,25 +5603,29 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
 
     const aboutTrigger = document.getElementById('jd-about-trigger');
+    aboutTrigger?.addEventListener('click', e => {
+      e.preventDefault();
+      window.openAboutPanel();
+    });
     aboutTrigger?.addEventListener('keydown', e => {
       if (e.key === ' ') e.preventDefault();
     });
     aboutTrigger?.addEventListener('keyup', e => {
-      if (e.key === ' ') {
-        window.closeIndexPanel({ restoreFocus: false });
-        window.openAboutPanel();
-      }
+      if (e.key === ' ') aboutTrigger.click();
     });
 
-    window.openIndexPanel = function() {
+    // The menu sits above the current view. Dismissing it must not rebuild
+    // that view, restart its animations or move the reader's scroll position.
+    let menuTrigger = indexBtnBottom;
+    window.openIndexPanel = function(trigger = indexBtnBottom) {
+      if (indexPanel.classList.contains('is-open')) return;
       cancelWheelMotion();
       mobileTouch = null;
-      capturePanelReturnFocus();
-      if (typeof closeThumbsView === 'function') closeThumbsView({ restoreFocus: false });
-      if (typeof window.closeAboutPanel === 'function') window.closeAboutPanel({ restoreFocus: false });
+      menuTrigger = trigger;
       if (indexPanel) { indexPanel.style.transition = ''; indexPanel.style.transform = ''; indexPanel.classList.add('is-open'); }
       indexOverlay?.classList.add('is-open'); document.body.classList.add('index-is-open');
       indexBtnBottom?.setAttribute('aria-expanded', 'true');
+      allSeriesBtn?.setAttribute('aria-expanded', 'true');
       if (cursor) cursor.style.display = 'none';
       document.body.style.cursor = 'auto';
       if (indexPanel) indexPanel.scrollTop = 0;
@@ -5634,12 +5647,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (indexPanel) { indexPanel.style.transition = ''; indexPanel.style.transform = ''; indexPanel.classList.remove('parallax-ready'); indexPanel.classList.remove('is-open'); }
       indexOverlay?.classList.remove('is-open'); document.body.classList.remove('index-is-open');
       indexBtnBottom?.setAttribute('aria-expanded', 'false');
+      allSeriesBtn?.setAttribute('aria-expanded', 'false');
       if (imgA) imgA.classList.remove('is-active');
       if (imgB) imgB.classList.remove('is-active');
       activeSrc = '';
       syncDesktopCursor();
-      if (options.restoreFocus === false) syncOverlayInert();
-      else restorePanelFocusIfNoneOpen();
+      finishPanelClose(options, menuTrigger);
     };
 
     // Keep the dialog hash intact when moving between chapters.
@@ -5778,12 +5791,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     listen(reducedMotion, 'change', syncAboutMotion);
 
     window.openAboutPanel = function() {
+      if (aboutPanel.classList.contains('is-open')) {
+        window.closeIndexPanel();
+        return;
+      }
       cancelWheelMotion();
       mobileTouch = null;
-      capturePanelReturnFocus();
+      window.closeIndexPanel({ restoreFocus: false });
       if (thumbsOpen) closeThumbsView({ restoreFocus: false });
       if (aboutPanel) {
-        aboutPanel.setAttribute('aria-modal', window.innerWidth <= 800 ? 'true' : 'false');
         aboutPanel.removeAttribute('data-deferred');
         aboutWidth = window.innerWidth;
         aboutUsesPage = aboutWidth <= 800;
@@ -5795,6 +5811,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         syncAboutMotion();
         measureAbout();
         if (seriesIndicatorBtn?.dataset.labelAboutClose) {
+          seriesIndicatorBtn.setAttribute('aria-controls', 'jd-about-panel');
+          seriesIndicatorBtn.setAttribute('aria-expanded', 'true');
           seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelAboutClose);
         }
         if (cursor) cursor.style.opacity = '0';
@@ -5816,25 +5834,45 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         aboutPanel.classList.remove('is-open');
         document.body.classList.remove('about-is-open');
         document.documentElement.classList.remove('jd-about-document');
-        if (window.location.hash === '#jd-about-panel') {
-          history.replaceState(history.state, '', location.pathname + location.search);
-        }
+        clearGalleryView();
         if (aboutUsesPage) {
           rebuildMobileCentres();
           alignMobileSlide(mobileRequestedIndex ?? current, 'instant');
         }
         if (seriesIndicatorBtn?.dataset.labelOpen) {
+          seriesIndicatorBtn.setAttribute('aria-controls', 'jd-thumbs-panel');
+          seriesIndicatorBtn.setAttribute('aria-expanded', 'false');
           seriesIndicatorBtn.setAttribute('aria-label', seriesIndicatorBtn.dataset.labelOpen);
         }
         const n = document.getElementById('jd-normal-nav');
         if (n) n.style.display = '';
         syncDesktopCursor();
-        if (options.restoreFocus === false) syncOverlayInert();
-        else restorePanelFocusIfNoneOpen();
+        finishPanelClose(options, indexBtnBottom);
       }
     };
 
-    if (window.location.hash === '#jd-about-panel') window.openAboutPanel();
+    const savedView = history.state?.jdView;
+    if (window.location.hash === '#jd-about-panel' || savedView?.panel === 'about') {
+      window.openAboutPanel();
+    } else if (savedView?.panel === 'thumbs') {
+      openThumbsView(savedView.progress);
+    }
+    if (savedView?.progress) {
+      // The new page can still be using fallback fonts during the swap.
+      // Measure again once the translated labels and paragraphs have settled.
+      const restorePosition = () => {
+        if (signal.aborted || !history.state?.jdView) return;
+        if (savedView.panel === 'about') {
+          measureAbout();
+          scrollAboutTo(aboutRange * savedView.progress, 'instant');
+          updateReadingProgress();
+        } else if (savedView.panel === 'thumbs') {
+          thumbsPanel.scrollTop = savedView.progress * (thumbsPanel.scrollHeight - thumbsPanel.clientHeight);
+        }
+      };
+      if (savedView.panel === 'about') restorePosition();
+      requestAnimationFrame(() => requestAnimationFrame(restorePosition));
+    }
 
     indexOverlay?.addEventListener('click', () => window.closeIndexPanel());
     jdMain?.addEventListener('click', e => { if (e.target.closest('#jd-bottom-nav')) return; if (document.body.classList.contains('index-is-open')) window.closeIndexPanel(); });
@@ -5873,21 +5911,18 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     document.getElementById('jd-about-mobile-back')?.addEventListener('click', () => {
       if (typeof window.closeAboutPanel === 'function') window.closeAboutPanel();
     });
-    document.getElementById('jd-works-trigger')?.addEventListener('click', () => {
-      if (typeof window.closeAboutPanel === 'function') window.closeAboutPanel({ restoreFocus: false });
-      if (typeof window.closeIndexPanel === 'function') window.closeIndexPanel();
-    });
+    function showGalleryFromMenu() {
+      window.closeAboutPanel({ restoreFocus: false });
+      closeThumbsView({ restoreFocus: false });
+      window.closeIndexPanel();
+    }
+    document.getElementById('jd-works-trigger')?.addEventListener('click', showGalleryFromMenu);
     document.querySelectorAll('#jd-index-panel .jd-index-link.active:not(.jd-index-expand-trigger):not(.jd-index-sublink)').forEach(link => {
       link.addEventListener('click', e => {
         e.preventDefault();
-        link.classList.add('is-tapped');
-        setTimeout(() => {
-          link.classList.remove('is-tapped');
-          window.closeIndexPanel();
-        }, reducedMotion.matches ? 0 : 140);
+        showGalleryFromMenu();
       });
     });
-    listen(document, 'keydown', e => { if (e.key === 'Escape') { window.closeIndexPanel(); window.closeAboutPanel(); closeThumbsView(); } });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeGallery, { once: true });
