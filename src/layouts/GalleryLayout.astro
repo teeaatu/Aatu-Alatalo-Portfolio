@@ -2000,6 +2000,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
     }
 
+    @media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+      body.about-is-open {
+        --about-ink-fade: color .16s cubic-bezier(.42, 0, .58, 1);
+      }
+    }
+
     .jd-about-mobile-back {
       display: none;
     }
@@ -5665,8 +5671,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       // Fade the whole page across half a viewport. The same curve runs in
       // reverse when leaving the chapter, including when scrolling upwards.
       const bounds = mastersChapter.getBoundingClientRect();
-      const depth = Math.min(viewport - bounds.top, bounds.bottom);
-      const t = Math.max(0, Math.min(1, (depth / viewport - .08) / .52));
+      // On phones, let the heading reach the bottom bar before the
+      // background visibly darkens. Keep the last photo's fade unchanged.
+      const enter = (viewport - bounds.top) / viewport;
+      const entryProgress = aboutUsesPage ? (enter - .22) / .48 : (enter - .08) / .52;
+      const exitProgress = (bounds.bottom / viewport - .08) / .52;
+      const t = Math.max(0, Math.min(1, entryProgress, exitProgress));
       const shade = 255 - Math.round(250 * t * t * (3 - 2 * t));
       if (shade === lastAboutShade) return;
       lastAboutShade = shade;
