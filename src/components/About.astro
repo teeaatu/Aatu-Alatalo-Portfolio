@@ -29,7 +29,7 @@ const series = en ? [
       <nav aria-label={en ? 'On this page' : 'Tällä sivulla'}>
         <a href="#about-start">{en ? 'About' : 'Minusta'}</a>
         <a href="#about-awards">{en ? 'Awards' : 'Tunnustukset'}</a>
-        <a href="#about-skills">{en ? 'Skills' : 'Osaaminen'}</a>
+        <a href="#about-skills">{en ? 'Software' : 'Ohjelmat'}</a>
         <a href="#about-contact">{en ? 'Contact' : 'Yhteys'}</a>
       </nav>
     </header>
@@ -77,31 +77,18 @@ const series = en ? [
       <p><em>{en ? 'Exhibitions' : 'Näyttelyt'}</em><br/>{en ? 'Exhibited at Piippolan Könkkölä and Kestilä Library in 2023 and 2024.' : 'Teoksiani on ollut esillä Piippolan Könkkölässä sekä Kestilän kirjastossa vuosina 2023 ja 2024.'}</p>
     </section>
     <section class="skills" id="about-skills" tabindex="-1">
-      <div>
-        <h2 data-about-reveal>{en ? 'Skills' : 'Osaaminen'}</h2>
-        <ul role="list">
-          <li>{en ? 'Photography' : 'Valokuvaus'}</li>
-          <li>{en ? 'Studio lighting' : 'Studiovalaistus'}</li>
-          <li>{en ? 'Photo editing' : 'Kuvankäsittely'}</li>
-          <li>{en ? 'Colour grading' : 'Värimäärittely'}</li>
-          <li>{en ? 'Videography' : 'Videokuvaus'}</li>
-          <li>{en ? 'Video editing' : 'Videoeditointi'}</li>
-        </ul>
-      </div>
-      <div>
-        <h2 data-about-reveal>{en ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
-        <ul class="jd-about-software" role="list">
-          <li>Capture One</li>
-          <li>Dehancer</li>
-          <li>Adobe Photoshop</li>
-          <li>Nik Collection</li>
-          <li>Adobe Premiere Pro</li>
-          <li>Adobe Illustrator</li>
-          <li>DaVinci Resolve</li>
-          <li>Adobe Lightroom</li>
-          <li>Adobe InDesign</li>
-        </ul>
-      </div>
+      <h2 data-about-reveal>{en ? 'Software I use' : 'Käyttämäni ohjelmat'}</h2>
+      <ul class="jd-about-software" role="list">
+        <li>Capture One</li>
+        <li>Dehancer</li>
+        <li>Adobe Photoshop</li>
+        <li>Nik Collection</li>
+        <li>Adobe Premiere Pro</li>
+        <li>Adobe Illustrator</li>
+        <li>DaVinci Resolve</li>
+        <li>Adobe Lightroom</li>
+        <li>Adobe InDesign</li>
+      </ul>
     </section>
   </div>
   <footer id="about-contact" tabindex="-1" data-about-reveal>
@@ -220,7 +207,6 @@ const series = en ? [
     padding: 9vh 0 12vh;
   }
   .record h2 { font-size: 8vw; }
-  .record .skills { grid-template-columns: 1fr 1fr; gap: 5vw; }
   .record .skills h2 { font-size: 4.3vw; margin-bottom: .65em; line-height: 1.1; }
   .record em { font-size: 1.4em; }
   ul { list-style: none; font-size: clamp(1.45rem, 3vw, 4rem); letter-spacing: -.02em; }
@@ -238,7 +224,6 @@ const series = en ? [
     .triptych img:nth-child(n) { margin: 0; }
     .record section { display: block; padding: 7vh 0; }
     .practice { display: flex; flex-direction: column; gap: 6vh; padding-block: 8vh; }
-    .skills div + div { margin-top: 7vh; }
     .record .skills h2 { font-size: min(9vw, 3rem); }
     .record h2 { font-size: 12vw; margin-bottom: .5em; max-width: none; }
   }
