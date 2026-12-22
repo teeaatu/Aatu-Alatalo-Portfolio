@@ -3,31 +3,31 @@
   height: 2000
   otsikko: Moon over Koli / Kuu Kolilla
   paikka: Koli National Park, Finland 2026 / Kolin kansallispuisto 2026
-  alt_text: A tranquil twilight landscape looking out over Lake Pielinen from Koli, with silhouetted forested islands on dark blue water under an evening sky with the moon.
+  alt_text: "A tranquil twilight landscape looking out over Lake Pielinen from Koli, with silhouetted forested islands on dark blue water under an evening sky with the moon. / Rauhallinen iltahämärän maisema Kolilta Pieliselle: metsäiset saaret piirtyvät siluetteina tummansiniseen veteen, ja iltataivaalla näkyy kuu."
 - kuva: https://media.aatualatalo.com/Photographs/tutkimuslaitos_punkaharju.webp
   width: 2000
   height: 1500
   otsikko: Research Forest / Tutkimusmetsä
   paikka: Punkaharju, Finland 2026
-  alt_text: Ferns grow beneath conifer trees in Punkaharju, Finland.
+  alt_text: Ferns grow beneath conifer trees in Punkaharju, Finland. / Saniaisia kasvaa havupuiden alla Punkaharjulla.
 - kuva: https://media.aatualatalo.com/Photographs/soratie.webp
   width: 2250
   height: 1500
   otsikko: Gravel Road and Jackdaws / Soratie ja naakat
   paikka: Tyrnävä, Finland 2025
-  alt_text: "A gravel road crosses flat fields in Tyrnävä, with jackdaws flying low beneath an overcast sky."
+  alt_text: A gravel road crosses flat fields in Tyrnävä, with jackdaws flying low beneath an overcast sky. / Soratie halkoo tasaisia peltoja Tyrnävällä, ja naakat lentävät matalalla pilvisen taivaan alla.
 - kuva: https://media.aatualatalo.com/Photographs/myrsky.webp
   width: 2100
   height: 1500
   otsikko: Storm / Myrsky
   paikka: Muhos, Finland 2026
-  alt_text: "A small wooden building stands among fields and trees in Muhos beneath storm clouds; a cat's ears appear in the foreground."
+  alt_text: A small wooden building stands among fields and trees in Muhos beneath storm clouds; a cat's ears appear in the foreground. / Pieni puurakennus seisoo peltojen ja puiden keskellä Muhoksella myrskypilvien alla; etualalla näkyvät kissan korvat.
 - kuva: DSC3900_Panorama.jpg
   width: 3064
   height: 2198
   otsikko: Hossa National Park / Hossan kansallispuisto
   paikka: Suomussalmi, Finland 2025
-  alt_text: "A leaning dead pine stands on a rocky, moss-covered hillside in Hossa National Park, surrounded by conifer forest."
+  alt_text: A leaning dead pine stands on a rocky, moss-covered hillside in Hossa National Park, surrounded by conifer forest. / Kallistunut kuollut mänty seisoo kivisellä, sammaleisella rinteellä Hossan kansallispuistossa havumetsän ympäröimänä.
 - layout: diptych
   otsikko: Quarry / Louhos
   paikka: Murto, Tyrnävä 2026
@@ -35,20 +35,20 @@
   - kuva: Louhos_1.jpg
     width: 3000
     height: 2250
-    alt_text: "A green gate blocks a gravel road into a quarry in Murto, with piles of sand and gravel beyond."
+    alt_text: A green gate blocks a gravel road into a quarry in Murto, with piles of sand and gravel beyond. / Vihreä portti sulkee louhokselle johtavan soratien Murrossa; sen takana näkyy hiekka- ja sorakasoja.
   - kuva: Louhos_2.jpg
     width: 3000
     height: 2250
-    alt_text: "A view through a wire fence shows weeds and rocks in the foreground and gravel piles beyond at the Murto quarry."
+    alt_text: A view through a wire fence shows weeds and rocks in the foreground and gravel piles beyond at the Murto quarry. / Verkkoaidan läpi näkyy etualalla rikkaruohoja ja kiviä ja taempana sorakasoja Murron louhoksella.
 - kuva: pr1.jpg
   width: 2000
   height: 1500
   otsikko: Early Spring / Kevättalvi
   paikka: Muhos, Finland 2026
-  alt_text: "A red wooden barn in Muhos is partly hidden by snow-covered pine trees; footprints cross the snow beneath a clear winter sky."
+  alt_text: A red wooden barn in Muhos is partly hidden by snow-covered pine trees; footprints cross the snow beneath a clear winter sky. / Punainen puulato Muhoksella jää osittain lumisten mäntyjen taakse; jalanjäljet kulkevat hangella kirkkaan talvitaivaan alla.
 - kuva: DSC7318.jpg
   width: 1500
   height: 1000
   otsikko: Underpass / Alikulku
   paikka: Ylivieska, Finland 2026
-  alt_text: "A snowy road runs beneath a concrete overpass in Ylivieska, with frost-covered trees and a yellow house beyond."
+  alt_text: A snowy road runs beneath a concrete overpass in Ylivieska, with frost-covered trees and a yellow house beyond. / Luminen tie kulkee betonisen ylikulkusillan alta Ylivieskassa; takana näkyy huurteisia puita ja keltainen talo.
