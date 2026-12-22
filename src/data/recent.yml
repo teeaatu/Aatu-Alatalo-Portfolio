@@ -29,7 +29,7 @@
   width: 1500
   height: 2100
   otsikko: Untitled / Nimetön
-  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu, Suomi 2026
+  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu 2026
   alt_text: A barefoot toddler walks along a park path while an older child stands by the water beneath a leafy tree. / Paljasjalkainen taapero kävelee puistopolulla, ja vanhempi lapsi seisoo veden äärellä lehtevän puun alla.
 - kuva: https://media.aatualatalo.com/Photographs/Katse_muualle_Kemi_2026.webp
   width: 2000
@@ -41,7 +41,7 @@
   width: 2100
   height: 1500
   otsikko: Christmas Porridge / Joulupuuro
-  paikka: Muhos, Finland 2026
+  paikka: Muhos, Finland 2026 / Muhos 2026
   alt_text: A hand serves creamy porridge from a bowl over a red tablecloth patterned with white hearts. A plate with porridge remnants and a glass sit in the foreground. / Käsi annostelee kermaista puuroa kulhosta valkoisin sydämin kuvioidun punaisen pöytäliinan yllä. Etualalla on lautanen, jolla on puuron jäänteitä, sekä lasi.
 - kuva: https://media.aatualatalo.com/Photographs/Pysakointihalli_OULU_2026.webp
   width: 2100
@@ -59,13 +59,13 @@
   width: 1500
   height: 1875
   otsikko: Flowers in the Window / Kukat ikkunassa
-  paikka: Helsinki, Finland 2026
+  paikka: Helsinki, Finland 2026 / Helsinki 2026
   alt_text: A bouquet of red and orange tulips in a clear glass vase displayed in a window in Helsinki. White candles, a dark wine bottle, and a small potted plant sit alongside the flowers against a dark interior background. / Kimppu punaisia ja oransseja tulppaaneja kirkkaassa lasimaljakossa helsinkiläisessä ikkunassa. Kukkien vieressä on valkoisia kynttilöitä, tumma viinipullo ja pieni ruukkukasvi tummaa sisätilaa vasten.
 - kuva: https://media.aatualatalo.com/Photographs/lohi_norja.webp
   width: 2100
   height: 1500
   otsikko: Fishermen by the Fjord / Kalastajat vuonolla
-  paikka: Alta, Norway 2026
+  paikka: Alta, Norway 2026 / Alta, Norja 2026
   alt_text: Two anglers in waders examine their catch on the shore of Alta Fjord, with calm water and mountains behind them. / Kaksi kahluuhousuihin pukeutunutta kalastajaa tutkii saalistaan Altavuonon rannalla; takana on tyyni vesi ja vuoria.
 - kuva: https://media.aatualatalo.com/Photographs/Kaksiihmista.webp
   width: 2249
@@ -83,7 +83,7 @@
   width: 2000
   height: 1500
   otsikko: Untitled / Nimetön
-  paikka: Ylivieska, Finland 2026
+  paikka: Ylivieska, Finland 2026 / Ylivieska 2026
   alt_text: Two young people walking and playing with their dogs on the lawn of an apartment building in bright spring sunlight in Ylivieska, Finland. / Kaksi nuorta viettää aikaa koiriensa kanssa kerrostalon nurmikolla kirkkaassa kevätauringossa Ylivieskassa.
 - kuva: https://media.aatualatalo.com/Photographs/Qstock26_10.webp
   width: 2100
@@ -173,40 +173,40 @@
   width: 2070
   height: 1479
   otsikko: City Lights / Valot kaupungissa
-  paikka: Helsinki, Finland 2026
+  paikka: Helsinki, Finland 2026 / Helsinki 2026
   alt_text: Traffic lights showing red and a white "S" tram signal on a street in Helsinki. Multi-story apartment buildings line the street behind them on a hazy day with overhead tram wires crossing the sky. / Liikennevaloissa palaa punainen valo ja valkoinen raitiovaunun S-opastin helsinkiläisellä kadulla. Takana kadun varrella on kerrostaloja utuisena päivänä, ja raitiovaunun ajolangat halkovat taivasta.
 - kuva: https://media.aatualatalo.com/Photographs/lapsikaupanedessa.webp
   width: 1500
   height: 2100
-  otsikko: Work IV / Work 4
-  paikka: Hamina, Finland 2026
+  otsikko: Work I / Työ I
+  paikka: Hamina, Finland 2026 / Hamina 2026
   alt_text: A small child walks near a pedestrian crosswalk in front of a white commercial building with large red signs. Sunlight illuminates the building's corner, while the street behind it is in deep shadow. / Pieni lapsi kävelee suojatien lähellä valkoisen, suurin punaisin kyltein varustetun liikerakennuksen edessä. Aurinko valaisee rakennuksen kulmaa, ja takana oleva katu on syvässä varjossa.
   series: work4
 - kuva: https://media.aatualatalo.com/Photographs/kotka_kaupungintalo.webp
   width: 1500
   height: 2100
-  otsikko: Work IV / Work 4
-  paikka: Kotka, Finland 2026
+  otsikko: Work I / Työ I
+  paikka: Kotka, Finland 2026 / Kotka 2026
   alt_text: The City Hall building in Kotka. / Kaupungintalo Kotkassa.
   series: work4
 - kuva: https://media.aatualatalo.com/Photographs/auto_punainen_porvoo.webp
   width: 1500
   height: 2100
-  otsikko: Work IV / Work 4
-  paikka: Porvoo, Finland 2026
+  otsikko: Work I / Työ I
+  paikka: Porvoo, Finland 2026 / Porvoo 2026
   alt_text: A red car parked in Porvoo. / Punainen auto pysäköitynä Porvoossa.
   series: work4
 - kuva: https://media.aatualatalo.com/Photographs/halonen_kotka.webp
   width: 1500
   height: 2100
-  otsikko: Work IV / Work 4
-  paikka: Kotka, Finland 2026
+  otsikko: Work I / Työ I
+  paikka: Kotka, Finland 2026 / Kotka 2026
   alt_text: The Halonen building facade in Kotka. / Halosen liikerakennuksen julkisivu Kotkassa.
   series: work4
 - kuva: https://media.aatualatalo.com/Photographs/lamppu_kotkasta.webp
   width: 2100
   height: 1500
-  otsikko: Work IV / Work 4
-  paikka: Kotka, Finland 2026
+  otsikko: Work I / Työ I
+  paikka: Kotka, Finland 2026 / Kotka 2026
   alt_text: A street lamp in Kotka. / Katuvalaisin Kotkassa.
   series: work4

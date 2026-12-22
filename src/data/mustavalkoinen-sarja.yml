@@ -8,7 +8,7 @@
   width: 1500
   height: 2100
   otsikko: Untitled / Nimetön
-  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu, Suomi 2026
+  paikka: Ainola Park, Oulu, Finland 2026 / Ainolanpuisto, Oulu 2026
   alt_text: A barefoot toddler walks along a park path while an older child stands by the water beneath a leafy tree. / Paljasjalkainen taapero kävelee puistopolulla, ja vanhempi lapsi seisoo veden äärellä lehtevän puun alla.
 - kuva: https://media.aatualatalo.com/Photographs/Katse_muualle_Kemi_2026.webp
   width: 2000
@@ -38,7 +38,7 @@
   width: 3000
   height: 2000
   otsikko: Mystery / Mysteeri
-  paikka: Töölö, Helsinki, Finland 2026
+  paikka: Töölö, Helsinki, Finland 2026 / Töölö, Helsinki 2026
   alt_text: A person walks along a Helsinki street as a puddle reflects them and the buildings; melting snow lines the road. / Ihminen kävelee helsinkiläisellä kadulla; hän ja rakennukset heijastuvat lätäköstä, ja sulava lumi reunustaa tietä.
   pinned: true
 - kuva: https://media.aatualatalo.com/Photographs/kaksi_kissaa_punkaharju.webp
@@ -57,7 +57,7 @@
   width: 3173
   height: 4759
   otsikko: The Kiss / Suutelu
-  paikka: Helsinki, Finland 2026
+  paikka: Helsinki, Finland 2026 / Helsinki 2026
   alt_text: A couple kisses on a wet Helsinki street beneath neon signs, one holding a bouquet. / Pariskunta suutelee märällä helsinkiläiskadulla neonkylttien alla, toisella kädessään kukkakimppu.
   pinned: true
 - kuva: https://media.aatualatalo.com/Photographs/poznan.webp
@@ -76,7 +76,7 @@
   width: 1125
   height: 1500
   otsikko: Flugelhorn Player / Flyygelitorvensoittaja
-  paikka: Oulu, Finland 2026
+  paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: A bearded man plays a flugelhorn while a woman dances behind him on a dark stage. / Parrakas mies soittaa flyygelitorvea, ja nainen tanssii hänen takanaan tummalla lavalla.
   pinned: true
 - kuva: https://media.aatualatalo.com/Photographs/nainenkahvilassa.webp
@@ -91,7 +91,7 @@
   width: 1000
   height: 1500
   otsikko: Lyceum High School / Lyseon lukio
-  paikka: Oulu, Finland 2025
+  paikka: Oulu, Finland 2025 / Oulu 2025
   alt_text: A person in a long dark coat looks across a wet street toward a large building at dusk. / Pitkään tummaan takkiin pukeutunut ihminen katsoo märän kadun yli kohti suurta rakennusta iltahämärässä.
 - kuva: https://media.aatualatalo.com/Photographs/Kaksiihmista.webp
   width: 2249
@@ -109,48 +109,48 @@
   width: 2250
   height: 1500
   otsikko: Man in the Library Staircase / Mies kirjaston portaikossa
-  paikka: Oulu, Finland 2026 / Oulu, Suomi 2026
+  paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: A man stands on a modern library staircase in Oulu, framed by geometric lines and contrasting light. / Mies seisoo modernin kirjaston portaikossa Oulussa geometristen linjojen ja kontrastisen valon kehystämänä.
 - kuva: https://media.aatualatalo.com/Photographs/rajapintahelsinki.webp
   width: 2100
   height: 1500
   otsikko: Untitled / Nimetön
-  paikka: Helsinki Central Railway Station 2026 / Helsinki päärautatieasema 2026
+  paikka: Helsinki Central Railway Station 2026 / Helsingin päärautatieasema 2026
   alt_text: A blonde woman checks her phone beside a textured stone wall in Helsinki. / Vaaleahiuksinen nainen katsoo puhelintaan karheapintaisen kiviseinän vieressä Helsingissä.
   pinned: true
 - kuva: Yhteiselo.webp
   width: 2000
   height: 3000
   otsikko: Coexistence / Yhteiselo
-  paikka: Helsinki, Finland 2026
+  paikka: Helsinki, Finland 2026 / Helsinki 2026
   alt_text: People walk across the snow-covered steps of Helsinki Cathedral in thick fog; a couple shares an umbrella. / Ihmisiä kulkee Helsingin tuomiokirkon lumisilla portailla sakeassa sumussa; pariskunta jakaa sateenvarjon.
 - kuva: DSC7503.jpg
   width: 1500
   height: 1000
   otsikko: Hailuoto Island / Hailuoto
-  paikka: Oulu, Finland 2026
+  paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: Snow-covered buoys sit on frozen water below a lighthouse on the winter shore. / Lumipeitteisiä poijuja jäätyneen veden päällä majakan alapuolella talvisella rannalla.
 - kuva: DSC7425.jpg
   width: 1500
   height: 1000
   otsikko: Bench and Trees / Penkki ja puut
-  paikka: Oulu, Finland 2026
+  paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: A snow-covered wooden bench stands beneath two heavily snow-laden trees, with buildings in the background. / Luminen puupenkki seisoo kahden raskaan lumikuorman peittämän puun alla; taustalla näkyy rakennuksia.
 - kuva: DSC6350.jpg
   width: 1500
   height: 1000
   otsikko: Mallards / Heinäsorsat
-  paikka: Oulu, Finland 2026
+  paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: Mallards swim through a narrow channel bordered by snow and ice. / Heinäsorsat uivat kapeassa uomassa, jota lumi ja jää reunustavat.
 - kuva: DSC6482.jpg
   width: 1500
   height: 1000
   otsikko: Jeans / Farkut
-  paikka: Oulu, Finland 2026
+  paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: A close-up shows the back pockets and label of Levi’s jeans resting on patterned fabric. / Lähinäkymä Levi’s-farkkujen takataskuista ja merkistä kuviollisen kankaan päällä.
 - kuva: DSC7145-2.jpg
   width: 1500
   height: 1000
   otsikko: Uleåborg / Oulu
-  paikka: Oulu, Finland 2026
+  paikka: Oulu, Finland 2026 / Oulu 2026
   alt_text: Several bicycles sit partly buried in a deep snowbank, their frames and handlebars covered in snow. / Useita polkupyöriä on osittain hautautuneena syvään lumipenkkaan, rungot ja ohjaustangot lumen peitossa.
