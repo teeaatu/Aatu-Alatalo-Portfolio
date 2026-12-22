@@ -555,9 +555,16 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       --jd-text-wave: #73736d;
       --jd-line:      #e6e6e6;
       --jd-line-soft: rgba(26, 26, 24, 0.06);
-      --jd-ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
-      --jd-ease-soft:  cubic-bezier(0.22, 1, 0.36, 1);
-      --jd-ease-panel: cubic-bezier(0.25, 1, 0.5, 1);
+      /* One tempo for the whole site: press feedback, small states, fades and movement. */
+      --jd-t-press: 0.08s;
+      --jd-t-quick: 0.3s;
+      --jd-t-base:  0.5s;
+      --jd-t-move:  0.8s;
+      /* Things arriving settle softly; things travelling start and stop gently. */
+      --jd-ease-out:   cubic-bezier(0.22, 0.8, 0.24, 1);
+      --jd-ease-soft:  var(--jd-ease-out);
+      --jd-ease-panel: var(--jd-ease-out);
+      --jd-ease-move:  cubic-bezier(0.45, 0, 0.25, 1);
       --jd-font:     'EB Garamond', Garamond, 'Adobe Garamond Pro', Georgia, serif;
       --jd-font-serif: var(--jd-font);
       --jd-font-garamond: var(--jd-font);
@@ -618,10 +625,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
       /* One photo leaves, its successor's light arrives, then the photo: never a double exposure. */
       #jd-slideshow:not(.wheel-browsing, .wheel-restoring, .is-quick) .jd-slide {
-        transition: opacity 0.28s ease-out;
+        transition: opacity var(--jd-t-quick) ease-out;
       }
       #jd-slideshow:not(.wheel-browsing, .wheel-restoring, .is-quick) .jd-slide.active {
-        transition: opacity 0.5s cubic-bezier(0.3, 0, 0.3, 1) 0.17s;
+        transition: opacity 0.6s cubic-bezier(0.3, 0, 0.3, 1) 0.2s;
       }
     }
     @media (max-width: 800px) {
@@ -661,7 +668,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       --jd-text-wave: #73736d;
       --jd-line: #e6e6e6;
     }
-    html.jd-tone-dark body.about-is-open #jd-bottom-nav { animation: jd-tone-to-about 0.6s var(--jd-ease-out); }
+    html.jd-tone-dark body.about-is-open #jd-bottom-nav { animation: jd-tone-to-about var(--jd-t-base) var(--jd-ease-out); }
     @keyframes jd-tone-to-about { from { background-color: #030303; } }
 
     html, body {
@@ -683,12 +690,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-bottom-btn {
       display: inline-block;
       transform-origin: center;
-      transition: transform 0.25s var(--jd-ease-out), opacity 0.25s ease, var(--about-ink-fade, color 0s) !important;
+      transition: transform var(--jd-t-quick) var(--jd-ease-out), opacity var(--jd-t-quick) ease, var(--about-ink-fade, color 0s) !important;
       will-change: transform, opacity;
     }
     .jd-bottom-btn:active {
       transform: scale(0.97) !important; opacity: 0.6 !important;
-      transition: transform 0.06s ease, opacity 0.06s ease, var(--about-ink-fade, color 0s) !important;
+      transition: transform var(--jd-t-press) ease, opacity var(--jd-t-press) ease, var(--about-ink-fade, color 0s) !important;
     }
     :where(.jd-bottom-btn, .jd-brand-link, .jd-series-indicator, .jd-index-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact, .jd-floating-close-btn, .jd-menu-close-btn, .jd-thumb-global, .jd-thumbs-footer-link, #jd-counter, .jd-hint-arrow, #jd-about-panel a, #jd-masters-info-close, #jd-masters-info a):focus-visible {
       outline: 2px solid var(--jd-text) !important;
@@ -713,7 +720,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center;
       opacity: 0;
-      transition: opacity 0.3s var(--jd-ease-soft);
+      transition: opacity var(--jd-t-quick) var(--jd-ease-soft);
       pointer-events: none;
       will-change: opacity;
       backface-visibility: hidden;
@@ -722,7 +729,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-slide.active { opacity: 1; pointer-events: auto; }
     @media (min-width: 801px) {
       html, body { overscroll-behavior-x: none; }
-      .jd-slide { transition-duration: 0.22s; }
+      .jd-slide { transition-duration: var(--jd-t-quick); }
       /* Send gallery input to the stationary slideshow, even between frames. */
       #jd-slideshow .jd-slide { pointer-events: none; }
       #jd-slideshow:not(.wheel-browsing) .jd-slide.active :is(.jd-postcard-map, .jd-masters-info-trigger) {
@@ -831,7 +838,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       white-space: nowrap;
       -webkit-tap-highlight-color: transparent;
       box-shadow: none;
-      transition: opacity 0.2s ease, transform 0.2s var(--jd-ease-out);
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) var(--jd-ease-out);
     }
     #jd-masters-info-button svg {
       display: block;
@@ -848,7 +855,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     #jd-masters-info-button:focus-visible { outline: 2px solid var(--jd-text); outline-offset: 3px; }
     #jd-masters-info-button[hidden] { display: none; }
     @keyframes jdMastersInfoReveal { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
-    .jd-masters-info-trigger:not([hidden]) { animation: jdMastersInfoReveal .2s ease-out both; }
+    .jd-masters-info-trigger:not([hidden]) { animation: jdMastersInfoReveal var(--jd-t-quick) ease-out both; }
     @media (prefers-reduced-motion: reduce) { .jd-masters-info-trigger:not([hidden]) { animation: none; } }
     body.index-is-open #jd-masters-info-button, body.thumbs-is-open #jd-masters-info-button,
     body.about-is-open #jd-masters-info-button, body.is-leaving #jd-masters-info-button,
@@ -869,7 +876,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     #jd-masters-info .jd-masters-eyebrow { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #666; }
     #jd-masters-info a { color: inherit; font-size: .85rem; text-underline-offset: 4px; }
     .jd-external-link-arrow { width: .8em; height: .8em; margin-inline-start: .28em; vertical-align: -.08em; }
-    #jd-masters-info-close { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--jd-text); opacity: 1; cursor: pointer; transition: opacity 0.2s ease, transform 0.2s var(--jd-ease-out); }
+    #jd-masters-info-close { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--jd-text); opacity: 1; cursor: pointer; transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) var(--jd-ease-out); }
     @media (hover: hover) { #jd-masters-info-close:hover { opacity: 0.62; } }
     #jd-masters-info-close:active { transform: scale(0.92); opacity: 0.65; }
     @media (max-width: 800px) {
@@ -904,7 +911,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       text-align: center;
       z-index: 10;
       opacity: 0;
-      transition: opacity 0.3s var(--jd-ease-soft);
+      transition: opacity var(--jd-t-quick) var(--jd-ease-soft);
     }
     .jd-current-location {
       opacity: 1;
@@ -939,7 +946,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       margin: 0;
       opacity: 0;
       transform: translateY(24px);
-      transition: opacity 0.9s var(--jd-ease-out) 0.12s, transform 0.9s var(--jd-ease-out) 0.12s;
+      transition: opacity var(--jd-t-move) var(--jd-ease-out) 0.12s, transform var(--jd-t-move) var(--jd-ease-out) 0.12s;
     }
     .jd-text-content p {
       font-family: var(--jd-font);
@@ -949,7 +956,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       margin: 0;
       opacity: 0;
       transform: translateY(28px);
-      transition: opacity 0.95s var(--jd-ease-out) 0.22s, transform 0.95s var(--jd-ease-out) 0.22s;
+      transition: opacity var(--jd-t-move) var(--jd-ease-out) 0.22s, transform var(--jd-t-move) var(--jd-ease-out) 0.22s;
     }
     .jd-slide.active .jd-text-content h2,
     .jd-slide.active .jd-text-content p,
@@ -966,7 +973,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       z-index: 2;
       opacity: 0;
       transform: translateY(32px);
-      transition: opacity 1s var(--jd-ease-out) 0.3s, transform 1s var(--jd-ease-out) 0.3s;
+      transition: opacity var(--jd-t-move) var(--jd-ease-out) 0.3s, transform var(--jd-t-move) var(--jd-ease-out) 0.3s;
     }
     .jd-postcard-map .leaflet-container { background: #ffffff; }
     .jd-postcard-map .leaflet-layer { filter: contrast(0.96) opacity(0.9); }
@@ -979,7 +986,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       border-radius: 50%;
       border: 2px solid #ffffff;
       box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: transform var(--jd-t-quick) cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
     .jd-map-dot-wrapper:hover .jd-map-dot { transform: scale(1.6); cursor: pointer; }
     
@@ -1004,7 +1011,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       box-shadow: 0 4px 15px rgba(0,0,0,0.03);
       border: 1px solid rgba(0,0,0,0.06);
       position: relative;
-      transition: opacity 0.15s ease-out;
+      transition: opacity var(--jd-t-quick) ease-out;
       height: 100%;
     }
     .jd-thumb-text-inner::before {
@@ -1027,7 +1034,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
       z-index: 100000; pointer-events: auto; cursor: auto;
       /* Restore keyboard access immediately while the header fades back in. */
-      transition: transform 0.4s var(--jd-ease-out), opacity 0.25s ease;
+      transition: transform var(--jd-t-quick) var(--jd-ease-out), opacity var(--jd-t-quick) ease;
       white-space: nowrap;
     }
     #jd-normal-nav {
@@ -1076,7 +1083,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       align-items: center;
       gap: 0.48rem;
       white-space: nowrap;
-      transition: opacity 0.32s ease, transform 0.46s var(--jd-ease-soft), visibility 0s linear 0s;
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-base) var(--jd-ease-soft), visibility 0s linear 0s;
     }
     .jd-series-state-back,
     .jd-series-state-about {
@@ -1084,21 +1091,21 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       visibility: hidden;
       transform: translate3d(0, 5px, 0);
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease, visibility 0s linear var(--jd-t-quick);
     }
     body.thumbs-is-open .jd-series-state-default,
     body.about-is-open .jd-series-state-default {
       opacity: 0;
       visibility: hidden;
       transform: translate3d(0, -5px, 0);
-      transition: opacity 0.22s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease, visibility 0s linear var(--jd-t-quick);
     }
     body.thumbs-is-open .jd-series-state-back,
     body.about-is-open .jd-series-state-about {
       opacity: 1;
       visibility: visible;
       transform: none;
-      transition: opacity 0.36s ease 0.06s, transform 0.5s var(--jd-ease-soft) 0.06s, visibility 0s linear 0s;
+      transition: opacity var(--jd-t-quick) ease 0.06s, transform var(--jd-t-base) var(--jd-ease-soft) 0.06s, visibility 0s linear 0s;
     }
     .jd-series-frame-icon {
       flex-shrink: 0;
@@ -1106,7 +1113,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 0.75;
       position: relative;
       top: 0.5px;
-      transition: transform 0.32s var(--jd-ease-soft), opacity 0.2s ease;
+      transition: transform var(--jd-t-quick) var(--jd-ease-soft), opacity var(--jd-t-quick) ease;
     }
     .jd-series-count-static {
       font-variant-numeric: tabular-nums;
@@ -1114,7 +1121,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-series-back-label {
       color: var(--jd-text);
       -webkit-text-fill-color: currentColor;
-      transition: opacity 0.2s ease;
+      transition: opacity var(--jd-t-quick) ease;
     }
     @media (hover: hover) {
       body.thumbs-is-open .jd-series-indicator:hover .jd-series-frame-icon {
@@ -1156,12 +1163,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-menu-icon {
       display: block;
       opacity: 1;
-      transition: opacity 0.2s ease, transform 0.28s var(--jd-ease-out);
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) var(--jd-ease-out);
     }
     .jd-menu-line {
       transform-box: fill-box;
       transform-origin: right center;
-      transition: transform 0.34s var(--jd-ease-out);
+      transition: transform var(--jd-t-quick) var(--jd-ease-out);
     }
     @media (prefers-reduced-motion: no-preference) {
       @media (hover: hover) {
@@ -1201,9 +1208,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         transform: translateX(-2px) scaleX(0.82);
         transition-delay: 0s;
       }
-      .jd-menu-close-btn .jd-menu-line-1 { transform: translateX(5px) scaleX(0.58); transition: transform 0.74s var(--jd-ease-panel) 0.1s; }
-      .jd-menu-close-btn .jd-menu-line-2 { transform: translateX(7px) scaleX(1.28); transition: transform 0.74s var(--jd-ease-panel) 0.18s; }
-      .jd-menu-close-btn .jd-menu-line-3 { transform: translateX(4px) scaleX(0.68); transition: transform 0.74s var(--jd-ease-panel) 0.26s; }
+      .jd-menu-close-btn .jd-menu-line-1 { transform: translateX(5px) scaleX(0.58); transition: transform var(--jd-t-move) var(--jd-ease-panel) 0.06s; }
+      .jd-menu-close-btn .jd-menu-line-2 { transform: translateX(7px) scaleX(1.28); transition: transform var(--jd-t-move) var(--jd-ease-panel) 0.1s; }
+      .jd-menu-close-btn .jd-menu-line-3 { transform: translateX(4px) scaleX(0.68); transition: transform var(--jd-t-move) var(--jd-ease-panel) 0.14s; }
       body.index-is-open .jd-menu-close-btn .jd-menu-line,
       #jd-index-panel.is-open + .jd-menu-close-btn .jd-menu-line {
         transform: none;
@@ -1216,7 +1223,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       overflow: visible;
       position: relative;
       top: 0.5px;
-      transition: opacity 0.2s ease;
+      transition: opacity var(--jd-t-quick) ease;
     }
     .jd-grid-cell {
       transform-box: fill-box;
@@ -1224,7 +1231,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       will-change: transform;
     }
     .jd-series-grid-icon .jd-grid-cell {
-      transition: transform 0.32s var(--jd-ease-soft);
+      transition: transform var(--jd-t-quick) var(--jd-ease-soft);
     }
     .jd-series-grid-icon .jd-grid-cell-2 { transition-delay: 0.03s; }
     .jd-series-grid-icon .jd-grid-cell-3 { transition-delay: 0.06s; }
@@ -1337,7 +1344,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     body.index-is-open #jd-counter,
     body.index-is-open #jd-hint-arrows {
       opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      transition: opacity var(--jd-t-quick) ease, visibility var(--jd-t-quick) ease;
     }
     .jd-bottom-btn {
       background: none; border: none;
@@ -1347,7 +1354,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       cursor: pointer !important; pointer-events: auto;
       padding: 8px 0;
       min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-      transition: opacity 0.25s ease, transform 0.2s ease;
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease;
       white-space: nowrap;
     }
     .jd-bottom-btn:hover {
@@ -1408,9 +1415,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       to { transform: translate3d(0, 5%, 0) scaleY(-0.05); }
     }
     @media (prefers-reduced-motion: no-preference) {
-      body.is-leaving .jd-curtain-primary::after { animation: jd-curtain-trough 620ms ease-in-out both; }
-      body.is-entering-ready .jd-curtain-primary::before { animation: jd-curtain-crest 760ms ease-in-out 100ms both; }
-      .jd-splash-screen.jd-splash-dismissed::after { animation: jd-curtain-trough 900ms ease-in-out both; }
+      body.is-leaving .jd-curtain-primary::after { animation: jd-curtain-trough var(--jd-t-move) ease-in-out both; }
+      body.is-entering-ready .jd-curtain-primary::before { animation: jd-curtain-crest 900ms ease-in-out 100ms both; }
+      .jd-splash-screen.jd-splash-dismissed::after { animation: jd-curtain-trough 1s ease-in-out both; }
     }
     .jd-shutter-title {
       position: fixed; top: 50%; left: 50%; transform: translate3d(-50%, -50%, 0);
@@ -1430,13 +1437,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transition: none;
     }
     body.is-entering-ready .jd-curtain-primary {
-      transition: transform 760ms cubic-bezier(0.42, 0, 0.42, 1) 100ms;
+      transition: transform 900ms var(--jd-ease-move) 100ms;
       transform: translateY(calc(100% + var(--jd-curtain-edge)));
     }
     /* The title only fades, in one place, and is gone before the curtain's edge reaches it. */
     body.is-entering-ready .jd-shutter-title {
       opacity: 0;
-      transition: opacity 240ms ease-out;
+      transition: opacity var(--jd-t-quick) ease-out;
     }
     body.prepare-leave .jd-curtain-primary {
       transition: none;
@@ -1447,12 +1454,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transition: none;
     }
     body.is-leaving .jd-curtain-primary {
-      transition: transform 620ms cubic-bezier(0.42, 0, 0.48, 1);
+      transition: transform var(--jd-t-move) var(--jd-ease-move);
       transform: translateY(0);
     }
     body.is-leaving .jd-shutter-title {
       opacity: 1;
-      transition: opacity 260ms ease-out 360ms;
+      transition: opacity var(--jd-t-quick) ease-out 480ms;
     }
     body.hide-shutter-title .jd-shutter-title { opacity: 0 !important; }
     body.restore-category :is(.jd-curtain-primary, .jd-shutter-title) {
@@ -1466,10 +1473,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     @media (prefers-reduced-motion: no-preference) {
       html.jd-category-revealing:not(.jd-category-departure) :is(#jd-normal-nav, #jd-counter, .jd-current-location) {
-        animation: jd-category-text-reveal 480ms ease-out both;
+        animation: jd-category-text-reveal var(--jd-t-base) ease-out both;
       }
       html.jd-category-revealing:not(.jd-category-departure) .jd-slide.active img {
-        animation: jd-category-image-focus 800ms ease-out both;
+        animation: jd-category-image-focus var(--jd-t-move) ease-out both;
       }
     }
 
@@ -1480,7 +1487,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       z-index: 499; opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.72s var(--jd-ease-panel), visibility 0.72s ease;
+      transition: opacity var(--jd-t-move) var(--jd-ease-panel), visibility var(--jd-t-move) ease;
     }
     #jd-index-overlay.is-open {
       opacity: 1; visibility: visible; pointer-events: auto; cursor: pointer;
@@ -1495,7 +1502,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       color: var(--jd-text);
       z-index: 500; padding: 0 2.5rem 2.5rem;
       overflow-y: auto; overscroll-behavior-y: contain; cursor: auto;
-      transition: transform 0.78s var(--jd-ease-panel), opacity 0.55s ease, visibility 0s linear 0.78s;
+      transition: transform var(--jd-t-move) var(--jd-ease-panel), opacity var(--jd-t-base) ease, visibility 0s linear var(--jd-t-move);
       transform: translateX(100%); opacity: 0; visibility: hidden;
       border-left: 1px solid rgba(0, 0, 0, 0.06);
     }
@@ -1512,7 +1519,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-panel-edge path + path { fill: none; stroke: var(--jd-text); stroke-width: 1; }
     body.index-is-open .jd-panel-edge.is-waving {
       transform: translateX(0); opacity: 1; visibility: visible;
-      transition: transform 1.05s var(--jd-ease-panel), opacity 0.68s ease;
+      transition: transform var(--jd-t-move) var(--jd-ease-panel), opacity var(--jd-t-move) ease;
     }
     .jd-panel-edge.is-waving + #jd-index-panel { border-left-color: transparent; }
     @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
@@ -1520,7 +1527,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     #jd-index-panel.is-open {
       transform: translateX(0); opacity: 1; visibility: visible;
-      transition: transform 1.05s var(--jd-ease-panel), opacity 0.68s ease, visibility 0s linear 0s;
+      transition: transform var(--jd-t-move) var(--jd-ease-panel), opacity var(--jd-t-move) ease, visibility 0s linear 0s;
     }
     #jd-index-panel a, #jd-index-panel div, #jd-index-panel span { color: var(--jd-text) !important; }
 
@@ -1540,7 +1547,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       padding: 3rem 4rem;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.8s var(--jd-ease-out), visibility 0.8s ease;
+      transition: opacity var(--jd-t-move) var(--jd-ease-out), visibility var(--jd-t-move) ease;
     }
     body.index-is-open #jd-index-preview-container {
       opacity: 1;
@@ -1567,7 +1574,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       border-radius: 1px;
       opacity: 0;
       transform: scale(0.975);
-      transition: opacity 0.9s var(--jd-ease-out), transform 1.1s var(--jd-ease-out);
+      transition: opacity var(--jd-t-move) var(--jd-ease-out), transform var(--jd-t-move) var(--jd-ease-out);
       will-change: opacity, transform;
     }
     .jd-preview-layer:not([src]) {
@@ -1631,15 +1638,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       visibility: hidden;
       pointer-events: none;
       transform: none;
-      transition: opacity 0.25s var(--jd-ease-out),
-                  transform 0.2s var(--jd-ease-out),
-                  visibility 0.25s ease !important;
+      transition: opacity var(--jd-t-quick) var(--jd-ease-out),
+                  transform var(--jd-t-quick) var(--jd-ease-out),
+                  visibility var(--jd-t-quick) ease !important;
       -webkit-tap-highlight-color: transparent !important;
     }
     .jd-floating-close-btn svg {
       display: block;
       opacity: 1;
-      transition: opacity 0.2s ease, transform 0.28s var(--jd-ease-out);
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) var(--jd-ease-out);
     }
     body.index-is-open #jd-index-close-btn,
     #jd-index-panel.is-open #jd-index-close-btn {
@@ -1669,9 +1676,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.25s var(--jd-ease-out),
-                  transform 0.2s var(--jd-ease-out),
-                  visibility 0.25s ease !important;
+      transition: opacity var(--jd-t-quick) var(--jd-ease-out),
+                  transform var(--jd-t-quick) var(--jd-ease-out),
+                  visibility var(--jd-t-quick) ease !important;
       -webkit-tap-highlight-color: transparent !important;
     }
     @media (hover: hover) {
@@ -1682,7 +1689,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-menu-close-btn:active {
       transform: scale(0.92) !important;
       opacity: 0.65 !important;
-      transition: transform 0.05s ease, opacity 0.05s ease !important;
+      transition: transform var(--jd-t-press) ease, opacity var(--jd-t-press) ease !important;
     }
     @media (max-width: 800px) {
       #jd-index-close-btn,
@@ -1734,7 +1741,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-floating-close-btn:active {
       transform: scale(0.92) !important;
       opacity: 0.65 !important;
-      transition: transform 0.05s ease, opacity 0.05s ease !important;
+      transition: transform var(--jd-t-press) ease, opacity var(--jd-t-press) ease !important;
     }
     .jd-floating-close-btn:active svg {
       transform: scale(0.9);
@@ -1775,7 +1782,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-size: 1rem;
       text-decoration: underline;
       text-underline-offset: 4px;
-      transition: opacity 0.2s ease, transform 0.22s var(--jd-ease-out);
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) var(--jd-ease-out);
     }
     .jd-index-contact:active,
     .jd-index-contact.is-tapped {
@@ -1800,7 +1807,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       white-space: nowrap !important;
       cursor: pointer !important;
       -webkit-tap-highlight-color: transparent !important;
-      transition: opacity 0.2s ease, transform 0.22s var(--jd-ease-out) !important;
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) var(--jd-ease-out) !important;
     }
     .jd-top-nav-works {
       text-decoration: underline !important;
@@ -1831,7 +1838,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       background: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      transition: opacity 0.2s ease, transform 0.2s ease !important;
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease !important;
     }
     .jd-social-icon-link:hover {
       opacity: 0.6 !important;
@@ -1855,7 +1862,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-size: 0.95rem !important;
       letter-spacing: 0.02em !important;
       white-space: nowrap !important;
-      transition: opacity 0.2s ease !important;
+      transition: opacity var(--jd-t-quick) ease !important;
     }
     .jd-lang-toggle:hover {
       opacity: 0.6 !important;
@@ -1887,7 +1894,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       border-bottom: 1px solid var(--jd-line-soft);
       text-decoration: none;
       -webkit-tap-highlight-color: transparent;
-      transition: opacity 0.22s ease;
+      transition: opacity var(--jd-t-quick) ease;
     }
     .jd-index-link::after {
       content: '';
@@ -1901,13 +1908,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transform-origin: left center;
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.36s var(--jd-ease-out), opacity 0.24s ease;
+      transition: transform var(--jd-t-quick) var(--jd-ease-out), opacity var(--jd-t-quick) ease;
     }
     .jd-index-link span {
       color: var(--jd-text) !important;
       -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
-      transition: transform 0.28s var(--jd-ease-out), opacity 0.22s ease;
+      transition: transform var(--jd-t-quick) var(--jd-ease-out), opacity var(--jd-t-quick) ease;
     }
     .jd-index-link.active {
       font-weight: 600;
@@ -1929,7 +1936,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-index-link.is-tapped::after {
       transform: scaleX(1);
       opacity: 1;
-      transition-duration: 0.22s;
+      transition-duration: var(--jd-t-quick);
     }
     .jd-index-link:active span:first-child,
     .jd-index-link.is-tapped span:first-child {
@@ -1944,15 +1951,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       #jd-index-panel .jd-menu-reveal {
         opacity: 0;
         transform: translate3d(8px, 0, 0);
-        transition: opacity 0.18s ease, transform 0.22s ease;
+        transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease;
         transition-delay: 0s;
       }
       #jd-index-panel.is-open .jd-menu-reveal {
         opacity: 1;
         transform: translate3d(0, 0, 0);
         transition:
-          opacity 0.5s var(--jd-ease-out),
-          transform 0.6s var(--jd-ease-out);
+          opacity var(--jd-t-base) var(--jd-ease-out),
+          transform var(--jd-t-base) var(--jd-ease-out);
         transition-delay: calc(90ms + var(--jd-menu-i, 0) * 16ms);
       }
     }
@@ -1970,7 +1977,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       border-bottom: 1px solid var(--jd-line-soft);
       cursor: pointer;
       text-align: left;
-      transition: opacity 0.22s ease, border-color 0.35s ease;
+      transition: opacity var(--jd-t-quick) ease, border-color var(--jd-t-quick) ease;
     }
     .jd-index-expand-trigger[aria-expanded="true"] {
       border-bottom-color: transparent !important;
@@ -1985,7 +1992,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: block;
       flex-shrink: 0;
       opacity: 0.52;
-      transition: transform 0.54s var(--jd-ease-panel), opacity 0.25s ease;
+      transition: transform var(--jd-t-base) var(--jd-ease-panel), opacity var(--jd-t-quick) ease;
     }
     .jd-index-expand-trigger[aria-expanded="true"] .jd-index-chevron {
       transform: rotate(180deg);
@@ -1997,9 +2004,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 0;
       border-bottom: 1px solid transparent;
       transition:
-        grid-template-rows 0.62s var(--jd-ease-panel),
-        opacity 0.42s var(--jd-ease-panel),
-        border-color 0.42s ease;
+        grid-template-rows var(--jd-t-base) var(--jd-ease-panel),
+        opacity var(--jd-t-quick) var(--jd-ease-panel),
+        border-color var(--jd-t-quick) ease;
     }
     .jd-index-submenu.is-open {
       grid-template-rows: 1fr;
@@ -2009,7 +2016,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-index-submenu-inner {
       overflow: hidden;
       padding: 0 0 0 1.25rem;
-      transition: padding 0.54s var(--jd-ease-panel);
+      transition: padding var(--jd-t-base) var(--jd-ease-panel);
     }
     .jd-index-submenu.is-open .jd-index-submenu-inner {
       padding: 0.2rem 0 0.85rem 1.25rem;
@@ -2024,15 +2031,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       .jd-index-submenu .jd-index-sublink {
         opacity: 0 !important;
         transform: translate3d(10px, -4px, 0);
-        transition: opacity 0.2s ease, transform 0.24s ease;
+        transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease;
         transition-delay: 0s;
       }
       .jd-index-submenu.is-open .jd-index-sublink {
         opacity: 1 !important;
         transform: translate3d(0, 0, 0);
         transition:
-          opacity 0.48s var(--jd-ease-panel),
-          transform 0.58s var(--jd-ease-panel);
+          opacity var(--jd-t-base) var(--jd-ease-panel),
+          transform var(--jd-t-base) var(--jd-ease-panel);
       }
       .jd-index-submenu.is-open .jd-index-sublink:nth-child(1) { transition-delay: 70ms; }
       .jd-index-submenu.is-open .jd-index-sublink:nth-child(2) { transition-delay: 125ms; }
@@ -2058,11 +2065,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       padding: calc(64px + 2.25rem) 2.5rem 3.5rem; scroll-padding-top: 88px; pointer-events: none;
       box-sizing: border-box;
       opacity: 0; visibility: hidden;
-      transition: opacity 0.3s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.3s;
+      transition: opacity var(--jd-t-quick) var(--jd-ease-move), visibility 0s linear var(--jd-t-quick);
     }
     #jd-thumbs-panel.is-open {
       opacity: 1; visibility: visible; pointer-events: auto;
-      transition: opacity 0.46s var(--jd-ease-out), background-color 0.5s ease, visibility 0s linear 0s;
+      transition: opacity var(--jd-t-base) var(--jd-ease-out), background-color var(--jd-t-base) ease, visibility 0s linear 0s;
     }
     .jd-thumbs-inner { max-width: 1440px; margin: 0 auto; }
     .jd-thumbs-section { margin-bottom: 0; scroll-margin-top: 6rem; }
@@ -2083,7 +2090,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       height: 240px;
       max-width: 100%;
       background: #f6f6f4;
-      transition: background-color 0.35s ease;
+      transition: background-color var(--jd-t-quick) ease;
     }
     .jd-thumb-global.is-loaded,
     .jd-thumb-global.jd-thumb-text {
@@ -2092,7 +2099,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-thumb-global img {
       width: 100%; height: 100%; object-fit: contain; display: block;
       opacity: 0;
-      transition: opacity 0.34s ease-out;
+      transition: opacity var(--jd-t-quick) ease-out;
     }
     .jd-thumb-global.is-loaded img {
       opacity: 1;
@@ -2109,7 +2116,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: inline-flex; align-items: center; gap: 0.45rem;
       font-family: var(--jd-font); font-size: 0.92rem; letter-spacing: 0.03em;
       color: var(--jd-text); cursor: pointer; text-decoration: none;
-      transition: opacity 0.2s ease;
+      transition: opacity var(--jd-t-quick) ease;
     }
     .jd-thumbs-footer-link:hover { opacity: 0.62; }
     @keyframes jd-thumb-reveal {
@@ -2121,25 +2128,25 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         opacity: 0;
         transform: translate3d(0, 6px, 0);
         transition:
-          transform 0.28s cubic-bezier(0.4, 0, 1, 1),
-          opacity 0.26s ease-out;
+          transform var(--jd-t-quick) var(--jd-ease-move),
+          opacity var(--jd-t-quick) ease-out;
       }
       #jd-thumbs-panel.is-open .jd-thumbs-inner {
         opacity: 1;
         transform: none;
         transition:
-          transform 0.58s var(--jd-ease-out),
-          opacity 0.44s ease-out;
+          transform var(--jd-t-base) var(--jd-ease-out),
+          opacity var(--jd-t-base) ease-out;
       }
       .jd-thumb-global {
-        transition: transform 0.2s var(--jd-ease-out);
+        transition: transform var(--jd-t-quick) var(--jd-ease-out);
       }
       .jd-thumb-global:active {
         transform: scale(0.985);
-        transition-duration: 0.06s;
+        transition-duration: var(--jd-t-press);
       }
       .jd-thumb-global.thumb-animate {
-        animation: jd-thumb-reveal 0.7s var(--jd-ease-out) var(--thumb-delay, 0ms) both;
+        animation: jd-thumb-reveal var(--jd-t-move) var(--jd-ease-out) var(--thumb-delay, 0ms) both;
       }
     }
     #jd-thumbs-close-btn,
@@ -2172,7 +2179,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         transition: var(--about-ink-fade);
       }
       body.about-is-open #jd-bottom-nav .jd-series-back-label {
-        transition: opacity .2s ease, var(--about-ink-fade);
+        transition: opacity var(--jd-t-quick) ease, var(--about-ink-fade);
       }
     }
 
@@ -2217,12 +2224,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: flex; align-items: center; justify-content: center;
       left: 50%; top: 50%; /* Start at center */
       will-change: left, top, opacity, transform;
-      transition: transform 0.2s ease, opacity 0.4s ease;
+      transition: transform var(--jd-t-quick) ease, opacity var(--jd-t-quick) ease;
     }
     body:has(.jd-masters-info-trigger:hover) #jd-cursor-custom { opacity: 0 !important; }
     body.is-leaving #jd-cursor-custom {
       transform: translate(-50%, calc(-50% - 60px));
-      transition: transform 600ms 0ms cubic-bezier(0.76,0,0.24,1), opacity 0.4s ease;
+      transition: transform var(--jd-t-base) 0ms cubic-bezier(0.76,0,0.24,1), opacity var(--jd-t-quick) ease;
     }
     #jd-cursor-arrow { font-size: 18px; letter-spacing: 0; line-height: 1; font-weight: 400; }
 
@@ -2234,7 +2241,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     .jd-hint-arrow {
       color: var(--jd-text); opacity: 0;
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease;
       cursor: pointer; pointer-events: auto;
       padding: 20px; margin: -20px;
     }
@@ -2252,13 +2259,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       position: fixed; inset: 0;
       background: #ffffff; z-index: 350;
       overflow-y: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.6s var(--jd-ease-out), visibility 0s linear 0.6s;
+      transition: opacity var(--jd-t-base) var(--jd-ease-out), visibility 0s linear var(--jd-t-base);
       display: flex; flex-direction: column;
       cursor: auto !important;
     }
     #jd-about-panel.is-open {
       opacity: 1; visibility: visible; pointer-events: auto;
-      transition: opacity 0.6s var(--jd-ease-out), visibility 0s linear 0s;
+      transition: opacity var(--jd-t-base) var(--jd-ease-out), visibility 0s linear 0s;
     }
     /* While a wave uncovers a full-screen panel it is solid; its glass returns afterwards. */
     :is(#jd-thumbs-panel, #jd-about-panel).is-open.jd-wave-opening {
@@ -2487,7 +2494,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       body.index-is-open #jd-hint-arrows,
       body.about-is-open #jd-counter, 
       body.about-is-open #jd-hint-arrows {
-        opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity 0.3s ease;
+        opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity var(--jd-t-quick) ease;
       }
       .jd-slide img {
         width: calc(100% - 20px) !important; 
@@ -2529,7 +2536,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       #jd-bottom-nav .jd-bottom-btn { padding: 8px 0 !important; font-size: 0.92rem !important; font-weight: 500 !important; letter-spacing: 0.04em !important; color: var(--jd-text) !important; -webkit-text-fill-color: currentColor !important; white-space: nowrap; }
       #jd-bottom-nav .jd-brand-link { font-size: 1.05rem !important; letter-spacing: 0.07em !important; }
       #jd-bottom-nav .jd-index-trigger { padding: 0 !important; }
-      #jd-hint-arrows { transition: opacity 450ms ease-out; }
+      #jd-hint-arrows { transition: opacity var(--jd-t-base) ease-out; }
       body.mobile-has-scrolled #jd-hint-arrows { opacity: 0 !important; }
       body.mobile-has-scrolled #jd-hint-arrows .jd-hint-arrow { pointer-events: none; }
       @media (prefers-reduced-motion: reduce) {
@@ -2550,24 +2557,24 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         align-items: center; 
         justify-content: space-between; 
         z-index: 100001; 
-        pointer-events: none; 
+        pointer-events: none;
       }
-      .jd-hint-arrow { 
-        background: none; 
-        backdrop-filter: none; 
-        width: 32px; 
-        height: 32px; 
-        display: flex; 
-        align-items: center; 
-        justify-content: center; 
+      .jd-hint-arrow {
+        background: none;
+        backdrop-filter: none;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         color: var(--jd-text);
-        opacity: 0.95; 
-        animation: mobileArrowFade 3.5s ease-out forwards; 
-        pointer-events: auto; 
-        cursor: pointer; 
-        padding: 0; 
-        margin: 0; 
-        transition: opacity 0.3s ease, transform 0.15s ease; 
+        opacity: 0.95;
+        animation: mobileArrowFade 3.5s ease-out forwards;
+        pointer-events: auto;
+        cursor: pointer;
+        padding: 0;
+        margin: 0;
+        transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease;
       }
       .jd-hint-arrow:active { transform: scale(0.75) !important; opacity: 1 !important; }
       .jd-hint-arrow.left { transform: none; }
@@ -2610,7 +2617,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         cursor: pointer !important;
         -webkit-tap-highlight-color: transparent !important;
         user-select: none !important;
-        transition: opacity 0.2s ease, transform 0.15s ease !important;
+        transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease !important;
       }
       #jd-counter:active {
         opacity: 0.55 !important;
@@ -2647,7 +2654,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         position: relative !important;
         top: 1px !important;
         opacity: 0.82;
-        transition: opacity 0.2s ease !important;
+        transition: opacity var(--jd-t-quick) ease !important;
       }
       #jd-counter:active .jd-counter-grid {
         opacity: 0.96 !important;
@@ -2665,7 +2672,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
-        transition: opacity 0.25s ease !important;
+        transition: opacity var(--jd-t-quick) ease !important;
       }
       #jd-counter span { white-space: nowrap; }
       #jd-cursor-custom { display: none !important; }
@@ -2882,7 +2889,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       transform: none;
-      transition: transform 0.9s cubic-bezier(0.65, 0, 0.25, 1);
+      transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1);
       touch-action: none;
     }
     .jd-splash-screen.jd-splash-dismissed {
@@ -2900,12 +2907,12 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       box-sizing: border-box;
       will-change: transform, opacity;
       transform: translate3d(0, 0, 0);
-      transition: transform 0.78s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s ease;
+      transition: transform var(--jd-t-move) cubic-bezier(0.65, 0, 0.25, 1), opacity var(--jd-t-base) ease;
     }
     /* The name fades where it stands before the curtain lifts. */
     .jd-splash-screen.jd-splash-text-exit .jd-splash-inner {
       opacity: 0 !important;
-      transition: opacity 240ms ease-out !important;
+      transition: opacity var(--jd-t-quick) ease-out !important;
     }
     /* A single paint source during the intro. Opacity-zero fixed panels and
        backdrop filters can still affect Safari's obscured-edge colour sampling.
@@ -3671,7 +3678,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       shutterTitle.textContent = window.jdCategoryArrivalTitle;
       document.body.classList.toggle('hide-shutter-title', !window.jdCategoryArrivalTitle);
     }
-    const curtainRevealMs = 760;
+    const curtainRevealMs = 1000;
     /* Menus open behind a small living wave that ends as a straight line. */
     const waveAt = (u, phase) => 0.64 * Math.sin(u * 7.6 + phase) + 0.36 * Math.sin(u * 14.3 - phase * 1.5);
     function playWave(duration, draw, done) {
@@ -3734,7 +3741,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       // Scrolling straight away must never meet a half-covered panel.
       panel.addEventListener('wheel', interrupt, { passive: true });
       panel.addEventListener('touchmove', interrupt, { passive: true });
-      settlePanelWave.set(panel, playWave(760, (time, phase) => {
+      settlePanelWave.set(panel, playWave(800, (time, phase) => {
         const eased = 1 - (1 - time) ** 2.6;
         const swell = reach * Math.min(1, time * 6) * (1 - time) ** 0.8;
         const edge = [];
@@ -3752,7 +3759,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }));
     }
     /* A dark category fills from below, like the category curtain returning as a tide. */
-    const toneWaveMs = 1350;
+    const toneWaveMs = 1200;
     function buildToneWave() {
       const wave = document.createElement('div');
       wave.className = 'jd-tone-wave';
@@ -3822,10 +3829,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           if (height - (height + crest) * progress + crest * 0.55 <= middle) break;
         }
         setTimeout(() => {
-          label.style.transition = '--jd-text 200ms ease, --jd-line 200ms ease';
+          label.style.transition = '--jd-text 300ms ease, --jd-line 300ms ease';
           label.style.removeProperty('--jd-text');
           label.style.removeProperty('--jd-line');
-          setTimeout(() => label.style.removeProperty('transition'), 240);
+          setTimeout(() => label.style.removeProperty('transition'), 340);
         }, Math.max(0, passes - 60));
       });
       probe.cancel();
@@ -4029,9 +4036,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let counterSignature = '';
     const preparedImages = new WeakMap();
     const photoFocusAnimations = new WeakMap();
-    const desktopPhotoMotion = { blur: 0, brightness: 1, offset: 8, rotation: 0, scale: 1, duration: 640, delay: 170 };
+    const desktopPhotoMotion = { blur: 0, brightness: 1, offset: 8, rotation: 0, scale: 1, duration: 600, delay: 200 };
     // Browsing several photos in a row keeps the original brisk pace.
-    const quickPhotoMotion = { ...desktopPhotoMotion, duration: 360, delay: 0 };
+    const quickPhotoMotion = { ...desktopPhotoMotion, duration: 300, delay: 0 };
     let lastPhotoChangeAt = -Infinity;
 
     function animatePhotoFocus(slide, direction, entering, motion) {
@@ -4266,7 +4273,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         { opacity: from, transform: `translate3d(${direction * 22}%, 1.5%, 0)`, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
         { opacity: glowPeak, transform: 'translate3d(0, 0, 0)', offset: glowOnDark ? 0.18 : 0.14, easing: glowOnDark ? 'cubic-bezier(0.35, 0, 0.25, 1)' : 'cubic-bezier(0.5, 0, 0.4, 1)' },
         { opacity: 0, transform: `translate3d(${direction * 10}%, -2.5%, 0)` },
-      ], { duration: glowOnDark ? 1150 : 1500 });
+      ], { duration: 1200 });
     }
     // While photos slide sideways the light rides just ahead of the arriving photo's edge:
     // it wakes at the screen edge first and melts away as the photo settles.
@@ -4631,7 +4638,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         const onCurtainClosed = event => {
           if (event.target === shutter && event.propertyName === 'transform') holdClosed();
         };
-        const fallback = setTimeout(holdClosed, 720);
+        const fallback = setTimeout(holdClosed, 950);
         shutter?.addEventListener('transitionend', onCurtainClosed);
       });
     }
@@ -4734,7 +4741,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let wheelCommitting = false;
     const wheelStep = 36;
     const wheelBoundaryStep = 150;
-    const wheelSnapDuration = 820;
+    const wheelSnapDuration = 800;
     const wheelQuietResetMs = 220;
     const wheelSilenceMinAfterAdvanceMs = 260;
     const wheelLockMinMs = 300;
@@ -5157,7 +5164,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (didChangeSlide && !isMobile && !wheelCommitting && !fromNativeScroll) {
         // Keep wheel browsing as a pure horizontal slide; focus motion runs on click/keyboard changes.
         const changedAt = performance.now();
-        const quick = changedAt - lastPhotoChangeAt < 600;
+        const quick = changedAt - lastPhotoChangeAt < 800;
         lastPhotoChangeAt = changedAt;
         slideshow.classList.toggle('is-quick', quick);
         const motion = quick ? quickPhotoMotion : desktopPhotoMotion;
@@ -5863,7 +5870,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         item.el.classList.add('thumb-animate');
       });
       animatedThumbs = ordered.map(item => item.el);
-      thumbAnimCleanupTimer = setTimeout(clearThumbAnimations, maxDelayMs + 760);
+      thumbAnimCleanupTimer = setTimeout(clearThumbAnimations, maxDelayMs + 560);
     }
 
     localThumbs.forEach(thumb => {
@@ -6048,7 +6055,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           }, revealDelay);
           setTimeout(() => {
             if (!signal.aborted) document.documentElement.classList.remove('jd-category-revealing');
-          }, 1100);
+          }, 1200);
         }
         document.body.classList.add('is-entering-ready');
         // The wave starts to rise while the last of the curtain is still leaving.
@@ -6533,7 +6540,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
           opacity: 0;
           pointer-events: none;
-          transition: opacity 0.2s ease, transform 0.2s ease;
+          transition: opacity var(--jd-t-quick) ease, transform var(--jd-t-quick) ease;
         }
         #jd-dev-reorder-bar.is-visible {
           opacity: 1;
@@ -6547,7 +6554,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           font-size: 12px;
           font-family: inherit;
           cursor: pointer;
-          transition: opacity 0.15s ease;
+          transition: opacity var(--jd-t-quick) ease;
         }
         #jd-dev-reorder-bar button:hover { opacity: 0.85; }
         #jd-dev-reorder-save {

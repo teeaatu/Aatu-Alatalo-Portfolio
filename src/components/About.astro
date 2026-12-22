@@ -122,7 +122,7 @@ const series = en ? [
     color: inherit; cursor: pointer;
     text-decoration: underline; text-decoration-thickness: 1px;
     text-underline-offset: .26em; text-decoration-color: rgba(26, 26, 24, .45);
-    transition: text-decoration-color .2s ease;
+    transition: text-decoration-color var(--jd-t-quick) ease;
   }
   nav a:is(:hover, :focus-visible, :active) { text-decoration-color: currentColor; }
   footer button {
@@ -130,7 +130,7 @@ const series = en ? [
     min-height: 46px; margin-top: clamp(2rem, 6vh, 5rem); padding: .5em 1.25em;
     font: 1.1rem/1.2 var(--jd-font); color: inherit; cursor: pointer;
     background: transparent; border: 1px solid #aaa; border-radius: 0;
-    transition: border-color .2s ease;
+    transition: border-color var(--jd-t-quick) ease;
   }
   footer button:is(:hover, :focus-visible, :active) { border-color: currentColor; }
   footer button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
@@ -282,7 +282,7 @@ const series = en ? [
     .triptych img:last-child { --about-row-delay: 160ms; }
     .jd-about-pending:not(:focus-within) { opacity: 0; }
     .jd-about-revealed:not(:focus-within) {
-      animation: arrive 850ms var(--jd-ease-soft) backwards;
+      animation: arrive var(--jd-t-move) var(--jd-ease-soft) backwards;
       animation-delay: var(--about-row-delay, 0ms);
     }
     @supports (animation-timeline: view()) and (animation-range: entry 0% cover 38%) {
