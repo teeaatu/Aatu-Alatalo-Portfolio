@@ -23,7 +23,7 @@ const series = en ? [
       </picture>
     </div>
     <header>
-      <h1 data-about-reveal>Aatu <em>Alatalo</em></h1>
+      <h2 class="name" data-about-reveal>Aatu <em>Alatalo</em></h2>
       <p class="subtitle">{en ? 'Photographer' : 'Valokuvaaja'} — Oulu<br/>
         {en ? 'Hasselblad Masters Finalist' : 'Hasselblad Masters -finalisti'}</p>
       <nav aria-label={en ? 'On this page' : 'Tällä sivulla'}>
@@ -151,14 +151,14 @@ const series = en ? [
   .story {
     --page: 100vh;
     flex: none;
-    color: var(--about-ink, #1a1a18);
+    color: var(--about-ink, var(--jd-text));
     font: clamp(1.2rem, 2vw, 2.15rem)/1.32 var(--jd-font);
     overflow-wrap: anywhere;
   }
   @supports (height: 100svh) {
     .story { --page: 100svh; }
   }
-  h1, h2 { font-weight: 400; line-height: .88; letter-spacing: -.045em; }
+  h2 { font-weight: 400; line-height: .88; letter-spacing: -.045em; }
   .opening {
     display: grid;
     grid-template-columns: 48% 48%;
@@ -180,8 +180,8 @@ const series = en ? [
     padding: 90px 0 50px;
   }
   header { position: relative; }
-  h1 { font-size: min(14vw, 23vh); }
-  h1 em { display: block; margin-left: .34em; }
+  .name { font-size: min(14vw, 23vh); }
+  .name em { display: block; margin-left: .34em; }
   .subtitle { margin-top: 6vh; font-size: clamp(1rem, 1.65vw, 2rem); }
   .beginning h2 { font-size: 18vw; margin-bottom: .28em; }
   .beginning p { max-width: 32ch; }
@@ -250,8 +250,8 @@ const series = en ? [
     .opening { display: block; padding: 0 7%; }
     .portrait { height: calc(var(--page) * .49); min-height: 210px; padding-top: 68px; }
     header { min-height: calc(var(--page) * .51); padding: 0 0 calc(54px + env(safe-area-inset-bottom, 0px)); align-items: center; text-align: center; }
-    h1 { font-size: min(23vw, 10.5vh); }
-    h1 em { margin: 0; }
+    .name { font-size: min(23vw, 10.5vh); }
+    .name em { margin: 0; }
     .subtitle { margin-top: 2vh; }
     nav { justify-content: center; margin-top: 1vh; }
     .beginning { min-height: 78vh; padding: 12vh 0; }
@@ -266,7 +266,7 @@ const series = en ? [
     footer { padding: 5vh 0 calc(58px + env(safe-area-inset-bottom, 0px)); }
     footer a { font-size: min(8vw, 13vh); padding: .2em 0; }
     footer button { margin-top: 4vh; }
-    h1 { font-size: min(13vw, 18vh); }
+    .name { font-size: min(13vw, 18vh); }
     .subtitle { margin-top: 2vh; }
     nav { margin-top: 0; gap: 0 1em; }
   }
@@ -297,11 +297,11 @@ const series = en ? [
     .triptych img:last-child { --about-row-delay: 160ms; }
     .jd-about-pending:not(:focus-within) { opacity: 0; }
     .jd-about-revealed:not(:focus-within) {
-      animation: arrive 850ms cubic-bezier(.22, 1, .36, 1) backwards;
+      animation: arrive 850ms var(--jd-ease-soft) backwards;
       animation-delay: var(--about-row-delay, 0ms);
     }
     @supports (animation-timeline: view()) and (animation-range: entry 0% cover 38%) {
-      h1 em {
+      .name em {
         animation: name-exit linear both;
         animation-timeline: view();
         animation-range: cover 45% cover 95%;
