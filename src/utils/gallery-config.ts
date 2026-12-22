@@ -218,7 +218,9 @@ export function parseLocalizedField(val: unknown, lang: Lang): string {
   return str;
 }
 
-export function resolveImagePaths(kuva: string) {
+export function resolveImagePaths(kuvaValue: string) {
+  // A srcset candidate ends at the first space, so spaces in file names must be encoded.
+  const kuva = kuvaValue.replace(/ /g, '%20');
   const queryIdx = kuva.search(/[?#]/);
   const cleanUrl = queryIdx >= 0 ? kuva.slice(0, queryIdx) : kuva;
   const querySuffix = queryIdx >= 0 ? kuva.slice(queryIdx) : '';
