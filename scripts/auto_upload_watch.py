@@ -173,14 +173,32 @@ def process_and_upload(file_path: Path, s3=None):
             Bucket=R2_BUCKET_NAME,
             Key=master_r2_key,
             Body=f,
-            ContentType='image/webp'
+            ContentType='image/webp',
+            CacheControl='public, max-age=31536000, immutable'
         )
 
     # Thumbs
-    s3.put_object(Bucket=R2_BUCKET_NAME, Key=desktop_r2_key,      Body=desktop_io,      ContentType='image/webp')
-    s3.put_object(Bucket=R2_BUCKET_NAME, Key=desktop_avif_r2_key, Body=desktop_avif_io, ContentType='image/avif',
-                  CacheControl='public, max-age=31536000, immutable')
-    s3.put_object(Bucket=R2_BUCKET_NAME, Key=mobile_r2_key,       Body=mobile_io,       ContentType='image/webp')
+    s3.put_object(
+        Bucket=R2_BUCKET_NAME,
+        Key=desktop_r2_key,
+        Body=desktop_io,
+        ContentType='image/webp',
+        CacheControl='public, max-age=31536000, immutable'
+    )
+    s3.put_object(
+        Bucket=R2_BUCKET_NAME,
+        Key=desktop_avif_r2_key,
+        Body=desktop_avif_io,
+        ContentType='image/avif',
+        CacheControl='public, max-age=31536000, immutable'
+    )
+    s3.put_object(
+        Bucket=R2_BUCKET_NAME,
+        Key=mobile_r2_key,
+        Body=mobile_io,
+        ContentType='image/webp',
+        CacheControl='public, max-age=31536000, immutable'
+    )
 
     cdn_url = f"{PUBLIC_CDN_BASE}/{base_name}.webp"
     print(f"  ✨ Valmis! R2 URL: {cdn_url}")
