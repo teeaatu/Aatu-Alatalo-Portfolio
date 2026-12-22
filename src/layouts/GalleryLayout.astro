@@ -132,6 +132,42 @@ const firstLcpSizes = firstMediaSlide?.layout === 'diptych'
   ? '(max-width: 768px) 100vw, 50vw'
   : '(max-width: 800px) calc(100vw - 20px), calc(100vw - 120px)';
 
+// Mirror the <source> order in buildSlidePicture so the browser preloads the file it will display.
+const getImageMimeType = (url: string) => {
+  const ext = url.split(/[?#]/)[0].split('.').pop()?.toLowerCase();
+  return ext === 'webp' || ext === 'avif' || ext === 'png' ? `image/${ext}` : 'image/jpeg';
+};
+const buildLcpPreloads = (img: any, isDiptych: boolean) => {
+  const responsive = { href: img.src, srcset: img.srcset, sizes: firstLcpSizes, type: 'image/webp' };
+  const full = { href: img.full, type: getImageMimeType(img.full) };
+  if (img.srcAvif) {
+    const avif = { href: img.srcAvif, type: 'image/avif' };
+    return isDiptych
+      ? [{ ...avif, media: '(min-width: 801px)' }, { ...responsive, media: '(max-width: 800px)' }]
+      : [
+          { ...avif, media: '(min-width: 801px) and (max-width: 1919px)' },
+          { ...full, media: '(min-width: 1920px)' },
+          { ...responsive, media: '(max-width: 800px)' },
+        ];
+  }
+  return [
+    { ...full, media: '(min-width: 1600px), (-webkit-min-device-pixel-ratio: 1.5) and (min-width: 801px)' },
+    { ...responsive, media: '(max-width: 800px), (max-width: 1599px) and (-webkit-max-device-pixel-ratio: 1.49)' },
+  ];
+};
+const lcpPreloads: any[] = firstLcpImg ? buildLcpPreloads(firstLcpImg, firstMediaSlide?.layout === 'diptych') : [];
+
+// The home page keeps the photographer's portrait; other galleries share their own first photograph.
+const galleryImages = galleryData.flatMap(item => item.type === 'text' ? [] : (item.images || [item]));
+const shareItem = categorySlug === 'recent'
+  ? null
+  : galleryImages.find(img => !img.full.endsWith('/badge.jpg'));
+const shareImageUrl = new URL(
+  shareItem ? (shareItem.full.startsWith('http') ? shareItem.src : shareItem.full) : '/assets/images/aatu-alatalo-valokuvaaja-oulu.jpg',
+  siteUrl
+).href;
+const shareImageAlt = shareItem?.alt || (activeLang === 'fi' ? 'Aatu Alatalo, valokuvaaja' : 'Aatu Alatalo, photographer');
+
 const hasMap = galleryData.some(item => item.type === 'text' && item.kartta);
 const catLabel = getCategoryLabel(categorySlug, activeLang, categoryTitle);
 const isEventsCategory = categorySlug === 'tapahtumat';
@@ -367,14 +403,16 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   <meta property="og:title" content={pageTitle}>
   <meta property="og:description" content={mainDesc}>
   <meta property="og:type" content="website">
-  <meta property="og:image" content={`${siteUrl}/assets/images/aatu-alatalo-valokuvaaja-oulu.jpg`}>
+  <meta property="og:image" content={shareImageUrl}>
+  <meta property="og:image:alt" content={shareImageAlt}>
   <meta property="og:url" content={canonicalUrl}>
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content={pageTitle}>
   <meta name="twitter:description" content={mainDesc}>
-  <meta name="twitter:image" content={`${siteUrl}/assets/images/aatu-alatalo-valokuvaaja-oulu.jpg`}>
+  <meta name="twitter:image" content={shareImageUrl}>
+  <meta name="twitter:image:alt" content={shareImageAlt}>
 
   {translationUrl && <link rel="alternate" hreflang="fi" href={siteUrl + canonicalPath(fiTransUrl)} />}
   {translationUrl && <link rel="alternate" hreflang="en" href={siteUrl + canonicalPath(enTransUrl)} />}
@@ -453,16 +491,18 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://media.aatualatalo.com" crossorigin>
-  {firstLcpImg && (
+  {lcpPreloads.map(preload => (
     <link
       rel="preload"
       as="image"
-      href={firstLcpImg.src}
-      imagesrcset={firstLcpImg.srcset}
-      imagesizes={firstLcpSizes}
+      href={preload.href}
+      imagesrcset={preload.srcset}
+      imagesizes={preload.sizes}
+      type={preload.type}
+      media={preload.media}
       fetchpriority="high"
     />
-  )}
+  ))}
   <link
     rel="preload"
     as="style"
@@ -471,6 +511,16 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
   >
   <noscript>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap">
+    <style is:inline>
+      #jd-splash { display: none !important; }
+      html, body { height: auto !important; overflow: auto !important; background: #fff !important; }
+      #jd-main { position: static !important; }
+      #jd-slideshow, #jd-hint-arrows { display: none !important; }
+      .jd-noscript-gallery { padding: 96px 20px 48px; }
+      .jd-noscript-gallery figure { max-width: 900px; margin: 0 auto 48px; }
+      .jd-noscript-gallery img { display: block; width: 100%; height: auto; }
+      .jd-noscript-gallery figcaption { padding-top: 10px; }
+    </style>
   </noscript>
   {hasMap && <>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -2943,6 +2993,18 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     <h1 class="sr-only">{catLabel} — Aatu Alatalo</h1>
     <div id="jd-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="jd-slideshow"></div>
+    <noscript>
+      <div class="jd-noscript-gallery">
+        {galleryData.filter(item => item.type !== 'text').map(item => (
+          <figure>
+            {(item.images || [item]).map((img: any) => (
+              <img src={img.src} srcset={img.srcset} sizes="(max-width: 940px) calc(100vw - 40px), 900px" width={img.width} height={img.height} alt={img.alt} loading="lazy">
+            ))}
+            {(item.title || item.place) && <figcaption>{[item.title, item.place].filter(Boolean).join(' — ')}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    </noscript>
   </main>
 
   <!-- Gallery data for JS -->
