@@ -6288,9 +6288,24 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         scrollAboutTo(0, reducedMotion.matches ? 'instant' : 'smooth');
       });
     }
+    // Each photo rests for a moment, then the next one slides in with the scroll.
+    const aboutSeries = aboutPanel.querySelector('[data-about-series]');
+    function syncAboutSeries() {
+      if (!aboutSeries) return;
+      const carousel = !reducedMotion.matches;
+      aboutSeries.classList.toggle('is-carousel', carousel);
+      if (!carousel) return;
+      const bounds = aboutSeries.getBoundingClientRect();
+      const travel = bounds.height - aboutSeries.firstElementChild.offsetHeight;
+      const top = aboutUsesPage ? 0 : aboutPanel.getBoundingClientRect().top;
+      const step = 3.5 * Math.max(0, Math.min(1, (top - bounds.top) / Math.max(1, travel)));
+      const ease = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      aboutSeries.style.setProperty('--series-at', (ease(step - .5) + ease(step - 2)).toFixed(4));
+    }
     function updateReadingProgress() {
       if (!aboutPanel.classList.contains('is-open')) return;
       const y = aboutUsesPage ? window.scrollY : aboutPanel.scrollTop;
+      syncAboutSeries();
       syncAboutTone(aboutUsesPage ? window.innerHeight : aboutPanel.clientHeight);
       aboutFraction = Math.max(0, Math.min(1, y / aboutRange));
       progressLine.style.transform = 'scaleY(' + aboutFraction + ')';
@@ -6304,6 +6319,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       const resized = aboutWidth !== window.innerWidth;
       aboutWidth = window.innerWidth;
       aboutUsesPage = usePage;
+      // Apply the pinned layout before the page height is read.
+      syncAboutSeries();
       const viewport = usePage ? window.innerHeight : aboutPanel.clientHeight;
       const top = topBar?.offsetHeight || 0;
       const bottom = backBar.offsetHeight;
