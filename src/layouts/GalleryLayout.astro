@@ -541,7 +541,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       color-scheme: only light;
       --jd-bg:       #ffffff;
       --jd-text:     #1a1a18;
-      --jd-dimmed:   #888880;
+      --jd-ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+      --jd-ease-soft:  cubic-bezier(0.22, 1, 0.36, 1);
+      --jd-ease-panel: cubic-bezier(0.25, 1, 0.5, 1);
       --jd-font:     'EB Garamond', Garamond, 'Adobe Garamond Pro', Georgia, serif;
       --jd-font-serif: var(--jd-font);
       --jd-font-garamond: var(--jd-font);
@@ -567,15 +569,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-bottom-btn {
       display: inline-block;
       transform-origin: center;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, var(--about-ink-fade, color 0s) !important;
+      transition: transform 0.25s var(--jd-ease-out), opacity 0.25s ease, var(--about-ink-fade, color 0s) !important;
       will-change: transform, opacity;
     }
     .jd-bottom-btn:active {
       transform: scale(0.97) !important; opacity: 0.6 !important;
       transition: transform 0.06s ease, opacity 0.06s ease, var(--about-ink-fade, color 0s) !important;
     }
-    :where(.jd-bottom-btn, .jd-brand-link, .jd-series-indicator, .jd-index-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact, .jd-floating-close-btn, .jd-menu-close-btn, .jd-thumb-global, .jd-thumbs-footer-link, #jd-counter, .jd-hint-arrow, .jd-filter-btn, #jd-about-panel a, #jd-masters-info-close, #jd-masters-info a):focus-visible {
-      outline: 2px solid #1a1a18 !important;
+    :where(.jd-bottom-btn, .jd-brand-link, .jd-series-indicator, .jd-index-link, .jd-top-nav a, .jd-top-nav-works, .jd-index-contact, .jd-floating-close-btn, .jd-menu-close-btn, .jd-thumb-global, .jd-thumbs-footer-link, #jd-counter, .jd-hint-arrow, #jd-about-panel a, #jd-masters-info-close, #jd-masters-info a):focus-visible {
+      outline: 2px solid var(--jd-text) !important;
       outline-offset: 3px;
     }
 
@@ -597,7 +599,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       position: absolute; inset: 0;
       display: flex; align-items: center; justify-content: center;
       opacity: 0;
-      transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.3s var(--jd-ease-soft);
       pointer-events: none;
       will-change: opacity;
       backface-visibility: hidden;
@@ -703,7 +705,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       border: 0;
       border-radius: 0;
       background: transparent;
-      color: #1a1a18;
+      color: var(--jd-text);
       -webkit-text-fill-color: currentColor;
       font-family: var(--jd-font);
       font-size: 0.95rem;
@@ -715,7 +717,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       white-space: nowrap;
       -webkit-tap-highlight-color: transparent;
       box-shadow: none;
-      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, transform 0.2s var(--jd-ease-out);
     }
     #jd-masters-info-button svg {
       display: block;
@@ -729,7 +731,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transform: scale(0.96);
       opacity: 0.6;
     }
-    #jd-masters-info-button:focus-visible { outline: 2px solid #1a1a18; outline-offset: 3px; }
+    #jd-masters-info-button:focus-visible { outline: 2px solid var(--jd-text); outline-offset: 3px; }
     #jd-masters-info-button[hidden] { display: none; }
     @keyframes jdMastersInfoReveal { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
     .jd-masters-info-trigger:not([hidden]) { animation: jdMastersInfoReveal .2s ease-out both; }
@@ -742,7 +744,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       margin: auto;
       width: min(520px, calc(100vw - 40px)); max-height: calc(100dvh - 48px);
       box-sizing: border-box; padding: 38px; border: 1px solid #e5e5e1;
-      background: #fafaf8; color: #1a1a18; overflow: auto; overscroll-behavior: contain;
+      background: #fafaf8; color: var(--jd-text); overflow: auto; overscroll-behavior: contain;
       font-family: var(--jd-font); line-height: 1.6; text-align: left; cursor: auto;
     }
     #jd-masters-info:modal { overscroll-behavior: contain; }
@@ -753,7 +755,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     #jd-masters-info .jd-masters-eyebrow { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: #666; }
     #jd-masters-info a { color: inherit; font-size: .85rem; text-underline-offset: 4px; }
     .jd-external-link-arrow { width: .8em; height: .8em; margin-inline-start: .28em; vertical-align: -.08em; }
-    #jd-masters-info-close { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: #1a1a18; opacity: 1; cursor: pointer; transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    #jd-masters-info-close { position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--jd-text); opacity: 1; cursor: pointer; transition: opacity 0.2s ease, transform 0.2s var(--jd-ease-out); }
     @media (hover: hover) { #jd-masters-info-close:hover { opacity: 0.62; } }
     #jd-masters-info-close:active { transform: scale(0.92); opacity: 0.65; }
     @media (max-width: 800px) {
@@ -780,7 +782,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-family: var(--jd-font);
       font-size: 0.95rem;
       letter-spacing: 0.04em;
-      color: #1a1a18;
+      color: var(--jd-text);
       -webkit-text-fill-color: currentColor;
       pointer-events: none;
       user-select: none;
@@ -788,7 +790,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       text-align: center;
       z-index: 10;
       opacity: 0;
-      transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.3s var(--jd-ease-soft);
     }
     .jd-current-location {
       opacity: 1;
@@ -818,22 +820,22 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-size: clamp(2.2rem, 5vw, 3.4rem);
       font-weight: 300;
       line-height: 1.15;
-      color: #1a1a18;
+      color: var(--jd-text);
       letter-spacing: -0.01em;
       margin: 0;
       opacity: 0;
       transform: translateY(24px);
-      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+      transition: opacity 0.9s var(--jd-ease-out) 0.12s, transform 0.9s var(--jd-ease-out) 0.12s;
     }
     .jd-text-content p {
       font-family: var(--jd-font);
       font-size: 1.15rem;
       line-height: 1.6;
-      color: #1a1a18;
+      color: var(--jd-text);
       margin: 0;
       opacity: 0;
       transform: translateY(28px);
-      transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.22s;
+      transition: opacity 0.95s var(--jd-ease-out) 0.22s, transform 0.95s var(--jd-ease-out) 0.22s;
     }
     .jd-slide.active .jd-text-content h2,
     .jd-slide.active .jd-text-content p,
@@ -850,7 +852,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       z-index: 2;
       opacity: 0;
       transform: translateY(32px);
-      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s, transform 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
+      transition: opacity 1s var(--jd-ease-out) 0.3s, transform 1s var(--jd-ease-out) 0.3s;
     }
     .jd-postcard-map .leaflet-container { background: #ffffff; }
     .jd-postcard-map .leaflet-layer { filter: contrast(0.96) opacity(0.9); }
@@ -873,7 +875,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       box-shadow: 0 4px 10px rgba(0,0,0,0.05);
       font-family: var(--jd-font-garamond);
       font-size: 1.15rem;
-      color: #1a1a18;
+      color: var(--jd-text);
       padding: 0.3rem 0.6rem;
       border-radius: 2px;
       letter-spacing: 0.04em;
@@ -899,8 +901,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       pointer-events: none;
     }
     .jd-thumb-global:hover .jd-thumb-text-inner { opacity: 0.7; }
-    .jd-thumb-global.is-active .jd-thumb-text-inner { outline: 2px solid #1a1a18; outline-offset: 6px; }
-    .jd-thumb-text-inner h3 { font-family: var(--jd-font-serif); font-size: 1.1rem; margin-bottom: 1rem; font-weight: normal; color: #1a1a18; line-height: 1.2; z-index: 2; }
+    .jd-thumb-global.is-active .jd-thumb-text-inner { outline: 2px solid var(--jd-text); outline-offset: 6px; }
+    .jd-thumb-text-inner h3 { font-family: var(--jd-font-serif); font-size: 1.1rem; margin-bottom: 1rem; font-weight: normal; color: var(--jd-text); line-height: 1.2; z-index: 2; }
     .jd-thumb-text-inner p { font-family: var(--jd-font); font-size: 0.85rem; color: #555; z-index: 2; }
 
     /* ─── TOP SITE HEADER (3-zone Desktop / 2-zone Mobile) ─ */
@@ -911,7 +913,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important;
       z-index: 100000; pointer-events: auto; cursor: auto;
       /* Restore keyboard access immediately while the header fades back in. */
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+      transition: transform 0.4s var(--jd-ease-out), opacity 0.25s ease;
       white-space: nowrap;
     }
     #jd-normal-nav {
@@ -934,7 +936,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-size: 1.08rem !important;
       font-weight: 500;
       letter-spacing: 0.07em !important;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       -webkit-text-fill-color: currentColor !important;
       text-decoration: none;
     }
@@ -946,7 +948,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     .jd-series-indicator {
       gap: 0.48rem;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       -webkit-text-fill-color: currentColor !important;
     }
     .jd-series-states {
@@ -960,7 +962,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       align-items: center;
       gap: 0.48rem;
       white-space: nowrap;
-      transition: opacity 0.32s ease, transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+      transition: opacity 0.32s ease, transform 0.46s var(--jd-ease-soft), visibility 0s linear 0s;
     }
     .jd-series-state-back,
     .jd-series-state-about {
@@ -982,7 +984,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 1;
       visibility: visible;
       transform: none;
-      transition: opacity 0.36s ease 0.06s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s, visibility 0s linear 0s;
+      transition: opacity 0.36s ease 0.06s, transform 0.5s var(--jd-ease-soft) 0.06s, visibility 0s linear 0s;
     }
     .jd-series-frame-icon {
       flex-shrink: 0;
@@ -990,13 +992,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 0.75;
       position: relative;
       top: 0.5px;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transition: transform 0.32s var(--jd-ease-soft), opacity 0.2s ease;
     }
     .jd-series-count-static {
       font-variant-numeric: tabular-nums;
     }
     .jd-series-back-label {
-      color: #1a1a18;
+      color: var(--jd-text);
       -webkit-text-fill-color: currentColor;
       transition: opacity 0.2s ease;
     }
@@ -1034,18 +1036,18 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       height: 44px;
       padding: 0 !important;
       margin-right: -10px;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       -webkit-text-fill-color: currentColor !important;
     }
     .jd-menu-icon {
       display: block;
       opacity: 1;
-      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, transform 0.28s var(--jd-ease-out);
     }
     .jd-menu-line {
       transform-box: fill-box;
       transform-origin: right center;
-      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.34s var(--jd-ease-out);
     }
     @media (prefers-reduced-motion: no-preference) {
       @media (hover: hover) {
@@ -1085,9 +1087,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         transform: translateX(-2px) scaleX(0.82);
         transition-delay: 0s;
       }
-      .jd-menu-close-btn .jd-menu-line-1 { transform: translateX(5px) scaleX(0.58); transition: transform 0.74s cubic-bezier(0.25, 1, 0.5, 1) 0.1s; }
-      .jd-menu-close-btn .jd-menu-line-2 { transform: translateX(7px) scaleX(1.28); transition: transform 0.74s cubic-bezier(0.25, 1, 0.5, 1) 0.18s; }
-      .jd-menu-close-btn .jd-menu-line-3 { transform: translateX(4px) scaleX(0.68); transition: transform 0.74s cubic-bezier(0.25, 1, 0.5, 1) 0.26s; }
+      .jd-menu-close-btn .jd-menu-line-1 { transform: translateX(5px) scaleX(0.58); transition: transform 0.74s var(--jd-ease-panel) 0.1s; }
+      .jd-menu-close-btn .jd-menu-line-2 { transform: translateX(7px) scaleX(1.28); transition: transform 0.74s var(--jd-ease-panel) 0.18s; }
+      .jd-menu-close-btn .jd-menu-line-3 { transform: translateX(4px) scaleX(0.68); transition: transform 0.74s var(--jd-ease-panel) 0.26s; }
       body.index-is-open .jd-menu-close-btn .jd-menu-line,
       #jd-index-panel.is-open + .jd-menu-close-btn .jd-menu-line {
         transform: none;
@@ -1108,7 +1110,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       will-change: transform;
     }
     .jd-series-grid-icon .jd-grid-cell {
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.32s var(--jd-ease-soft);
     }
     .jd-series-grid-icon .jd-grid-cell-2 { transition-delay: 0.03s; }
     .jd-series-grid-icon .jd-grid-cell-3 { transition-delay: 0.06s; }
@@ -1151,7 +1153,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         .jd-series-count,
         #jd-counter-cat,
         .jd-counter-nums {
-          background-image: linear-gradient(105deg, #1a1a18 0%, #1a1a18 34%, #73736d 50%, #1a1a18 66%, #1a1a18 100%);
+          background-image: linear-gradient(105deg, var(--jd-text) 0%, var(--jd-text) 34%, #73736d 50%, var(--jd-text) 66%, var(--jd-text) 100%);
           background-size: 300% 100%;
           background-position: 100% 0;
           -webkit-background-clip: text;
@@ -1175,23 +1177,23 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
       .jd-series-grid-icon,
       .jd-counter-grid {
-        animation: jdGridOpenOpacity 3.4s cubic-bezier(0.22, 1, 0.36, 1) 2;
+        animation: jdGridOpenOpacity 3.4s var(--jd-ease-soft) 2;
       }
       .jd-series-grid-icon .jd-grid-cell-1,
       .jd-counter-grid .jd-grid-cell-1 {
-        animation: jdGridOpenTL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0s 2;
+        animation: jdGridOpenTL 3.4s var(--jd-ease-soft) 0s 2;
       }
       .jd-series-grid-icon .jd-grid-cell-2,
       .jd-counter-grid .jd-grid-cell-2 {
-        animation: jdGridOpenTR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s 2;
+        animation: jdGridOpenTR 3.4s var(--jd-ease-soft) 0.05s 2;
       }
       .jd-series-grid-icon .jd-grid-cell-3,
       .jd-counter-grid .jd-grid-cell-3 {
-        animation: jdGridOpenBL 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.1s 2;
+        animation: jdGridOpenBL 3.4s var(--jd-ease-soft) 0.1s 2;
       }
       .jd-series-grid-icon .jd-grid-cell-4,
       .jd-counter-grid .jd-grid-cell-4 {
-        animation: jdGridOpenBR 3.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 2;
+        animation: jdGridOpenBR 3.4s var(--jd-ease-soft) 0.15s 2;
       }
     }
     @media (hover: hover) {
@@ -1219,14 +1221,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     body.index-is-open #jd-bottom-nav,
     body.index-is-open #jd-counter,
-    body.index-is-open #jd-hint-arrows,
-    body.index-is-open .jd-filter-dropdown-container {
+    body.index-is-open #jd-hint-arrows {
       opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
       transition: opacity 0.3s ease, visibility 0.3s ease;
     }
     .jd-bottom-btn {
       background: none; border: none;
-      color: #1a1a18 !important; -webkit-text-fill-color: currentColor !important;
+      color: var(--jd-text) !important; -webkit-text-fill-color: currentColor !important;
       font-family: var(--jd-font);
       font-size: 0.95rem; font-weight: 500; letter-spacing: 0.04em; text-transform: none !important;
       cursor: pointer !important; pointer-events: auto;
@@ -1236,7 +1237,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       white-space: nowrap;
     }
     .jd-bottom-btn:hover {
-      color: #1a1a18 !important; -webkit-text-fill-color: currentColor !important;
+      color: var(--jd-text) !important; -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
     }
     .jd-index-trigger {
@@ -1246,8 +1247,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 1;
     }
     #jd-counter { display: none; }
-
-    #jd-wheel-counter { display: none !important; }
 
     /* ─── SHUTTER / CURTAIN ─────────────────────────── */
     #jd-shutter-container,
@@ -1327,7 +1326,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     body.is-leaving .jd-shutter-title {
       transform: translate(-50%, -50%);
       opacity: 1;
-      transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1) 330ms,
+      transition: transform 240ms var(--jd-ease-soft) 330ms,
                   opacity 180ms ease-out 330ms;
     }
     body.hide-shutter-title .jd-shutter-title { opacity: 0 !important; }
@@ -1373,7 +1372,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       z-index: 499; opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.72s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.72s ease;
+      transition: opacity 0.72s var(--jd-ease-panel), visibility 0.72s ease;
     }
     #jd-index-overlay.is-open {
       opacity: 1; visibility: visible; pointer-events: auto; cursor: pointer;
@@ -1388,7 +1387,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       color: var(--jd-text);
       z-index: 500; padding: 0 2.5rem 2.5rem;
       overflow-y: auto; overscroll-behavior-y: contain; cursor: auto;
-      transition: transform 0.78s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.55s ease, visibility 0s linear 0.78s;
+      transition: transform 0.78s var(--jd-ease-panel), opacity 0.55s ease, visibility 0s linear 0.78s;
       transform: translateX(100%); opacity: 0; visibility: hidden;
       border-left: 1px solid rgba(0, 0, 0, 0.06);
     }
@@ -1397,7 +1396,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     #jd-index-panel.is-open {
       transform: translateX(0); opacity: 1; visibility: visible;
-      transition: transform 1.05s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.68s ease, visibility 0s linear 0s;
+      transition: transform 1.05s var(--jd-ease-panel), opacity 0.68s ease, visibility 0s linear 0s;
     }
     #jd-index-panel a, #jd-index-panel div, #jd-index-panel span { color: var(--jd-text) !important; }
 
@@ -1417,7 +1416,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       padding: 3rem 4rem;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s ease;
+      transition: opacity 0.8s var(--jd-ease-out), visibility 0.8s ease;
     }
     body.index-is-open #jd-index-preview-container {
       opacity: 1;
@@ -1444,7 +1443,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       border-radius: 1px;
       opacity: 0;
       transform: scale(0.975);
-      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.9s var(--jd-ease-out), transform 1.1s var(--jd-ease-out);
       will-change: opacity, transform;
     }
     .jd-preview-layer:not([src]) {
@@ -1496,7 +1495,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       -webkit-backdrop-filter: none !important;
       border: none !important;
       box-shadow: none !important;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -1508,15 +1507,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       visibility: hidden;
       pointer-events: none;
       transform: none;
-      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      transition: opacity 0.25s var(--jd-ease-out),
+                  transform 0.2s var(--jd-ease-out),
                   visibility 0.25s ease !important;
       -webkit-tap-highlight-color: transparent !important;
     }
     .jd-floating-close-btn svg {
       display: block;
       opacity: 1;
-      transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, transform 0.28s var(--jd-ease-out);
     }
     body.index-is-open #jd-index-close-btn,
     #jd-index-panel.is-open #jd-index-close-btn {
@@ -1535,7 +1534,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       background: transparent !important;
       border: none !important;
       box-shadow: none !important;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
@@ -1546,8 +1545,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-                  transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+      transition: opacity 0.25s var(--jd-ease-out),
+                  transform 0.2s var(--jd-ease-out),
                   visibility 0.25s ease !important;
       -webkit-tap-highlight-color: transparent !important;
     }
@@ -1650,7 +1649,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-size: 1rem;
       text-decoration: underline;
       text-underline-offset: 4px;
-      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.2s ease, transform 0.22s var(--jd-ease-out);
     }
     .jd-index-contact:active,
     .jd-index-contact.is-tapped {
@@ -1660,7 +1659,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     .jd-top-nav a,
     .jd-top-nav-works {
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       text-decoration: none !important;
       display: inline-flex !important;
       align-items: center !important;
@@ -1675,7 +1674,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       white-space: nowrap !important;
       cursor: pointer !important;
       -webkit-tap-highlight-color: transparent !important;
-      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      transition: opacity 0.2s ease, transform 0.22s var(--jd-ease-out) !important;
     }
     .jd-top-nav-works {
       text-decoration: underline !important;
@@ -1697,7 +1696,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       opacity: 1 !important;
       padding: 0 !important;
       margin: 0 !important;
@@ -1719,7 +1718,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     .jd-lang-toggle {
       font-style: normal !important;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       opacity: 1 !important;
       border: none !important;
       background: none !important;
@@ -1756,7 +1755,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       letter-spacing: 0.02em;
       padding: 0.75rem 0;
       min-height: 44px;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
       border-bottom: 1px solid rgba(26, 26, 24, 0.06);
@@ -1771,18 +1770,18 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       right: 0;
       bottom: -1px;
       height: 1px;
-      background: #1a1a18;
+      background: var(--jd-text);
       transform: scaleX(0);
       transform-origin: left center;
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease;
+      transition: transform 0.36s var(--jd-ease-out), opacity 0.24s ease;
     }
     .jd-index-link span {
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+      transition: transform 0.28s var(--jd-ease-out), opacity 0.22s ease;
     }
     .jd-index-link.active {
       font-weight: 600;
@@ -1826,8 +1825,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         opacity: 1;
         transform: translate3d(0, 0, 0);
         transition:
-          opacity 0.72s cubic-bezier(0.25, 1, 0.5, 1),
-          transform 0.92s cubic-bezier(0.25, 1, 0.5, 1);
+          opacity 0.72s var(--jd-ease-panel),
+          transform 0.92s var(--jd-ease-panel);
         transition-delay: calc(130ms + var(--jd-menu-i, 0) * 44ms);
       }
     }
@@ -1835,7 +1834,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-size: 0.92rem;
       font-family: var(--jd-font-serif);
       font-style: italic;
-      color: #1a1a18 !important;
+      color: var(--jd-text) !important;
       opacity: 0.62;
     }
     .jd-index-expand-trigger {
@@ -1860,7 +1859,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: block;
       flex-shrink: 0;
       opacity: 0.52;
-      transition: transform 0.54s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease;
+      transition: transform 0.54s var(--jd-ease-panel), opacity 0.25s ease;
     }
     .jd-index-expand-trigger[aria-expanded="true"] .jd-index-chevron {
       transform: rotate(180deg);
@@ -1872,8 +1871,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 0;
       border-bottom: 1px solid transparent;
       transition:
-        grid-template-rows 0.62s cubic-bezier(0.25, 1, 0.5, 1),
-        opacity 0.42s cubic-bezier(0.25, 1, 0.5, 1),
+        grid-template-rows 0.62s var(--jd-ease-panel),
+        opacity 0.42s var(--jd-ease-panel),
         border-color 0.42s ease;
     }
     .jd-index-submenu.is-open {
@@ -1884,7 +1883,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-index-submenu-inner {
       overflow: hidden;
       padding: 0 0 0 1.25rem;
-      transition: padding 0.54s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: padding 0.54s var(--jd-ease-panel);
     }
     .jd-index-submenu.is-open .jd-index-submenu-inner {
       padding: 0.2rem 0 0.85rem 1.25rem;
@@ -1906,8 +1905,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         opacity: 1 !important;
         transform: translate3d(0, 0, 0);
         transition:
-          opacity 0.48s cubic-bezier(0.25, 1, 0.5, 1),
-          transform 0.58s cubic-bezier(0.25, 1, 0.5, 1);
+          opacity 0.48s var(--jd-ease-panel),
+          transform 0.58s var(--jd-ease-panel);
       }
       .jd-index-submenu.is-open .jd-index-sublink:nth-child(1) { transition-delay: 70ms; }
       .jd-index-submenu.is-open .jd-index-sublink:nth-child(2) { transition-delay: 125ms; }
@@ -1937,14 +1936,14 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     #jd-thumbs-panel.is-open {
       opacity: 1; visibility: visible; pointer-events: auto;
-      transition: opacity 0.46s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+      transition: opacity 0.46s var(--jd-ease-out), visibility 0s linear 0s;
     }
     .jd-thumbs-inner { max-width: 1440px; margin: 0 auto; }
     .jd-thumbs-section { margin-bottom: 0; scroll-margin-top: 6rem; }
     .jd-thumbs-section-title {
       display: flex; align-items: baseline; justify-content: center; gap: 0.7rem;
       font-family: var(--jd-font); font-size: 1.05rem; font-weight: 500; letter-spacing: 0.03em;
-      text-transform: none; color: #1a1a18;
+      text-transform: none; color: var(--jd-text);
       margin-bottom: 2.25rem; text-align: center;
     }
     .jd-thumbs-grid {
@@ -1973,7 +1972,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 1;
     }
     .jd-thumb-global.is-loaded:hover img { opacity: 0.72; }
-    .jd-thumb-global.is-active img { outline: 1px solid #1a1a18; outline-offset: 5px; }
+    .jd-thumb-global.is-active img { outline: 1px solid var(--jd-text); outline-offset: 5px; }
     .jd-thumbs-footer {
       display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
       margin-top: 3rem; padding-top: 1.25rem;
@@ -1983,14 +1982,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       background: none; border: none; padding: 8px 0; min-height: 44px;
       display: inline-flex; align-items: center; gap: 0.45rem;
       font-family: var(--jd-font); font-size: 0.92rem; letter-spacing: 0.03em;
-      color: #1a1a18; cursor: pointer; text-decoration: none;
+      color: var(--jd-text); cursor: pointer; text-decoration: none;
       transition: color 0.2s ease, opacity 0.2s ease;
     }
     .jd-thumbs-footer-link:hover { opacity: 0.62; }
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
     @keyframes jd-thumb-reveal {
       from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
       to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
@@ -2008,18 +2003,18 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
         transition:
-          transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 0.58s var(--jd-ease-out),
           opacity 0.44s ease-out;
       }
       .jd-thumb-global {
-        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.2s var(--jd-ease-out);
       }
       .jd-thumb-global:active {
         transform: scale(0.985);
         transition-duration: 0.06s;
       }
       .jd-thumb-global.thumb-animate {
-        animation: jd-thumb-reveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) var(--thumb-delay, 0ms) both;
+        animation: jd-thumb-reveal 1.35s var(--jd-ease-out) var(--thumb-delay, 0ms) both;
       }
     }
     #jd-thumbs-close-btn,
@@ -2040,7 +2035,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     body.about-is-open #jd-bottom-nav .jd-bottom-btn,
     body.about-is-open #jd-bottom-nav .jd-series-back-label,
     body.about-is-open .jd-about-mobile-back button {
-      color: var(--about-ink, #1a1a18) !important;
+      color: var(--about-ink, var(--jd-text)) !important;
       outline-color: currentColor !important;
     }
     @media (prefers-reduced-motion: no-preference) {
@@ -2073,7 +2068,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       font-weight: 500;
       letter-spacing: 0.03em;
       line-height: 1.3;
-      color: #1a1a18;
+      color: var(--jd-text);
       -webkit-text-fill-color: currentColor;
       white-space: nowrap;
     }
@@ -2086,30 +2081,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 0.78;
     }
     .jd-thumbs-header { display: none !important; }
-
-    /* ─── FILTER ─────────────────────────────────────── */
-    .jd-filter-dropdown-container { 
-      position: fixed; bottom: 25px; right: 35px; display: none; pointer-events: auto; z-index: 100000;
-      width: auto; height: auto;
-    }
-    .jd-filter-dropdown-container.is-visible { display: block; }
-    .jd-filter-menu {
-      position: absolute; bottom: 100%; right: 0;
-      display: flex; flex-direction: column; gap: 12px;
-      background: #ffffff; padding: 15px 25px; border-radius: 4px;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
-      z-index: 10000; box-shadow: 0 4px 15px rgba(0,0,0,0.06); margin-bottom: 15px;
-      border: 1px solid rgba(0,0,0,0.06);
-    }
-    .jd-filter-menu.is-open { opacity: 1; pointer-events: auto; }
-    .jd-filter-btn {
-      background: none; border: none; color: rgba(26,26,24,0.7);
-      font-family: var(--jd-font); font-size: 0.95rem; letter-spacing: 0.04em;
-      text-transform: none; cursor: pointer; padding: 12px; margin: -12px; transition: color 0.3s; white-space: nowrap;
-      min-height: 44px; display: inline-flex; align-items: center;
-    }
-    .jd-filter-btn:hover { color: rgba(26,26,24,0.8); }
-    .jd-filter-btn.active { color: rgba(26,26,24,1); }
 
     /* ─── CUSTOM CURSOR (JD LERP STYLE) ─────────────── */
     #jd-cursor-custom {
@@ -2137,7 +2108,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       pointer-events: none; z-index: 100;
     }
     .jd-hint-arrow {
-      color: #1a1a18; opacity: 0;
+      color: var(--jd-text); opacity: 0;
       transition: opacity 0.4s ease, transform 0.4s ease;
       cursor: pointer; pointer-events: auto;
       padding: 20px; margin: -20px;
@@ -2156,13 +2127,13 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       position: fixed; inset: 0;
       background: #ffffff; z-index: 350;
       overflow-y: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), visibility 0s linear 0.6s;
+      transition: opacity 0.6s var(--jd-ease-out), visibility 0s linear 0.6s;
       display: flex; flex-direction: column;
       cursor: auto !important;
     }
     #jd-about-panel.is-open {
       opacity: 1; visibility: visible; pointer-events: auto;
-      transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1), visibility 0s linear 0s;
+      transition: opacity 0.6s var(--jd-ease-out), visibility 0s linear 0s;
     }
     #jd-about-panel:focus { outline: none; }
     /* A reveal animation must not carry the scroll position along with it. */
@@ -2177,8 +2148,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       visibility: hidden !important;
     }
     body.about-is-open #jd-counter,
-    body.about-is-open #jd-hint-arrows,
-    body.about-is-open .jd-filter-dropdown-container {
+    body.about-is-open #jd-hint-arrows {
       display: none !important;
       opacity: 0 !important;
       visibility: hidden !important;
@@ -2246,7 +2216,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         font-size: 0.95rem !important; 
         padding: 0.7rem 0 !important; 
         gap: 1rem !important;
-        color: #1a1a18 !important;
+        color: var(--jd-text) !important;
         -webkit-text-fill-color: currentColor !important;
         opacity: 1 !important;
         border-bottom: 1px solid rgba(26, 26, 24, 0.06) !important; 
@@ -2265,7 +2235,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         }
       }
       .jd-index-link span {
-        color: #1a1a18 !important;
+        color: var(--jd-text) !important;
         -webkit-text-fill-color: currentColor !important;
         opacity: 1 !important;
       }
@@ -2274,7 +2244,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
       .jd-count {
         font-size: 0.9rem !important;
-        color: #1a1a18 !important;
+        color: var(--jd-text) !important;
         -webkit-text-fill-color: currentColor !important;
         opacity: 0.7 !important;
         margin-left: auto !important;
@@ -2382,22 +2352,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       body.index-is-open #jd-counter, 
       body.index-is-open #jd-bottom-nav,
       body.index-is-open #jd-hint-arrows,
-      body.index-is-open .jd-filter-dropdown-container,
       body.about-is-open #jd-counter, 
-      body.about-is-open #jd-hint-arrows, 
-      body.about-is-open .jd-filter-dropdown-container {
+      body.about-is-open #jd-hint-arrows {
         opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: opacity 0.3s ease;
       }
-      .jd-image-wrap {
-        width: 100% !important;
-        height: 100% !important;
-        max-width: 100% !important;
-        max-height: 100% !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-      }
-      .jd-slide img, .jd-image-wrap img { 
+      .jd-slide img {
         width: calc(100% - 20px) !important; 
         height: auto !important; 
         max-width: calc(100% - 20px) !important; 
@@ -2423,7 +2382,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         max-width: calc(100% - 24px) !important; 
         width: auto !important; 
       }
-      .jd-diptych-slide .jd-image-wrap { max-width: 100% !important; height: auto !important; }
       .jd-diptych-slide img { 
         width: auto !important; 
         height: auto !important; 
@@ -2435,11 +2393,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       #jd-normal-nav { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.75rem !important; width: 100%; padding-bottom: 4px; border-bottom: 1px solid #e6e6e6; }
       .jd-header-center { display: none !important; }
       .jd-index-trigger { margin-right: -8px; }
-      #jd-bottom-nav .jd-bottom-btn { padding: 8px 0 !important; font-size: 0.92rem !important; font-weight: 500 !important; letter-spacing: 0.04em !important; color: #1a1a18 !important; -webkit-text-fill-color: currentColor !important; white-space: nowrap; }
+      #jd-bottom-nav .jd-bottom-btn { padding: 8px 0 !important; font-size: 0.92rem !important; font-weight: 500 !important; letter-spacing: 0.04em !important; color: var(--jd-text) !important; -webkit-text-fill-color: currentColor !important; white-space: nowrap; }
       #jd-bottom-nav .jd-brand-link { font-size: 1.05rem !important; letter-spacing: 0.07em !important; }
       #jd-bottom-nav .jd-index-trigger { padding: 0 !important; }
-      .jd-filter-dropdown-container { top: auto; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); right: calc(18px + env(safe-area-inset-right, 0px)); }
-      .jd-filter-menu { bottom: 100%; top: auto; margin-bottom: 12px; margin-top: 0; }
       #jd-hint-arrows { transition: opacity 450ms ease-out; }
       body.mobile-has-scrolled #jd-hint-arrows { opacity: 0 !important; }
       body.mobile-has-scrolled #jd-hint-arrows .jd-hint-arrow { pointer-events: none; }
@@ -2471,7 +2427,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         display: flex; 
         align-items: center; 
         justify-content: center; 
-        color: #1a1a18; 
+        color: var(--jd-text);
         opacity: 0.95; 
         animation: mobileArrowFade 3.5s ease-out forwards; 
         pointer-events: auto; 
@@ -2508,7 +2464,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         right: auto !important; 
         transform: translateX(-50%) !important; 
         text-align: center !important; 
-        color: #1a1a18 !important; 
+        color: var(--jd-text) !important;
         -webkit-text-fill-color: currentColor !important;
         font-family: var(--jd-font) !important; 
         z-index: 100000 !important; 
@@ -2568,7 +2524,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         font-size: 0.76rem !important;
         font-weight: 400 !important;
         letter-spacing: 0.03em !important;
-        color: #1a1a18 !important;
+        color: var(--jd-text) !important;
         -webkit-text-fill-color: currentColor !important;
         margin-top: 5px !important;
         line-height: 1.2 !important;
@@ -2628,7 +2584,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       body.about-is-open .jd-about-mobile-back { display: flex; }
       .jd-about-mobile-back button {
         flex: 1; min-height: 46px; padding: 8px 4px;
-        border: 0; background: transparent; color: #1a1a18;
+        border: 0; background: transparent; color: var(--jd-text);
         font: 500 1rem/1.2 var(--jd-font);
         -webkit-tap-highlight-color: transparent;
       }
@@ -2662,11 +2618,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       }
       .jd-thumbs-header {
         display: none !important;
-      }
-      body.thumbs-is-open .jd-filter-dropdown-container {
-        display: none !important;
-        opacity: 0 !important;
-        pointer-events: none !important;
       }
       #jd-thumbs-panel {
         padding-top: calc(71px + env(safe-area-inset-top, 0px) + 1.25rem) !important;
@@ -3076,8 +3027,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       </div>
     </nav>
   </header>
-
-  <span id="jd-wheel-counter" aria-hidden="true">1 / {galleryData.length}</span>
 
   <!-- Mobile counter (also opens series grid) -->
   <div id="jd-counter" role="button" tabindex="0" aria-controls="jd-thumbs-panel" aria-expanded="false" aria-label={lang === 'fi' ? `${catLabel}, avaa kuvasto` : `${catLabel}, open overview`} data-label-open={lang === 'fi' ? `${catLabel}, avaa kuvasto` : `${catLabel}, open overview`} data-label-close={lang === 'fi' ? 'Takaisin kuvaan, sulje kuvasto' : 'Back to image, close overview'}>
@@ -3577,7 +3526,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     const bottomNavEl = document.getElementById('jd-bottom-nav');
     const jdMain = document.getElementById('jd-main');
     const hintArrowsEl = document.getElementById('jd-hint-arrows');
-    const counterNum = document.getElementById('jd-counter-num');
     const cursor = document.getElementById('jd-cursor-custom');
     const shutter = document.querySelector('.jd-curtain-primary');
     const shutterTitle = document.querySelector('.jd-shutter-title');
@@ -3761,7 +3709,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     // Cache gallery references; scrolling only updates changed text and nearby slides.
     const localThumbs = Array.from(document.querySelectorAll(`.jd-thumb-global[data-cat="${categorySlug}"]`));
     const slideImages = slides.map(slide => Array.from(slide.querySelectorAll('img')));
-    const counterUI = Object.fromEntries(['jd-wheel-counter', 'jd-series-count', 'jd-series-back-count', 'jd-counter-cat', 'jd-counter-num',
+    const counterUI = Object.fromEntries(['jd-series-count', 'jd-series-back-count', 'jd-counter-cat', 'jd-counter-num',
       'jd-counter-tot', 'jd-counter-rest', 'jd-counter-place', 'jd-counter-back-nums']
       .map(id => [id, document.getElementById(id)]));
     let displayedIndex = current;
@@ -4034,7 +3982,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         const element = counterUI[id];
         if (element && element.textContent !== String(text)) element.textContent = text;
       };
-      setText('jd-wheel-counter', `${n} / ${visibleTotal}`);
       setText('jd-series-count', `${n} / ${visibleTotal}`);
       setText('jd-series-back-count', `${n} / ${visibleTotal}`);
       setText('jd-counter-cat', activeSeriesLabel);
@@ -4186,7 +4133,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
             if (titleText) {
               // Use explicit category label when provided on navigation links.
             } else if (spanText) titleText = spanText.textContent.trim();
-            else if (link.classList.contains('jd-filter-btn')) titleText = link.textContent.trim();
             else {
               const textNode = Array.from(link.childNodes).find(n => n.nodeType === 3 && n.textContent.trim().length > 0);
               if (textNode) titleText = textNode.textContent.trim();
@@ -4238,12 +4184,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         }
       }
     }
-
-    function setWheelCounterVisible(visible) {
-      document.body.classList.toggle('is-wheel-browsing', visible);
-      document.getElementById('jd-wheel-counter')?.setAttribute('aria-hidden', String(!visible));
-    }
-    listen(document, 'pointerdown', () => setWheelCounterVisible(false), { capture: true });
 
     /* Desktop wheel browsing: strict one image per detected swipe (Model A). */
     let wheelMotion = null;
@@ -4551,7 +4491,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       e.preventDefault();
       document.body.classList.add('user-has-interacted');
       if (cursor) cursor.style.opacity = '0';
-      setWheelCounterVisible(true);
 
       const now = performance.now();
       const silenceElapsed = now - lastWheelEventAt >= wheelQuietResetMs;
@@ -5059,7 +4998,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     const hapticSwitch = document.getElementById('jd-haptic-switch');
     if (hapticLabel) listen(hapticLabel, 'click', e => e.stopPropagation());
     if (hapticSwitch) listen(hapticSwitch, 'click', e => e.stopPropagation());
-    const HAPTIC_TARGETS = '#jd-index-btn-bottom, #jd-index-close-btn, #jd-counter, #jd-thumbs-close-btn, .jd-thumb-global, .jd-index-link, #jd-about-trigger, #jd-works-trigger, #jd-about-close-btn, #jd-about-mobile-back, .jd-lang-toggle, .jd-top-nav a, .jd-index-contact, .jd-thumbs-footer-link, #jd-masters-info-button, #jd-masters-info-close, #jd-filter-toggle, .jd-filter-btn, #jd-brand-link';
+    const HAPTIC_TARGETS = '#jd-index-btn-bottom, #jd-index-close-btn, #jd-counter, #jd-thumbs-close-btn, .jd-thumb-global, .jd-index-link, #jd-about-trigger, #jd-works-trigger, #jd-about-close-btn, #jd-about-mobile-back, .jd-lang-toggle, .jd-top-nav a, .jd-index-contact, .jd-thumbs-footer-link, #jd-masters-info-button, #jd-masters-info-close, #jd-brand-link';
     function triggerHaptic() {
       const isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
       if (!isTouchDevice) return;
@@ -5176,7 +5115,6 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     listen(desktopCursor, 'change', () => syncDesktopCursor());
     listen(document, 'mousemove', e => {
       if (!desktopCursor.matches) return;
-      if (document.body.classList.contains('is-wheel-browsing')) setWheelCounterVisible(false);
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
       if (window.jdCursorFrozen) return;
@@ -5708,7 +5646,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (!indexPanel?.classList.contains('is-open')) return;
       clearTimeout(previewSwitchTimeout);
       clearTimeout(previewHideTimeout);
-      if (indexPanel) { indexPanel.style.transition = ''; indexPanel.style.transform = ''; indexPanel.classList.remove('parallax-ready'); indexPanel.classList.remove('is-open'); }
+      if (indexPanel) { indexPanel.style.transition = ''; indexPanel.style.transform = ''; indexPanel.classList.remove('is-open'); }
       indexOverlay?.classList.remove('is-open'); document.body.classList.remove('index-is-open');
       indexBtnBottom?.setAttribute('aria-expanded', 'false');
       allSeriesBtn?.setAttribute('aria-expanded', 'false');
