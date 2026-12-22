@@ -9,9 +9,6 @@ export default defineConfig({
   prefetch: {
     defaultStrategy: 'hover'
   },
-  server: {
-    host: true
-  },
   devToolbar: { enabled: false },
   vite: {
     // Keep traditional media queries in the minified stylesheet for older phones.

@@ -22,19 +22,50 @@ export function creativeDevPlugin() {
           return next();
         }
 
-        const url = new URL(req.url, 'http://localhost');
-        const pathname = url.pathname;
-
         const sendJson = (statusCode, data) => {
           res.statusCode = statusCode;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify(data));
         };
 
+        const isAllowedLocalHost = value => /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(String(value || '').trim());
+        const hostHeader = req.headers.host;
+        const originHeader = req.headers.origin;
+        let originAllowed = true;
+        if (originHeader) {
+          try {
+            const originUrl = new URL(String(originHeader));
+            originAllowed = ['localhost', '127.0.0.1', '[::1]'].includes(originUrl.hostname);
+          } catch {
+            originAllowed = false;
+          }
+        }
+        if (!isAllowedLocalHost(hostHeader) || !originAllowed) {
+          return sendJson(403, { error: 'Pääsy estetty: vain paikallinen kehitysympäristö sallittu.' });
+        }
+
+        const url = new URL(req.url, 'http://localhost');
+        const pathname = url.pathname;
+
+        const MAX_BODY_BYTES = 1024 * 1024;
         const readBody = () => new Promise((resolve, reject) => {
           let data = '';
-          req.on('data', chunk => { data += chunk; });
+          let bytes = 0;
+          let aborted = false;
+          req.on('data', chunk => {
+            if (aborted) return;
+            bytes += Buffer.byteLength(chunk);
+            if (bytes > MAX_BODY_BYTES) {
+              aborted = true;
+              const err = new Error('Pyyntö ylittää 1 MB kokorajan.');
+              err.statusCode = 413;
+              reject(err);
+              return;
+            }
+            data += chunk;
+          });
           req.on('end', () => {
+            if (aborted) return;
             try {
               resolve(data ? JSON.parse(data) : {});
             } catch (e) {
@@ -137,9 +168,13 @@ export function creativeDevPlugin() {
             if (!category || !kuva) {
               return sendJson(400, { error: 'Kategoria ja kuva (URL) ovat pakollisia.' });
             }
+            const cleanKuva = String(kuva).trim();
+            if (!/^https:\/\/\S+$/i.test(cleanKuva) && !/^\/assets\/\S+$/.test(cleanKuva)) {
+              return sendJson(400, { error: 'Kuvan osoitteen tulee alkaa https:// tai /assets/.' });
+            }
             const currentData = readYaml(category) || [];
             const newEntry = {
-              kuva,
+              kuva: cleanKuva,
               width: Number(width) || 2000,
               height: Number(height) || 1500,
               alt_text: alt_text || ''
@@ -170,19 +205,16 @@ export function creativeDevPlugin() {
             if (statusOut.trim().length > 0) {
               await execFileAsync('git', ['commit', '-m', commitMsg], { cwd: process.cwd() });
             }
-            let pushOutput = '';
-            try {
-              const { stdout: pushOut, stderr: pushErr } = await execFileAsync('git', ['push'], { cwd: process.cwd() });
-              pushOutput = pushOut + (pushErr ? `\n${pushErr}` : '');
-            } catch (pushError) {
-              pushOutput = `Git push huomautus: ${pushError?.message || pushError}`;
-            }
-            return sendJson(200, { success: true, message: 'Julkaistu onnistuneesti!', details: pushOutput });
+            return sendJson(200, {
+              success: true,
+              message: 'Muutokset rakennettu ja committoitu paikallisesti. Aja git push erikseen luvalla.'
+            });
           }
 
           return next();
         } catch (err) {
-          return sendJson(500, { error: err?.message || 'Palvelinvirhe' });
+          const status = Number(err?.statusCode) || 500;
+          return sendJson(status, { error: err?.message || 'Palvelinvirhe' });
         }
       });
     }

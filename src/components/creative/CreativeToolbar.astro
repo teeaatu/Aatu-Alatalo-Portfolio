@@ -58,7 +58,7 @@ const catLabels = {
 
         <button id="creative-publish-btn" class="creative-btn creative-btn-primary">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-          <span>Julkaise nettiin</span>
+          <span>Tallenna versio</span>
         </button>
 
         <button id="creative-toggle-btn" class="creative-btn" title="Kytke muokkaustila päälle/pois">
@@ -144,12 +144,12 @@ const catLabels = {
   <div id="creative-publish-modal" class="creative-modal-overlay" style="display: none;">
     <div class="creative-modal">
       <div class="creative-modal-header">
-        <h3>Julkaise sivusto nettiin</h3>
+        <h3>Tallenna versio paikallisesti</h3>
         <button id="creative-publish-close" class="creative-btn">✕</button>
       </div>
       <div class="creative-modal-body" id="creative-publish-body">
-        <p style="margin: 0 0 10px 0;">Haluatko varmasti julkaista nykyiset kuvajärjestykset ja muutokset suoraan GitHubiin?</p>
-        <p style="font-size: 13px; color: #a1a1aa; margin: 0;">Järjestelmä ajaa ensin automaattisen testirakennuksen (`astro build`). Jos kaikki on kunnossa, muutokset viedään GitHubiin ja sivusto päivittyy verkkoon.</p>
+        <p style="margin: 0 0 10px 0;">Haluatko tallentaa nykyiset kuvajärjestykset ja muutokset paikalliseen Git-historiaan?</p>
+        <p style="font-size: 13px; color: #a1a1aa; margin: 0;">Järjestelmä ajaa ensin automaattisen testirakennuksen (`astro build`). Jos kaikki on kunnossa, muutokset committoidaan paikallisesti. Verkkosivu päivittyy vasta erillisellä git push -komennolla.</p>
         <div id="creative-publish-spinner" style="display:none;margin-top:15px;align-items:center;gap:10px;color:#3b82f6;">
           <svg class="animate-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
           <span id="creative-publish-status-text">Rakennetaan ja tarkistetaan sivustoa...</span>
@@ -157,7 +157,7 @@ const catLabels = {
       </div>
       <div class="creative-modal-footer" id="creative-publish-footer">
         <button id="creative-publish-cancel" class="creative-btn">Peruuta</button>
-        <button id="creative-publish-confirm" class="creative-btn creative-btn-primary">Kyllä, julkaise nyt 🚀</button>
+        <button id="creative-publish-confirm" class="creative-btn creative-btn-primary">Tallenna versio</button>
       </div>
     </div>
   </div>
@@ -644,7 +644,7 @@ const catLabels = {
     pubConfirm?.addEventListener('click', async () => {
       pubConfirm.setAttribute('disabled', 'true');
       if (pubSpinner) pubSpinner.style.display = 'flex';
-      if (pubStatus) pubStatus.textContent = 'Ajetaan build-testiä ja julkaistaan GitHubiin...';
+      if (pubStatus) pubStatus.textContent = 'Ajetaan build-testiä ja tallennetaan versiota...';
 
       try {
         const res = await fetch('/api/creative/publish', {
@@ -654,20 +654,20 @@ const catLabels = {
         });
         const data = await res.json();
         if (data.success) {
-          if (pubStatus) pubStatus.textContent = 'Valmis! Sivusto on julkaistu onnistuneesti.';
-          showToast('Sivusto julkaistu onnistuneesti GitHubiin! 🚀', 'success');
+          if (pubStatus) pubStatus.textContent = 'Valmis! Versio on tallennettu paikallisesti.';
+          showToast('Versio tallennettu paikallisesti. Sivustoa ei ole vielä julkaistu.', 'success');
           setTimeout(() => {
             pubModal.style.display = 'none';
             pubConfirm.removeAttribute('disabled');
             if (pubSpinner) pubSpinner.style.display = 'none';
           }, 2000);
         } else {
-          if (pubStatus) pubStatus.textContent = `Julkaisu epäonnistui: ${data.error}`;
-          showToast(`Julkaisuvirhe: ${data.error}`, 'error');
+          if (pubStatus) pubStatus.textContent = `Tallennus epäonnistui: ${data.error}`;
+          showToast(`Tallennusvirhe: ${data.error}`, 'error');
           pubConfirm.removeAttribute('disabled');
         }
       } catch (err) {
-        showToast('Yhteysvirhe julkaisussa', 'error');
+        showToast('Yhteysvirhe tallennuksessa', 'error');
         pubConfirm.removeAttribute('disabled');
       }
     });
