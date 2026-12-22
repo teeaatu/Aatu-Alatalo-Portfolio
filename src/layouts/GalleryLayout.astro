@@ -16,7 +16,6 @@ import {
 const {
   lang = 'fi',
   dataset = [],
-  categoryTitle = '',
   categorySlug = '',
   activeNav = '',
   translationUrl = '',
@@ -28,7 +27,10 @@ const {
 
 const activeLang: Lang = lang === 'en' ? 'en' : 'fi';
 const siteUrl = 'https://aatualatalo.com';
-const pageTitle = title || (categoryTitle ? `${categoryTitle} — Aatu Alatalo` : (activeLang === 'en' ? 'Aatu Alatalo | Photographer' : 'Aatu Alatalo | Valokuvaaja'));
+// Page titles use the same labels as the menu; the home page carries the photographer's name.
+const pageTitle = title || (categorySlug && categorySlug !== 'recent'
+  ? `${getCategoryLabel(categorySlug, activeLang)} — Aatu Alatalo`
+  : `Aatu Alatalo — ${activeLang === 'en' ? 'Photographer' : 'Valokuvaaja'}`);
 const mainDesc = description || getCategoryDescription(categorySlug, activeLang);
 const safeJsonForHtml = (value: unknown) =>
   JSON.stringify(value)
@@ -169,7 +171,7 @@ const shareImageUrl = new URL(
 const shareImageAlt = shareItem?.alt || (activeLang === 'fi' ? 'Aatu Alatalo, valokuvaaja' : 'Aatu Alatalo, photographer');
 
 const hasMap = galleryData.some(item => item.type === 'text' && item.kartta);
-const catLabel = getCategoryLabel(categorySlug, activeLang, categoryTitle);
+const catLabel = getCategoryLabel(categorySlug, activeLang);
 const isEventsCategory = categorySlug === 'tapahtumat';
 const currentCatUrl = getCategoryUrl(categorySlug, activeLang);
 const currentSeriesItems = dataset
