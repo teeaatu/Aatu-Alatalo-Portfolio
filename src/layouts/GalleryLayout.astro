@@ -6,6 +6,7 @@ import {
   CATEGORIES,
   canonicalPath,
   getCategoryDescription,
+  getCategoryTone,
   getCategoryLabel,
   getCategoryUrl,
   parseLocalizedField,
@@ -270,7 +271,7 @@ const switchLangUrl = canonicalPath(activeLang === 'fi' ? enTransUrl : fiTransUr
 const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 'en' : 'fi');
 ---
 <!DOCTYPE html>
-<html lang={lang} translate="no" class="notranslate">
+<html lang={lang} translate="no" class="notranslate" data-gallery-tone={getCategoryTone(categorySlug)}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -341,10 +342,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         }
       } catch (e) {}
       document.documentElement.classList.add(skip ? 'jd-no-splash' : 'jd-splash-active');
+      // Without motion the dark tone is there from the first paint.
+      if (reduceMotion && document.documentElement.dataset.galleryTone === 'dark') {
+        document.documentElement.classList.add('jd-tone-dark');
+      }
       // Browser canvas is independent of the light gallery and splash history.
       // Every static category load must establish the same mobile chrome theme.
       window.jdSyncBrowserTheme = function () {
         var darkCanvas = window.matchMedia('(max-width: 800px)').matches
+          || document.documentElement.classList.contains('jd-tone-dark')
           || document.documentElement.classList.contains('jd-category-arrival')
           || (document.documentElement.classList.contains('jd-splash-active')
             && !document.documentElement.classList.contains('jd-splash-revealing'));
@@ -383,6 +389,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       Object.assign(window, { jdCategoryArrivalTitle: reduced ? undefined : nextTitle });
       try { sessionStorage.removeItem('jd-category-arrival'); } catch {}
       if (!reduced) root.classList.add('jd-category-arrival');
+      // A language switch inside a dark category must not fade in from white again.
+      if (root.dataset.galleryTone === 'dark'
+        && (reduced || document.documentElement.classList.contains('jd-tone-dark'))) {
+        root.classList.add('jd-tone-dark');
+      }
     });
     document.addEventListener('astro:after-swap', () => {
       const syncTheme = Reflect.get(window, 'jdSyncBrowserTheme');
@@ -541,6 +552,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       color-scheme: only light;
       --jd-bg:       #ffffff;
       --jd-text:     #1a1a18;
+      --jd-text-wave: #73736d;
+      --jd-line:      #e6e6e6;
+      --jd-line-soft: rgba(26, 26, 24, 0.06);
       --jd-ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
       --jd-ease-soft:  cubic-bezier(0.22, 1, 0.36, 1);
       --jd-ease-panel: cubic-bezier(0.25, 1, 0.5, 1);
@@ -549,6 +563,106 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       --jd-font-garamond: var(--jd-font);
       --jd-panel-w:  min(500px, 42vw);
     }
+
+    /* ─── DARK GALLERY TONE ─────────────────────────────── */
+    /* Registered colours can be interpolated, so labels turn softly as the wave passes them. */
+    @property --jd-text { syntax: '<color>'; inherits: true; initial-value: #1a1a18; }
+    @property --jd-line { syntax: '<color>'; inherits: true; initial-value: #e6e6e6; }
+    html.jd-tone-dark {
+      --jd-bg:        #030303;
+      --jd-text:      #ffffff;
+      --jd-text-wave: #a3a39d;
+      --jd-line:      #2b2b29;
+      --jd-line-soft: rgba(255, 255, 255, 0.12);
+    }
+    /* While the wave rises it is the only dark surface, painted behind the photographs. */
+    html.jd-tone-filling { background: #ffffff !important; }
+    html.jd-tone-filling body,
+    html.jd-tone-filling body:not(.about-is-open) :is(#jd-main, #jd-slideshow, #jd-bottom-nav, .jd-mobile-edge) {
+      background: transparent !important;
+    }
+    .jd-tone-wave {
+      --jd-wave-crest: clamp(60px, 11vh, 110px);
+      position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    }
+    .jd-tone-wave-rise {
+      position: absolute; inset: 0 0 auto; height: calc(100% + var(--jd-wave-crest));
+      transform: translate3d(0, 100%, 0); will-change: transform;
+    }
+    .jd-tone-wave-rise::after {
+      content: ''; position: absolute; inset: calc(var(--jd-wave-crest) - 1px) 0 0; background: var(--jd-bg);
+    }
+    .jd-tone-wave svg {
+      position: absolute; left: 0; top: 0; width: 200%; height: var(--jd-wave-crest);
+      fill: var(--jd-bg); transform-origin: 0 100%; will-change: transform;
+    }
+    /* The leading swells are only a soft shade ahead of the crest. */
+    .jd-tone-wave svg:not(:last-child) { overflow: visible; filter: blur(22px); }
+
+    /* ─── EDGE GLOW ─────────────────────────────────────── */
+    /* A soft trace of the arriving photograph on the edge it comes from. */
+    .jd-edge-glow {
+      position: fixed; top: 0; bottom: 0; z-index: 0;
+      width: clamp(200px, 27vw, 500px);
+      opacity: 0; pointer-events: none; will-change: opacity, transform;
+    }
+    .jd-edge-glow canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      filter: blur(30px) saturate(2.1);
+    }
+    html.jd-tone-dark .jd-edge-glow canvas { filter: blur(30px) saturate(1.45); }
+    .jd-edge-glow-after { right: -28px; }
+    .jd-edge-glow-before { left: -28px; }
+    .jd-glow-bar { display: none; }
+    :is(.jd-edge-glow-top, .jd-edge-glow-bottom) { display: none; }
+    @media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
+      /* One photo leaves, its successor's light arrives, then the photo: never a double exposure. */
+      #jd-slideshow:not(.wheel-browsing, .wheel-restoring, .is-quick) .jd-slide {
+        transition: opacity 0.28s ease-out;
+      }
+      #jd-slideshow:not(.wheel-browsing, .wheel-restoring, .is-quick) .jd-slide.active {
+        transition: opacity 0.5s cubic-bezier(0.3, 0, 0.3, 1) 0.17s;
+      }
+    }
+    @media (max-width: 800px) {
+      :is(.jd-edge-glow-before, .jd-edge-glow-after) { display: none; }
+      :is(.jd-edge-glow-top, .jd-edge-glow-bottom) {
+        display: block; left: 0; right: 0; width: auto; height: 42vh; height: 42lvh; overflow: hidden;
+      }
+      /* The blur ends outside the screen, so the light runs from side to side. */
+      :is(.jd-edge-glow-top, .jd-edge-glow-bottom) canvas { inset-inline: -48px; width: calc(100% + 96px); }
+      .jd-edge-glow-top { top: -22px; bottom: auto; }
+      .jd-edge-glow-bottom { top: auto; bottom: -22px; }
+      /* The same light twice: behind the photographs, and inside the opaque bars that cover
+         them, so it reads as one glow from the screen edge up to the photo. */
+      .jd-glow-bar { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+      .jd-glow-bar .jd-edge-glow { position: absolute; }
+      #jd-bottom-nav > .jd-glow-bar { z-index: -1; bottom: auto; height: calc(71px + env(safe-area-inset-top, 0px)); }
+      .jd-mobile-edge > .jd-glow-bar { bottom: env(safe-area-inset-bottom, 0px); }
+    }
+    body:is(.index-is-open, .thumbs-is-open, .about-is-open, .is-leaving) .jd-edge-glow { visibility: hidden; }
+    /* Bright details show through black more than through white, so the panels are denser here. */
+    html.jd-tone-dark #jd-index-overlay { background: rgba(3, 3, 3, 0.985); }
+    html.jd-tone-dark #jd-index-panel { background: rgba(3, 3, 3, 0.985); border-left-color: var(--jd-line-soft); }
+    html.jd-tone-dark .jd-panel-edge path:first-child { fill: rgba(3, 3, 3, 0.985); }
+    html.jd-tone-dark .jd-panel-edge.is-waving + #jd-index-panel { border-left-color: transparent; }
+    html.jd-tone-dark .jd-top-nav { background: rgba(3, 3, 3, 0.98) !important; }
+    html.jd-tone-dark #jd-thumbs-panel { background: rgba(3, 3, 3, 0.985); }
+    html.jd-tone-dark .jd-thumb-global:not(.is-loaded) { background: #161615; }
+    html.jd-tone-dark .jd-thumbs-footer { border-top-color: var(--jd-line-soft); }
+    html.jd-tone-dark #jd-masters-info { background: #111110; border-color: var(--jd-line); }
+    html.jd-tone-dark #jd-masters-info::backdrop { background: rgb(0 0 0 / .6); }
+    html.jd-tone-dark #jd-masters-info .jd-masters-eyebrow { color: var(--jd-text-wave); }
+    /* About keeps its own light paper and scroll-driven tone. */
+    html.jd-tone-dark #jd-about-panel,
+    html.jd-tone-dark body.about-is-open :is(#jd-bottom-nav, .jd-about-mobile-back, #jd-about-close-btn) {
+      --jd-bg: #ffffff;
+      --jd-text: #1a1a18;
+      --jd-text-wave: #73736d;
+      --jd-line: #e6e6e6;
+    }
+    html.jd-tone-dark body.about-is-open #jd-bottom-nav { animation: jd-tone-to-about 0.6s var(--jd-ease-out); }
+    @keyframes jd-tone-to-about { from { background-color: #030303; } }
 
     html, body {
       width: 100%; height: 100%;
@@ -923,7 +1037,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       align-items: center !important;
       gap: 1.5rem !important;
       padding-bottom: 7px;
-      border-bottom: 1px solid #e6e6e6;
+      border-bottom: 1px solid var(--jd-line);
       pointer-events: auto;
     }
     .jd-header-left {
@@ -1153,7 +1267,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         .jd-series-count,
         #jd-counter-cat,
         .jd-counter-nums {
-          background-image: linear-gradient(105deg, var(--jd-text) 0%, var(--jd-text) 34%, #73736d 50%, var(--jd-text) 66%, var(--jd-text) 100%);
+          background-image: linear-gradient(105deg, var(--jd-text) 0%, var(--jd-text) 34%, var(--jd-text-wave) 50%, var(--jd-text) 66%, var(--jd-text) 100%);
           background-size: 300% 100%;
           background-position: 100% 0;
           -webkit-background-clip: text;
@@ -1233,7 +1347,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       cursor: pointer !important; pointer-events: auto;
       padding: 8px 0;
       min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
-      transition: opacity 0.25s ease, transform 0.2s ease, color 0.2s ease;
+      transition: opacity 0.25s ease, transform 0.2s ease;
       white-space: nowrap;
     }
     .jd-bottom-btn:hover {
@@ -1251,42 +1365,59 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     /* ─── SHUTTER / CURTAIN ─────────────────────────── */
     #jd-shutter-container,
     .jd-splash-screen {
-      --jd-curtain-edge: 56px;
+      --jd-curtain-edge: clamp(38px, 6vh, 58px);
+      --jd-curtain-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45.1C3.3 45.5 6.7 47.7 10 48.7C13.3 49.7 16.7 49.3 20 46.9C23.3 44.5 26.7 40.4 30 37.7C33.3 35.0 36.7 34.0 40 37.0C43.3 39.9 46.7 46.9 50 55.3C53.3 63.8 56.7 73.4 60 79.7C63.3 86.0 66.7 88.7 70 86.8C73.3 84.9 76.7 78.6 80 71.3C83.3 64.1 86.7 56.3 90 51.4C93.3 46.6 96.7 44.7 100 45.1V100H0Z'/%3E%3C/svg%3E");
     }
     #jd-shutter-container {
       position: fixed; inset: 0; z-index: 200000; pointer-events: none;
+      overflow-x: clip;
     }
     .jd-curtain-primary {
       position: absolute; inset: 0;
       background: #000; transform: translateY(0);
       pointer-events: none;
     }
+    /* Two identical periods side by side let the crest drift without a seam. */
     .jd-curtain-primary::before,
     .jd-curtain-primary::after,
     .jd-splash-screen.jd-splash-dismissed::after {
       content: '';
-      position: absolute;
-      inset-inline: 0;
-      height: var(--jd-curtain-edge);
-      background:
-        radial-gradient(ellipse 35% 56px at 24% 100%, #000 57%, transparent),
-        radial-gradient(ellipse 32% 40px at 80% 100%, #000 40%, transparent),
-        linear-gradient(to top, #000, transparent 24px);
+      position: absolute; left: 0;
+      width: 200%; height: var(--jd-curtain-edge);
+      background: var(--jd-curtain-wave) 0 0 / 50% 100% repeat-x;
+      will-change: transform;
     }
     .jd-curtain-primary::before {
-      bottom: 100%;
+      bottom: calc(100% - 1px);
+      transform-origin: 0 100%;
     }
     .jd-curtain-primary::after,
     .jd-splash-screen.jd-splash-dismissed::after {
-      top: 100%;
-      transform: rotate(180deg);
+      top: calc(100% - 1px);
+      transform: translate3d(0, 100%, 0) scaleY(-1); transform-origin: 0 0;
+    }
+    /* The moving edge swells, drifts and settles straight as the curtain arrives. */
+    @keyframes jd-curtain-crest {
+      from { transform: translate3d(0, 0, 0) scaleY(0.2); }
+      40% { transform: translate3d(-5%, 0, 0) scaleY(0.85); }
+      to { transform: translate3d(-12%, 0, 0) scaleY(0.05); }
+    }
+    @keyframes jd-curtain-trough {
+      from { transform: translate3d(-12%, 20%, 0) scaleY(-0.2); }
+      40% { transform: translate3d(-7%, 85%, 0) scaleY(-0.85); }
+      to { transform: translate3d(0, 5%, 0) scaleY(-0.05); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      body.is-leaving .jd-curtain-primary::after { animation: jd-curtain-trough 620ms ease-in-out both; }
+      body.is-entering-ready .jd-curtain-primary::before { animation: jd-curtain-crest 760ms ease-in-out 100ms both; }
+      .jd-splash-screen.jd-splash-dismissed::after { animation: jd-curtain-trough 900ms ease-in-out both; }
     }
     .jd-shutter-title {
       position: fixed; top: 50%; left: 50%; transform: translate3d(-50%, -50%, 0);
       color: #fff; z-index: 99999999;
       font-family: var(--jd-font); font-size: 2rem; letter-spacing: 0.02em;
-      opacity: 1; filter: blur(0); pointer-events: none; white-space: nowrap;
-      will-change: transform, opacity;
+      opacity: 1; pointer-events: none; white-space: nowrap;
+      will-change: opacity;
     }
     /* Only show the black category curtain during real in-site category transitions;
        direct visits / reloads within the 5-minute splash cooldown open straight into the gallery. */
@@ -1302,20 +1433,16 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transition: transform 760ms cubic-bezier(0.42, 0, 0.42, 1) 100ms;
       transform: translateY(calc(100% + var(--jd-curtain-edge)));
     }
+    /* The title only fades, in one place, and is gone before the curtain's edge reaches it. */
     body.is-entering-ready .jd-shutter-title {
-      transform: translate3d(-50%, calc(-50% + 50vh + 72px), 0);
       opacity: 0;
-      filter: blur(0);
-      transition:
-        transform 780ms cubic-bezier(0.55, 0, 0.28, 1),
-        opacity 260ms ease-in 500ms;
+      transition: opacity 240ms ease-out;
     }
     body.prepare-leave .jd-curtain-primary {
       transition: none;
       transform: translateY(calc(-100% - var(--jd-curtain-edge)));
     }
     body.prepare-leave .jd-shutter-title {
-      transform: translate(-50%, calc(-50% - 6px));
       opacity: 0;
       transition: none;
     }
@@ -1324,44 +1451,25 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transform: translateY(0);
     }
     body.is-leaving .jd-shutter-title {
-      transform: translate(-50%, -50%);
       opacity: 1;
-      transition: transform 240ms var(--jd-ease-soft) 330ms,
-                  opacity 180ms ease-out 330ms;
+      transition: opacity 260ms ease-out 360ms;
     }
     body.hide-shutter-title .jd-shutter-title { opacity: 0 !important; }
     body.restore-category :is(.jd-curtain-primary, .jd-shutter-title) {
       transition: none !important;
     }
 
-    @keyframes jd-category-text-reveal {
-      from {
-        opacity: 0;
-        filter: blur(5px);
-        -webkit-mask-position: 0 0%;
-        mask-position: 0 0%;
-      }
-      to {
-        opacity: 1;
-        filter: blur(0);
-        -webkit-mask-position: 0 100%;
-        mask-position: 0 100%;
-      }
-    }
+    @keyframes jd-category-text-reveal { from { opacity: 0; } to { opacity: 1; } }
     @keyframes jd-category-image-focus {
-      from { filter: blur(8px); }
+      from { filter: blur(3px); }
       to { filter: blur(0); }
     }
     @media (prefers-reduced-motion: no-preference) {
       html.jd-category-revealing:not(.jd-category-departure) :is(#jd-normal-nav, #jd-counter, .jd-current-location) {
-        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%, #000);
-        mask-image: linear-gradient(to bottom, transparent, #000 45%, #000);
-        -webkit-mask-size: 100% 240%;
-        mask-size: 100% 240%;
-        animation: jd-category-text-reveal 700ms ease-out both;
+        animation: jd-category-text-reveal 480ms ease-out both;
       }
       html.jd-category-revealing:not(.jd-category-departure) .jd-slide.active img {
-        animation: jd-category-image-focus 1100ms ease-out both;
+        animation: jd-category-image-focus 800ms ease-out both;
       }
     }
 
@@ -1391,6 +1499,22 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transform: translateX(100%); opacity: 0; visibility: hidden;
       border-left: 1px solid rgba(0, 0, 0, 0.06);
     }
+    /* The menu's leading hairline ripples while it slides in, then settles into the straight border. */
+    .jd-panel-edge {
+      position: fixed; top: 0; right: 0; z-index: 500;
+      width: var(--jd-panel-w); height: 100dvh;
+      transform: translateX(100%); opacity: 0; visibility: hidden; pointer-events: none;
+    }
+    .jd-panel-edge svg {
+      position: absolute; right: calc(100% - 1px); top: 0; width: 48px; height: 100%; overflow: visible;
+    }
+    .jd-panel-edge path { stroke: none; fill: rgba(255, 255, 255, 0.97); }
+    .jd-panel-edge path + path { fill: none; stroke: var(--jd-text); stroke-width: 1; }
+    body.index-is-open .jd-panel-edge.is-waving {
+      transform: translateX(0); opacity: 1; visibility: visible;
+      transition: transform 1.05s var(--jd-ease-panel), opacity 0.68s ease;
+    }
+    .jd-panel-edge.is-waving + #jd-index-panel { border-left-color: transparent; }
     @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
       #jd-index-panel { background: var(--jd-bg); }
     }
@@ -1628,7 +1752,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       margin-bottom: 1.6rem !important;
       padding: 15px 50px 4px 0 !important;
       background: rgba(255, 255, 255, 0.98) !important;
-      border-bottom: 1px solid #e6e6e6 !important;
+      border-bottom: 1px solid var(--jd-line) !important;
       font-family: var(--jd-font) !important;
       font-size: 1rem !important;
       box-sizing: border-box !important;
@@ -1760,7 +1884,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       color: var(--jd-text) !important;
       -webkit-text-fill-color: currentColor !important;
       opacity: 1 !important;
-      border-bottom: 1px solid rgba(26, 26, 24, 0.06);
+      border-bottom: 1px solid var(--jd-line-soft);
       text-decoration: none;
       -webkit-tap-highlight-color: transparent;
       transition: opacity 0.22s ease;
@@ -1819,7 +1943,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     @media (prefers-reduced-motion: no-preference) {
       #jd-index-panel .jd-menu-reveal {
         opacity: 0;
-        transform: translate3d(18px, 0, 0);
+        transform: translate3d(8px, 0, 0);
         transition: opacity 0.18s ease, transform 0.22s ease;
         transition-delay: 0s;
       }
@@ -1827,9 +1951,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         opacity: 1;
         transform: translate3d(0, 0, 0);
         transition:
-          opacity 0.72s var(--jd-ease-panel),
-          transform 0.92s var(--jd-ease-panel);
-        transition-delay: calc(130ms + var(--jd-menu-i, 0) * 44ms);
+          opacity 0.5s var(--jd-ease-out),
+          transform 0.6s var(--jd-ease-out);
+        transition-delay: calc(90ms + var(--jd-menu-i, 0) * 16ms);
       }
     }
     .jd-count {
@@ -1843,7 +1967,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       width: 100%;
       background: none;
       border: none;
-      border-bottom: 1px solid rgba(26, 26, 24, 0.06);
+      border-bottom: 1px solid var(--jd-line-soft);
       cursor: pointer;
       text-align: left;
       transition: opacity 0.22s ease, border-color 0.35s ease;
@@ -1880,7 +2004,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     .jd-index-submenu.is-open {
       grid-template-rows: 1fr;
       opacity: 1;
-      border-bottom-color: rgba(26, 26, 24, 0.06);
+      border-bottom-color: var(--jd-line-soft);
     }
     .jd-index-submenu-inner {
       overflow: hidden;
@@ -1938,7 +2062,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     }
     #jd-thumbs-panel.is-open {
       opacity: 1; visibility: visible; pointer-events: auto;
-      transition: opacity 0.46s var(--jd-ease-out), visibility 0s linear 0s;
+      transition: opacity 0.46s var(--jd-ease-out), background-color 0.5s ease, visibility 0s linear 0s;
     }
     .jd-thumbs-inner { max-width: 1440px; margin: 0 auto; }
     .jd-thumbs-section { margin-bottom: 0; scroll-margin-top: 6rem; }
@@ -1985,25 +2109,24 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       display: inline-flex; align-items: center; gap: 0.45rem;
       font-family: var(--jd-font); font-size: 0.92rem; letter-spacing: 0.03em;
       color: var(--jd-text); cursor: pointer; text-decoration: none;
-      transition: color 0.2s ease, opacity 0.2s ease;
+      transition: opacity 0.2s ease;
     }
     .jd-thumbs-footer-link:hover { opacity: 0.62; }
     @keyframes jd-thumb-reveal {
-      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
     @media (prefers-reduced-motion: no-preference) {
       .jd-thumbs-inner {
         opacity: 0;
-        transform: translate3d(0, 12px, 0) scale(0.994);
-        transform-origin: center top;
+        transform: translate3d(0, 6px, 0);
         transition:
           transform 0.28s cubic-bezier(0.4, 0, 1, 1),
           opacity 0.26s ease-out;
       }
       #jd-thumbs-panel.is-open .jd-thumbs-inner {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: none;
         transition:
           transform 0.58s var(--jd-ease-out),
           opacity 0.44s ease-out;
@@ -2016,7 +2139,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         transition-duration: 0.06s;
       }
       .jd-thumb-global.thumb-animate {
-        animation: jd-thumb-reveal 1.35s var(--jd-ease-out) var(--thumb-delay, 0ms) both;
+        animation: jd-thumb-reveal 0.7s var(--jd-ease-out) var(--thumb-delay, 0ms) both;
       }
     }
     #jd-thumbs-close-btn,
@@ -2137,7 +2260,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       opacity: 1; visibility: visible; pointer-events: auto;
       transition: opacity 0.6s var(--jd-ease-out), visibility 0s linear 0s;
     }
-    #jd-about-panel:focus { outline: none; }
+    /* While a wave uncovers a full-screen panel it is solid; its glass returns afterwards. */
+    :is(#jd-thumbs-panel, #jd-about-panel).is-open.jd-wave-opening {
+      transition: visibility 0s; -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+    #jd-thumbs-panel.is-open.jd-wave-opening { background: var(--jd-bg); }
+    /* Panels receive focus for screen readers; the browser's own ring around them is noise. */
+    :is(#jd-index-panel, #jd-thumbs-panel, #jd-about-panel):focus { outline: none; }
+    /* After arrow keys, mouse or touch, a ring left on the counter steps aside until Tab. */
+    html.jd-quiet-focus .jd-series-indicator:focus-visible { outline-color: transparent !important; }
     /* A reveal animation must not carry the scroll position along with it. */
     #jd-about-panel [data-about-reveal] { overflow-anchor: none; }
     /* Kun About-paneeli on auki: normaali kursori ja piilotetaan taustan alareunatekstit */
@@ -2177,7 +2308,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         margin-bottom: 1.4rem !important; 
         padding: calc(22px + env(safe-area-inset-top, 0px)) 48px 4px 0 !important;
         background: rgba(255, 255, 255, 0.98) !important;
-        border-bottom: 1px solid #e6e6e6 !important;
+        border-bottom: 1px solid var(--jd-line) !important;
         gap: 1.1rem !important;
         flex-wrap: nowrap !important;
       }
@@ -2221,7 +2352,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         color: var(--jd-text) !important;
         -webkit-text-fill-color: currentColor !important;
         opacity: 1 !important;
-        border-bottom: 1px solid rgba(26, 26, 24, 0.06) !important; 
+        border-bottom: 1px solid var(--jd-line-soft) !important;
       }
       .jd-index-expand-trigger[aria-expanded="true"] {
         border-bottom-color: transparent !important;
@@ -2392,7 +2523,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         object-fit: contain !important; 
       }
       #jd-bottom-nav { bottom: auto; top: 0; left: 0; right: 0; transform: none; height: auto; min-height: auto; width: 100%; max-width: none; padding: calc(22px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) 0 calc(18px + env(safe-area-inset-left, 0px)); box-sizing: border-box; background: var(--jd-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border: none; box-shadow: none; flex-direction: row; white-space: nowrap; }
-      #jd-normal-nav { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.75rem !important; width: 100%; padding-bottom: 4px; border-bottom: 1px solid #e6e6e6; }
+      #jd-normal-nav { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 0.75rem !important; width: 100%; padding-bottom: 4px; border-bottom: 1px solid var(--jd-line); }
       .jd-header-center { display: none !important; }
       .jd-index-trigger { margin-right: -8px; }
       #jd-bottom-nav .jd-bottom-btn { padding: 8px 0 !important; font-size: 0.92rem !important; font-weight: 500 !important; letter-spacing: 0.04em !important; color: var(--jd-text) !important; -webkit-text-fill-color: currentColor !important; white-space: nowrap; }
@@ -2605,8 +2736,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         background: rgba(255, 255, 255, 0.96) !important;
         backdrop-filter: blur(16px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-        border-top: 1px solid #e6e6e6 !important;
+        border-top: 1px solid var(--jd-line) !important;
       }
+      html.jd-tone-dark body.thumbs-is-open #jd-counter { background: rgba(3, 3, 3, 0.96) !important; }
       body.thumbs-is-open #jd-counter:active {
         transform: none !important;
         opacity: 0.65 !important;
@@ -2770,10 +2902,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       transform: translate3d(0, 0, 0);
       transition: transform 0.78s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s ease;
     }
-    /* Teksti ampaisee ensin ylös */
+    /* The name fades where it stands before the curtain lifts. */
     .jd-splash-screen.jd-splash-text-exit .jd-splash-inner {
-      transform: translate3d(0, -115vh, 0) !important;
-      opacity: 0.15 !important;
+      opacity: 0 !important;
+      transition: opacity 240ms ease-out !important;
     }
     /* A single paint source during the intro. Opacity-zero fixed panels and
        backdrop filters can still affect Safari's obscured-edge colour sampling.
@@ -3066,6 +3198,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
 
   <!-- Index panel -->
   <div id="jd-index-overlay"></div>
+  <div class="jd-panel-edge" aria-hidden="true"><svg><path></path><path></path></svg></div>
   <nav id="jd-index-panel" aria-label={lang === 'fi' ? 'Päävalikko' : 'Primary navigation'} tabindex="-1" inert>
 
     <div class="jd-top-nav">
@@ -3375,9 +3508,11 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       el?.remove();
       if (activeSplashEl === el) activeSplashEl = null;
       splashRunning = false;
+      const splashWasShown = splashRoot.classList.contains('jd-splash-active');
       splashRoot.classList.remove('jd-splash-active', 'jd-splash-revealing');
       splashRoot.classList.add('jd-no-splash');
       restoreGalleryTheme();
+      if (splashWasShown) applyGalleryTone();
       window.dispatchEvent(new Event('jd:splash-dismissed'));
     }
     function createSplashElement() {
@@ -3537,6 +3672,182 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       document.body.classList.toggle('hide-shutter-title', !window.jdCategoryArrivalTitle);
     }
     const curtainRevealMs = 760;
+    /* Menus open behind a small living wave that ends as a straight line. */
+    const waveAt = (u, phase) => 0.64 * Math.sin(u * 7.6 + phase) + 0.36 * Math.sin(u * 14.3 - phase * 1.5);
+    function playWave(duration, draw, done) {
+      const started = performance.now();
+      let frame = 0;
+      let ended = false;
+      const finish = () => {
+        if (ended) return;
+        ended = true;
+        cancelAnimationFrame(frame);
+        done();
+      };
+      const step = now => {
+        if (signal.aborted) return;
+        const time = Math.min(1, Math.max(0, (now - started) / duration));
+        if (time === 1) { finish(); return; }
+        draw(time, time * duration / 520);
+        frame = requestAnimationFrame(step);
+      };
+      draw(0, 0);
+      frame = requestAnimationFrame(step);
+      return finish;
+    }
+    let settleMenuWave = null;
+    function waveMenuOpen() {
+      settleMenuWave?.();
+      const edge = document.querySelector('.jd-panel-edge');
+      if (!edge || reducedMotion.matches) return;
+      const [paper, line] = edge.querySelectorAll('path');
+      const height = window.innerHeight;
+      const reach = window.innerWidth <= 800 ? 12 : 16;
+      const points = 48;
+      void edge.offsetWidth;
+      edge.classList.add('is-waving');
+      settleMenuWave = playWave(1100, (time, phase) => {
+        const swell = reach * (1 - time) ** 1.7;
+        let path = '';
+        for (let i = 0; i <= points; i++) {
+          const x = 47.5 - swell * (1 + waveAt(i / points, phase)) / 2;
+          path += `${i ? 'L' : 'M'}${x.toFixed(2)} ${(height * i / points).toFixed(1)}`;
+        }
+        line.setAttribute('d', path);
+        line.style.strokeOpacity = (0.07 + 0.2 * (1 - time)).toFixed(3);
+        paper.setAttribute('d', `${path}H48V0Z`);
+      }, () => {
+        edge.classList.remove('is-waving');
+        settleMenuWave = null;
+      });
+    }
+    const settlePanelWave = new Map();
+    function wavePanelOpen(panel) {
+      settlePanelWave.get(panel)?.();
+      if (!panel || reducedMotion.matches) return;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const reach = width <= 800 ? 12 : 18;
+      const points = 40;
+      panel.classList.add('jd-wave-opening');
+      const interrupt = () => settlePanelWave.get(panel)?.();
+      // Scrolling straight away must never meet a half-covered panel.
+      panel.addEventListener('wheel', interrupt, { passive: true });
+      panel.addEventListener('touchmove', interrupt, { passive: true });
+      settlePanelWave.set(panel, playWave(760, (time, phase) => {
+        const eased = 1 - (1 - time) ** 2.6;
+        const swell = reach * Math.min(1, time * 6) * (1 - time) ** 0.8;
+        const edge = [];
+        for (let i = points; i >= 0; i--) {
+          const y = Math.max(0, height * eased + swell * waveAt(i / points, phase));
+          edge.push(`${((width + 4) * i / points - 2).toFixed(1)}px ${y.toFixed(1)}px`);
+        }
+        panel.style.clipPath = `polygon(-2px 0px, ${width + 2}px 0px, ${edge.join(', ')})`;
+      }, () => {
+        panel.style.clipPath = '';
+        panel.classList.remove('jd-wave-opening');
+        panel.removeEventListener('wheel', interrupt);
+        panel.removeEventListener('touchmove', interrupt);
+        settlePanelWave.delete(panel);
+      }));
+    }
+    /* A dark category fills from below, like the category curtain returning as a tide. */
+    const toneWaveMs = 1350;
+    function buildToneWave() {
+      const wave = document.createElement('div');
+      wave.className = 'jd-tone-wave';
+      wave.setAttribute('aria-hidden', 'true');
+      const rise = document.createElement('div');
+      rise.className = 'jd-tone-wave-rise';
+      wave.appendChild(rise);
+      // Two identical periods side by side let each crest drift without a seam.
+      const layers = [
+        { opacity: 0.45, base: 52, swell: 18, ripple: 12, phase: 2.9, drift: -10 },
+        { opacity: 1, base: 62, swell: 22, ripple: 13, phase: 3.6, drift: -16 },
+      ];
+      const crests = layers.map(({ opacity, base, swell, ripple, phase, drift }) => {
+        let line = '';
+        for (let x = 0; x <= 200; x++) {
+          const angle = (x / 100) * Math.PI * 2;
+          const y = base + swell * Math.sin(angle + phase) * 0.8 + ripple * Math.sin(angle * 2 + phase * 1.7);
+          line += `${x ? 'L' : 'M'}${x} ${y.toFixed(2)}`;
+        }
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 200 100');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.style.opacity = String(opacity);
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `${line}L200 100L0 100Z`);
+        svg.appendChild(path);
+        rise.appendChild(svg);
+        return { svg, drift };
+      });
+      return { wave, rise, crests };
+    }
+    function fillGalleryTone(root) {
+      const { wave, rise, crests } = buildToneWave();
+      if (typeof rise.animate !== 'function') { root.classList.add('jd-tone-dark'); return; }
+      // Hold each label in its light colour until the crest reaches it.
+      const labels = Array.from(document.querySelectorAll(
+        '#jd-normal-nav, #jd-counter, .jd-current-location, #jd-masters-info-button, #jd-hint-arrows'
+      ));
+      labels.forEach(label => {
+        label.style.setProperty('--jd-text', '#1a1a18');
+        label.style.setProperty('--jd-line', '#e6e6e6');
+      });
+      root.classList.add('jd-tone-dark', 'jd-tone-filling');
+      document.body.appendChild(wave);
+      const crest = crests[0].svg.getBoundingClientRect().height;
+      const height = window.innerHeight;
+      const timing = { duration: toneWaveMs, easing: 'cubic-bezier(0.45, 0.02, 0.4, 1)', fill: 'both' };
+      const rising = rise.animate([
+        { transform: `translate3d(0, ${height}px, 0)` },
+        { transform: `translate3d(0, ${-crest}px, 0)` },
+      ], timing);
+      crests.forEach(({ svg, drift }) => svg.animate([
+        { transform: 'translate3d(0, 0, 0) scaleY(0.7)' },
+        { transform: `translate3d(${drift * 0.5}%, 0, 0) scaleY(1)`, offset: 0.5 },
+        { transform: `translate3d(${drift}%, 0, 0) scaleY(0.8)` },
+      ], { duration: toneWaveMs, easing: 'linear', fill: 'both' }));
+      // Ask the same easing when the crest passes each label.
+      const probe = rise.animate(null, timing);
+      probe.pause();
+      labels.forEach(label => {
+        const box = label.getBoundingClientRect();
+        const middle = box.top + box.height / 2;
+        let passes = 0;
+        for (; passes < toneWaveMs; passes += 10) {
+          probe.currentTime = passes;
+          const progress = probe.effect.getComputedTiming().progress ?? 1;
+          if (height - (height + crest) * progress + crest * 0.55 <= middle) break;
+        }
+        setTimeout(() => {
+          label.style.transition = '--jd-text 200ms ease, --jd-line 200ms ease';
+          label.style.removeProperty('--jd-text');
+          label.style.removeProperty('--jd-line');
+          setTimeout(() => label.style.removeProperty('transition'), 240);
+        }, Math.max(0, passes - 60));
+      });
+      probe.cancel();
+      rising.finished.catch(() => {}).then(() => {
+        if (signal.aborted) return;
+        root.classList.remove('jd-tone-filling');
+        wave.remove();
+        window.jdSyncBrowserTheme();
+      });
+    }
+    function applyGalleryTone(delay = 0) {
+      const root = document.documentElement;
+      if (root.dataset.galleryTone !== 'dark') return;
+      setTimeout(() => {
+        // The splash calls this again once it has left the screen.
+        if (signal.aborted || root.classList.contains('jd-tone-dark')
+          || root.classList.contains('jd-splash-active')) return;
+        if (reducedMotion.matches) root.classList.add('jd-tone-dark');
+        else fillGalleryTone(root);
+        window.jdSyncBrowserTheme();
+      }, reducedMotion.matches ? 0 : delay);
+    }
 
     if (cursor && cursor.parentElement !== document.body) document.body.appendChild(cursor);
 
@@ -3718,7 +4029,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let counterSignature = '';
     const preparedImages = new WeakMap();
     const photoFocusAnimations = new WeakMap();
-    const desktopPhotoMotion = { blur: 1.04625, brightness: 0.86, offset: 6.045, rotation: 1.04625, scale: 0.9941875, duration: 360 };
+    const desktopPhotoMotion = { blur: 0, brightness: 1, offset: 8, rotation: 0, scale: 1, duration: 640, delay: 170 };
+    // Browsing several photos in a row keeps the original brisk pace.
+    const quickPhotoMotion = { ...desktopPhotoMotion, duration: 360, delay: 0 };
+    let lastPhotoChangeAt = -Infinity;
 
     function animatePhotoFocus(slide, direction, entering, motion) {
       if (!slide || slide.classList.contains('jd-text-slide') || reducedMotion.matches) return;
@@ -3749,8 +4063,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         if (typeof img.animate === 'function') {
           const animation = img.animate(frames, {
             duration: motion.duration,
+            delay: entering ? motion.delay : 0,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'none',
+            fill: 'backwards',
           });
           const handle = { cancel: () => animation.cancel() };
           photoFocusAnimations.set(img, handle);
@@ -3802,6 +4117,229 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       });
     }
 
+    /* Edge glow: a soft trace of the arriving photograph on the edge it comes from. */
+    const glowOnDark = document.documentElement.dataset.galleryTone === 'dark';
+    // White paper swallows a tint that would already glow on black.
+    const glowPeak = glowOnDark ? 0.7 : /mustavalkoinen|black-and-white/.test(location.pathname) ? 0.5 : 0.82;
+    function createGlowEdge(side) {
+      const edge = document.createElement('div');
+      edge.className = `jd-edge-glow jd-edge-glow-${side}`;
+      edge.setAttribute('aria-hidden', 'true');
+      edge.appendChild(document.createElement('canvas'));
+      return edge;
+    }
+    const glowBefore = createGlowEdge('before');
+    const glowAfter = createGlowEdge('after');
+    slideshow.before(glowBefore, glowAfter);
+    const [glowTops, glowBottoms] = [['top', '#jd-bottom-nav'], ['bottom', '.jd-mobile-edge-bottom']].map(([side, cover]) => {
+      const behindPhotos = createGlowEdge(side);
+      slideshow.prepend(behindPhotos);
+      const inBar = createGlowEdge(side);
+      const bar = document.createElement('div');
+      bar.className = 'jd-glow-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.appendChild(inBar);
+      document.querySelector(cover)?.prepend(bar);
+      return [behindPhotos, inBar];
+    });
+    const mobileGlow = { index: -1, top: 0, bottom: 0 };
+    const glowSources = new Map();
+    let glowOrigin = null;
+
+    // The small thumbnail is enough: only its broad areas of colour are used.
+    function prepareGlow(index) {
+      const item = data[index];
+      const source = item?.thumb || item?.images?.[0]?.thumb;
+      if (!source || glowSources.has(index) || reducedMotion.matches) return;
+      const image = new Image();
+      image.decoding = 'async';
+      image.fetchPriority = 'low';
+      glowSources.set(index, image);
+      image.onerror = () => glowSources.delete(index);
+      image.src = source;
+    }
+    // Photos on the media host cannot be read pixel by pixel, but they can be drawn,
+    // so the light is composed entirely with canvas operations.
+    function drawGlow(edge, index, side) {
+      const image = glowSources.get(index);
+      if (!image?.complete || !image.naturalWidth) return false;
+      const key = `${index}-${side}`;
+      if (edge.dataset.glow === key) return true;
+      const vertical = side === 'top' || side === 'bottom';
+      const canvas = edge.firstElementChild;
+      const width = canvas.width = vertical ? 72 : 36;
+      const height = canvas.height = vertical ? 36 : 72;
+      const context = canvas.getContext('2d');
+      const small = document.createElement('canvas');
+      small.width = vertical ? 4 : 2;
+      small.height = vertical ? 2 : 4;
+      const reduced = small.getContext('2d');
+      if (!context || !reduced) return false;
+      // Take the half of the photo that enters first.
+      const { naturalWidth: w, naturalHeight: h } = image;
+      const crop = {
+        right: [0, 0, w / 2, h], left: [w / 2, 0, w / 2, h],
+        bottom: [0, 0, w, h / 2], top: [0, h / 2, w, h / 2],
+      }[side];
+      reduced.imageSmoothingQuality = 'high';
+      // In two steps, so each broad field is a true average and no detail shimmers through.
+      const middle = document.createElement('canvas');
+      middle.width = middle.height = 32;
+      const halfway = middle.getContext('2d');
+      halfway.imageSmoothingQuality = 'high';
+      halfway.drawImage(image, ...crop, 0, 0, 32, 32);
+      reduced.drawImage(middle, 0, 0, small.width, small.height);
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(small, 0, 0, width, height);
+      if (glowOnDark) {
+        // Night photographs need lifting; their own shadows stay dark and break up the shape.
+        context.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 2; i++) context.drawImage(canvas, 0, 0);
+        context.globalCompositeOperation = 'luminosity';
+        context.globalAlpha = 0.5;
+        context.fillStyle = '#969696';
+      } else {
+        // On white paper keep the hue but lift every photo to the same light tint.
+        context.globalCompositeOperation = 'luminosity';
+        context.globalAlpha = 0.8;
+        context.fillStyle = '#a2a2a2';
+      }
+      context.fillRect(0, 0, width, height);
+      // An uneven edge, different for each photograph but always the same for one.
+      let seed = index * 7.13 + side.length * 3.7 + 1;
+      const random = () => { seed = (Math.sin(seed) * 43758.5453) % 1; return Math.abs(seed); };
+      const mask = document.createElement('canvas');
+      mask.width = width; mask.height = height;
+      const shape = mask.getContext('2d');
+      const length = vertical ? width : height;
+      const depth = vertical ? height : width;
+      for (let i = 0; i < 3; i++) {
+        const along = length * (0.24 + 0.26 * i + (random() - 0.5) * 0.14);
+        const reach = depth * (0.6 + random() * 0.4);
+        const spread = length * (0.27 + random() * 0.14);
+        const strength = 0.5 + random() * 0.4;
+        shape.save();
+        if (side === 'right') shape.translate(width, along);
+        else if (side === 'left') shape.translate(0, along);
+        else if (side === 'bottom') shape.translate(along, height);
+        else shape.translate(along, 0);
+        shape.scale(vertical ? spread : reach, vertical ? reach : spread);
+        const light = shape.createRadialGradient(0, 0, 0, 0, 0, 1);
+        // A bell curve has no visible rim, unlike a straight gradient.
+        for (let stop = 0; stop <= 8; stop++) {
+          const fall = (Math.exp(-4 * (stop / 8) ** 2) - Math.exp(-4)) / (1 - Math.exp(-4));
+          light.addColorStop(stop / 8, `rgba(0, 0, 0, ${(strength * fall).toFixed(3)})`);
+        }
+        shape.fillStyle = light;
+        shape.fillRect(-1, -1, 2, 2);
+        shape.restore();
+      }
+      context.globalAlpha = 1;
+      context.globalCompositeOperation = 'destination-in';
+      context.drawImage(mask, 0, 0);
+      if (!vertical) {
+        // Die out before the header so its edge never cuts the light.
+        const ends = context.createLinearGradient(0, 0, 0, height);
+        ends.addColorStop(0.09, 'rgba(0, 0, 0, 0)');
+        ends.addColorStop(0.32, '#000');
+        ends.addColorStop(0.74, '#000');
+        ends.addColorStop(0.97, 'rgba(0, 0, 0, 0)');
+        context.fillStyle = ends;
+        context.fillRect(0, 0, width, height);
+      }
+      context.globalCompositeOperation = 'source-over';
+      edge.dataset.glow = key;
+      return true;
+    }
+    function glowReady() {
+      return !reducedMotion.matches
+        && (!glowOnDark || document.documentElement.classList.contains('jd-tone-dark'));
+    }
+    function pulseDesktopGlow(index, direction) {
+      const edge = direction > 0 ? glowAfter : glowBefore;
+      if (!glowReady() || typeof edge.animate !== 'function') return;
+      // Continue from the visible strength when images change quickly.
+      const from = getComputedStyle(edge).opacity;
+      edge.getAnimations().forEach(animation => animation.cancel());
+      if (!drawGlow(edge, index, direction > 0 ? 'right' : 'left')) return;
+      edge.animate([
+        { opacity: from, transform: `translate3d(${direction * 22}%, 1.5%, 0)`, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        { opacity: glowPeak, transform: 'translate3d(0, 0, 0)', offset: glowOnDark ? 0.18 : 0.14, easing: glowOnDark ? 'cubic-bezier(0.35, 0, 0.25, 1)' : 'cubic-bezier(0.5, 0, 0.4, 1)' },
+        { opacity: 0, transform: `translate3d(${direction * 10}%, -2.5%, 0)` },
+      ], { duration: glowOnDark ? 1150 : 1500 });
+    }
+    // While photos slide sideways the light rides just ahead of the arriving photo's edge:
+    // it wakes at the screen edge first and melts away as the photo settles.
+    const wheelGlow = { index: -1, left: 0, right: 0, levels: [0, 0] };
+    function paintWheelGlow(position, target) {
+      if (!glowReady()) return;
+      const direction = Math.sign(target - position);
+      const incoming = direction > 0 ? Math.floor(position) + 1 : Math.ceil(position) - 1;
+      const index = direction ? visibleIndices[incoming] : undefined;
+      if (index !== undefined && wheelGlow.index !== index) {
+        const photos = Array.from(slides[index].querySelectorAll('img'));
+        wheelGlow.index = index;
+        wheelGlow.left = photos.length ? Math.min(...photos.map(img => img.offsetLeft)) : 0;
+        wheelGlow.right = photos.length ? wheelWidth - Math.max(...photos.map(img => img.offsetLeft + img.offsetWidth)) : 0;
+      }
+      const progress = index === undefined ? 1 : 1 - Math.abs(incoming - position);
+      [[glowBefore, -1, 'left'], [glowAfter, 1, 'right']].forEach(([edge, way, side], i) => {
+        const active = way === direction && index !== undefined && drawGlow(edge, index, side);
+        const goal = active ? glowPeak * Math.sin(Math.PI * progress ** 0.4) : 0;
+        // Ease towards the goal so a change of direction never flashes.
+        wheelGlow.levels[i] += (goal - wheelGlow.levels[i]) * 0.4;
+        edge.style.opacity = wheelGlow.levels[i].toFixed(3);
+        if (!active) return;
+        const travelled = progress * wheelWidth - (way > 0 ? wheelGlow.left : wheelGlow.right);
+        edge.style.transform = `translate3d(${(-way * Math.max(0, travelled)).toFixed(1)}px, 0, 0)`;
+      });
+    }
+    function clearWheelGlow() {
+      wheelGlow.index = -1;
+      wheelGlow.levels.fill(0);
+      [glowBefore, glowAfter].forEach(edge => {
+        edge.style.removeProperty('opacity');
+        edge.style.removeProperty('transform');
+      });
+    }
+    // On touch the glow follows the finger: it climbs from the edge, rides ahead of the
+    // arriving photo and is gone when the photo settles.
+    function paintMobileGlow() {
+      if (!glowReady() || mobileCentres.length < 2) return;
+      const centre = window.scrollY + window.innerHeight / 2;
+      const last = mobileCentres.length - 1;
+      let lower = 0;
+      while (lower < last - 1 && centre > mobileCentres[lower + 1].centre) lower++;
+      const step = mobileCentres[lower + 1].centre - mobileCentres[lower].centre;
+      const position = Math.max(0, Math.min(last, lower + (centre - mobileCentres[lower].centre) / step));
+      if (glowOrigin === null || Math.abs(position - glowOrigin) >= 0.995) glowOrigin = Math.round(position);
+      const travel = position - glowOrigin;
+      const progress = Math.abs(travel);
+      const direction = Math.sign(travel);
+      const incoming = direction ? mobileCentres[glowOrigin + direction] : undefined;
+      if (incoming && mobileGlow.index !== incoming.index) {
+        const slideBox = slides[incoming.index].getBoundingClientRect();
+        const boxes = Array.from(slides[incoming.index].querySelectorAll('img'), img => img.getBoundingClientRect());
+        const middle = slideBox.top + slideBox.height / 2;
+        mobileGlow.index = incoming.index;
+        mobileGlow.top = boxes.length ? Math.min(...boxes.map(box => box.top)) - middle : 0;
+        mobileGlow.bottom = boxes.length ? Math.max(...boxes.map(box => box.bottom)) - middle : 0;
+      }
+      const photoCentre = incoming ? incoming.centre - window.scrollY : 0;
+      const ride = direction > 0
+        // The bars (94px and 71px) hide the photo at first, so the light waits for its edge.
+        ? Math.min(0, photoCentre + mobileGlow.top - window.innerHeight + 94)
+        : Math.max(0, photoCentre + mobileGlow.bottom - 71);
+      const strength = (glowPeak * Math.sin(Math.PI * progress ** 0.55)).toFixed(3);
+      [[glowTops, -1, 'top'], [glowBottoms, 1, 'bottom']].forEach(([edges, way, side]) => {
+        edges.forEach(edge => {
+          const active = direction === way && progress > 0.004 && incoming && drawGlow(edge, incoming.index, side);
+          edge.style.opacity = active ? strength : '0';
+          edge.style.transform = active ? `translate3d(0, ${ride.toFixed(1)}px, 0)` : '';
+        });
+      });
+    }
+
     function prepareNearbyImages(index) {
       const vi = visibleIndices.indexOf(index);
       if (vi < 0) return;
@@ -3809,6 +4347,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       [vi, vi + 1, vi + 2, vi - 1].forEach(position => {
         const target = visibleIndices[position];
         if (target === undefined) return;
+        if (position !== vi) prepareGlow(target);
         slideImages[target].forEach(img => {
           if (position === vi && img.fetchPriority === 'low') img.fetchPriority = 'auto';
           if (img.loading !== 'eager') img.loading = 'eager';
@@ -4195,7 +4734,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     let wheelCommitting = false;
     const wheelStep = 36;
     const wheelBoundaryStep = 150;
-    const wheelSnapDuration = 500;
+    const wheelSnapDuration = 820;
     const wheelQuietResetMs = 220;
     const wheelSilenceMinAfterAdvanceMs = 260;
     const wheelLockMinMs = 300;
@@ -4284,6 +4823,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (!wheelMotion) return;
       cancelAnimationFrame(wheelMotion.frame);
       slideshow.classList.add('wheel-restoring');
+      clearWheelGlow();
       wheelMotion.painted.forEach(slide => {
         slide.classList.remove('wheel-motion');
         slide.style.removeProperty('transform');
@@ -4352,6 +4892,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         }
       });
       motion.painted = near;
+      paintWheelGlow(position, motion.target);
       if (position !== motion.target) {
         motion.frame = requestAnimationFrame(paintWheelMotion);
       } else {
@@ -4370,6 +4911,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         cancelAnimationFrame(wheelRestoreFrame);
         slideshow.classList.remove('wheel-restoring');
         slideshow.classList.add('wheel-browsing');
+        [glowBefore, glowAfter].forEach((edge, i) => {
+          wheelGlow.levels[i] = Number(getComputedStyle(edge).opacity) || 0;
+          edge.getAnimations?.().forEach(animation => animation.cancel());
+        });
       }
       const sample = sampleWheelMotion(now);
       // Carry the current speed into a new destination without restarting from rest.
@@ -4611,9 +5156,15 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       const direction = Math.sign(idx - current) || 1;
       if (didChangeSlide && !isMobile && !wheelCommitting && !fromNativeScroll) {
         // Keep wheel browsing as a pure horizontal slide; focus motion runs on click/keyboard changes.
-        animatePhotoFocus(outgoingSlide, direction, false, desktopPhotoMotion);
-        animatePhotoFocus(slides[idx], direction, true, desktopPhotoMotion);
+        const changedAt = performance.now();
+        const quick = changedAt - lastPhotoChangeAt < 600;
+        lastPhotoChangeAt = changedAt;
+        slideshow.classList.toggle('is-quick', quick);
+        const motion = quick ? quickPhotoMotion : desktopPhotoMotion;
+        animatePhotoFocus(outgoingSlide, direction, false, motion);
+        animatePhotoFocus(slides[idx], direction, true, motion);
       }
+      if (didChangeSlide && !isMobile && !wheelCommitting) pulseDesktopGlow(idx, direction);
       if (outgoingSlide) outgoingSlide.classList.remove('active');
       if (localThumbs[current]) localThumbs[current].classList.remove('is-active');
       current = idx;
@@ -4727,6 +5278,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     function syncMobileSlide() {
       mobileScrollFrame = 0;
       if (mobileScrollBlocked()) return;
+      paintMobileGlow();
       const centre = window.scrollY + window.innerHeight / 2;
       const nearest = nearestMobilePosition();
       let position = mobileCentres.findIndex(item => item.index === displayedIndex);
@@ -5037,7 +5589,9 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
     bindHintArrow('.jd-hint-arrow.left', -1);
     bindHintArrow('.jd-hint-arrow.right', 1);
 
+    listen(document, 'pointerdown', () => document.documentElement.classList.add('jd-quiet-focus'), { passive: true, capture: true });
     listen(document, 'keydown', e => {
+      if (e.key === 'Tab') document.documentElement.classList.remove('jd-quiet-focus');
       if (e.key === 'Escape' && !e.defaultPrevented && !e.repeat) {
         if (indexPanel.classList.contains('is-open')) window.closeIndexPanel();
         else if (aboutPanel.classList.contains('is-open')) window.closeAboutPanel();
@@ -5057,6 +5611,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (!forward && !backward && !space) return;
       e.preventDefault();
       document.body.classList.add('user-has-interacted');
+      document.documentElement.classList.add('jd-quiet-focus');
       goToRelative(backward ? -1 : 1);
     });
 
@@ -5295,10 +5850,10 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         });
       }
 
-      // Keep the selected photo first and start every visible thumbnail within 650 ms.
+      // Keep the selected photo first and start every visible thumbnail within 320 ms.
       const hasAnchor = ordered[0].el === anchorThumb;
-      const lead = hasAnchor ? 160 : 120;
-      const step = Math.min(110, (650 - lead) / Math.max(1, ordered.length - (hasAnchor ? 2 : 1)));
+      const lead = hasAnchor ? 90 : 60;
+      const step = Math.min(40, (320 - lead) / Math.max(1, ordered.length - (hasAnchor ? 2 : 1)));
       let maxDelayMs = 0;
       ordered.forEach((item, i) => {
         const rank = hasAnchor ? i - 1 : i;
@@ -5308,7 +5863,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         item.el.classList.add('thumb-animate');
       });
       animatedThumbs = ordered.map(item => item.el);
-      thumbAnimCleanupTimer = setTimeout(clearThumbAnimations, maxDelayMs + 1420);
+      thumbAnimCleanupTimer = setTimeout(clearThumbAnimations, maxDelayMs + 760);
     }
 
     localThumbs.forEach(thumb => {
@@ -5351,6 +5906,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       document.body.classList.add('thumbs-is-open');
       if (cursor) cursor.style.display = 'none';
       document.body.style.cursor = 'auto';
+      wavePanelOpen(thumbsPanel);
       thumbsPanel.classList.add('is-open');
       
       if (typeof window.closeIndexPanel === 'function') window.closeIndexPanel({ restoreFocus: false });
@@ -5495,6 +6051,8 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
           }, 1100);
         }
         document.body.classList.add('is-entering-ready');
+        // The wave starts to rise while the last of the curtain is still leaving.
+        applyGalleryTone(categoryArrival ? 480 : 150);
         if (!getSession('jd-hints-seen')) {
           const hintArrows = document.getElementById('jd-hint-arrows');
           if (hintArrows) hintArrows.classList.add('show-hints');
@@ -5630,6 +6188,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       menuTrigger = trigger;
       if (indexPanel) { indexPanel.style.transition = ''; indexPanel.style.transform = ''; indexPanel.classList.add('is-open'); }
       indexOverlay?.classList.add('is-open'); document.body.classList.add('index-is-open');
+      waveMenuOpen();
       indexBtnBottom?.setAttribute('aria-expanded', 'true');
       allSeriesBtn?.setAttribute('aria-expanded', 'true');
       if (cursor) cursor.style.display = 'none';
@@ -5650,6 +6209,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
       if (!indexPanel?.classList.contains('is-open')) return;
       clearTimeout(previewSwitchTimeout);
       clearTimeout(previewHideTimeout);
+      settleMenuWave?.();
       if (indexPanel) { indexPanel.style.transition = ''; indexPanel.style.transform = ''; indexPanel.classList.remove('is-open'); }
       indexOverlay?.classList.remove('is-open'); document.body.classList.remove('index-is-open');
       indexBtnBottom?.setAttribute('aria-expanded', 'false');
@@ -5812,6 +6372,7 @@ const switchLangCatLabel = getCategoryLabel(categorySlug, activeLang === 'fi' ? 
         if (aboutUsesPage && !mobilePanelOpen) mobileRequestedIndex = mobileNavigationIndex();
         document.documentElement.classList.add('jd-about-document');
         document.body.classList.add('about-is-open');
+        wavePanelOpen(aboutPanel);
         aboutPanel.classList.add('is-open');
         scrollAboutTo(0, 'instant');
         syncAboutMotion();

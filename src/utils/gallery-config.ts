@@ -23,6 +23,8 @@ export interface CategoryConfig {
   data: any[];
   label: (lang: Lang) => string;
   description: Record<Lang, string>;
+  /** The gallery fades to this tone after the category has opened. */
+  tone?: 'dark';
 }
 
 export const CATEGORIES: CategoryConfig[] = [
@@ -42,6 +44,7 @@ export const CATEGORIES: CategoryConfig[] = [
     enSlug: 'masters-2026',
     group: 'primary',
     data: masters,
+    tone: 'dark',
     label: () => 'Hasselblad Masters 2026',
     description: {
       fi: 'Aatu Alatalon Hasselblad Masters 2026 -kilpailun Project//21-kategorian finalistisarja.',
@@ -196,6 +199,10 @@ export function getCategoryUrl(key: string, lang: Lang): string {
 export function getCategoryLabel(key: string, lang: Lang, fallback = ''): string {
   const cat = CATEGORY_BY_KEY.get(key);
   return cat ? cat.label(lang) : (fallback || key);
+}
+
+export function getCategoryTone(key: string) {
+  return CATEGORY_BY_KEY.get(key)?.tone;
 }
 
 export function getCategoryDescription(key: string, lang: Lang): string {
