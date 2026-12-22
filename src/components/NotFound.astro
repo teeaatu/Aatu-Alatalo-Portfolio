@@ -8,6 +8,14 @@ const titles = {
   fi: '404 — Sivua ei löytynyt | Aatu Alatalo',
   en: '404 — Page not found | Aatu Alatalo',
 };
+const descriptions = {
+  fi: 'Sivua ei löytynyt — Aatu Alatalo',
+  en: 'Page not found — Aatu Alatalo',
+};
+const imageAlts = {
+  fi: 'Yksinäinen hahmo Bilbaon rannikkoaalloissa',
+  en: 'Solitary figure by the coastal waves in Bilbao',
+};
 ---
 <!doctype html>
 <html lang={language}>
@@ -16,6 +24,7 @@ const titles = {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="only light">
+  <meta name="description" content={descriptions[language]}>
   <meta name="theme-color" content="#f8f7f4">
   <title>{titles[language]}</title>
   <link rel="icon" href="/favicon.ico">
@@ -23,16 +32,20 @@ const titles = {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
   <!-- The host serves the root error document for missing URLs in both languages. -->
-  <script define:vars={{ titles }}>
+  <script define:vars={{ titles, descriptions, imageAlts }}>
     if (/^\/en(?:\/|$)/.test(window.location.pathname)) {
       document.documentElement.lang = 'en';
       document.title = titles.en;
+      document.querySelector('meta[name="description"]')?.setAttribute('content', descriptions.en);
+      document.addEventListener('DOMContentLoaded', () => {
+        document.querySelector('figure img')?.setAttribute('alt', imageAlts.en);
+      });
     }
   </script>
 </head>
 <body>
   <header class="masthead">
-    <a class="wordmark" href="/recent/" data-language="fi">Aatu Alatalo</a>
+    <a class="wordmark" href="/" data-language="fi">Aatu Alatalo</a>
     <a class="wordmark" href="/en/" data-language="en">Aatu Alatalo</a>
     <a class="language" href="/en/404/" hreflang="en" lang="en" data-language="fi">In English</a>
     <a class="language" href="/404.html" hreflang="fi" lang="fi" data-language="en">Suomeksi</a>
@@ -43,7 +56,7 @@ const titles = {
       <p class="code">404</p>
       <h1>Sivua ei löytynyt.</h1>
       <p>Osoite on voinut muuttua tai sivu on poistettu.</p>
-      <a class="return" href="/recent/">Palaa uusimpiin kuviin</a>
+      <a class="return" href="/">Palaa uusimpiin kuviin</a>
     </section>
     <section class="message" data-language="en">
       <p class="code">404</p>
@@ -59,7 +72,7 @@ const titles = {
         sizes="(min-width: 760px) 56vw, 92vw"
         width="800"
         height="533"
-        alt=""
+        alt={imageAlts[language]}
       >
       <figcaption>
         <em data-language="fi">Yksin</em>

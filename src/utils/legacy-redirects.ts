@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 const redirects = {
-  '/recent.html': '/recent/',
+  '/recent.html': '/',
   '/work1.html': '/work1/',
   '/work2.html': '/work2/',
   '/work3.html': '/work2/',
@@ -17,7 +17,7 @@ const redirects = {
   '/elaimet.html': '/elaimet/',
   '/masters-2026.html': '/masters-2026/',
   '/kuvaprojekti-ajasta-v365.html': '/kuvaprojekti-ajasta-v365/',
-  '/about.html': '/recent/#jd-about-panel',
+  '/about.html': '/#jd-about-panel',
   '/en/about.html': '/en/#jd-about-panel',
   '/en/animals.html': '/en/animals/',
   '/en/black-and-white-series.html': '/en/black-and-white-series/',
@@ -52,6 +52,8 @@ export const legacyRedirect: APIRoute = ({ props }) => {
 <html lang="${language}">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://aatualatalo.com${destination}">
   <meta http-equiv="refresh" content="0; url=${destination}">
   <title>${label}</title>
 </head>
