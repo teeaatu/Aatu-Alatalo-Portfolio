@@ -1,0 +1,147 @@
+---
+// Aloitusruutu: nimi tarkentuu mustalle, verho nousee ylös. Näkyy uudelleen 5 minuutin tauon jälkeen.
+const { lang } = Astro.props;
+---
+<div id="splash" class="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-title">AATU ALATALO</div>
+    <div class="splash-subtitle">{lang === 'fi' ? 'VALOKUVAAJA' : 'PHOTOGRAPHER'}</div>
+  </div>
+</div>
+<script is:inline>
+  (function () {
+    var KEY = 'jd_splash_last_active';
+    var COOLDOWN = 5 * 60 * 1000;
+    var root = document.documentElement;
+    var el = document.getElementById('splash');
+    var theme = document.querySelector('meta[name="theme-color"]');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var running = false;
+    var dismissed = false;
+    var lastTouch = 0;
+    var autoTimer, exitTimer, endTimer;
+
+    function expired() {
+      var stored = 0;
+      try { stored = Number(localStorage.getItem(KEY) || sessionStorage.getItem(KEY)); } catch (e) {}
+      return !(stored > 0) || Date.now() - stored >= COOLDOWN;
+    }
+    function mark() {
+      if (window.__jdLangRedirecting) return;
+      lastTouch = Date.now();
+      try { localStorage.setItem(KEY, String(lastTouch)); } catch (e) {}
+      try { sessionStorage.setItem(KEY, String(lastTouch)); } catch (e) {}
+    }
+    // Selainpalkin väri seuraa ruutua puhelimessa.
+    function canvas(dark) {
+      root.style.backgroundColor = dark ? '#000000' : '';
+      if (theme) theme.setAttribute('content', dark ? '#000000' : '#ffffff');
+    }
+    function finish() {
+      clearTimeout(autoTimer);
+      clearTimeout(exitTimer);
+      clearTimeout(endTimer);
+      running = false;
+      root.classList.remove('splash-active', 'splash-revealing');
+      el.classList.remove('is-exit', 'is-done');
+      canvas(false);
+    }
+    function dismiss() {
+      if (!running || dismissed) return;
+      dismissed = true;
+      clearTimeout(autoTimer);
+      if (reduced.matches) { finish(); return; }
+      el.classList.add('is-exit');
+      exitTimer = setTimeout(function () {
+        root.classList.add('splash-revealing');
+        canvas(false);
+        el.classList.add('is-done');
+        endTimer = setTimeout(finish, 1050);
+      }, 100);
+    }
+    function play() {
+      document.querySelectorAll('dialog[open]').forEach(function (dialog) { dialog.close(); });
+      running = true;
+      dismissed = false;
+      mark();
+      root.classList.add('splash-active');
+      canvas(true);
+      autoTimer = setTimeout(dismiss, 2400);
+    }
+    function replayIfExpired() {
+      if (running || reduced.matches || document.visibilityState !== 'visible' || !expired()) return false;
+      play();
+      return true;
+    }
+    function activity() {
+      if (running || replayIfExpired()) return;
+      if (Date.now() - lastTouch >= 30000) mark();
+    }
+
+    el.addEventListener('click', dismiss);
+    el.addEventListener('transitionend', function (event) {
+      if (event.target === el && event.propertyName === 'transform') finish();
+    });
+    window.addEventListener('keydown', function (event) {
+      if (!running) { activity(); return; }
+      dismiss();
+      if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') return;
+      // Näppäin vain ohittaa ruudun eikä samalla vaihda kuvaa takana.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+    document.addEventListener('pointerdown', activity, { passive: true });
+    window.addEventListener('wheel', activity, { passive: true });
+    document.addEventListener('visibilitychange', replayIfExpired);
+    window.addEventListener('pageshow', function (event) { if (event.persisted) replayIfExpired(); });
+
+    var forced = new URLSearchParams(location.search).has('splash');
+    if (!window.__jdLangRedirecting && !reduced.matches && (forced || expired())) play();
+  })();
+</script>
+
+<style is:global>
+  .splash { display: none; }
+  html.splash-active { overflow: hidden; }
+  html.splash-active:not(.splash-revealing) body > :not(.splash),
+  html.splash-active:not(.splash-revealing) body > :not(.splash) * { visibility: hidden !important; }
+  html.splash-active .splash {
+    --edge: clamp(38px, 6vh, 58px);
+    position: fixed; inset: 0; z-index: 2147483647;
+    display: flex; align-items: center; justify-content: center;
+    background: #000; cursor: pointer; touch-action: none;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    font-family: 'EB Garamond', Garamond, 'Adobe Garamond Pro', Georgia, serif;
+    transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  html.splash-active .splash.is-done { transform: translate3d(0, calc(-100% - var(--edge)), 0); pointer-events: none; }
+  /* Verhon aaltoileva alareuna */
+  .splash.is-done::after {
+    content: ''; position: absolute; left: 0; top: calc(100% - 1px);
+    width: 200%; height: var(--edge);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45.1C3.3 45.5 6.7 47.7 10 48.7C13.3 49.7 16.7 49.3 20 46.9C23.3 44.5 26.7 40.4 30 37.7C33.3 35.0 36.7 34.0 40 37.0C43.3 39.9 46.7 46.9 50 55.3C53.3 63.8 56.7 73.4 60 79.7C63.3 86.0 66.7 88.7 70 86.8C73.3 84.9 76.7 78.6 80 71.3C83.3 64.1 86.7 56.3 90 51.4C93.3 46.6 96.7 44.7 100 45.1V100H0Z'/%3E%3C/svg%3E") 0 0 / 50% 100% repeat-x;
+    transform: translate3d(0, 100%, 0) scaleY(-1); transform-origin: 0 0;
+    animation: splash-trough 1s ease-in-out both;
+  }
+  @keyframes splash-trough {
+    from { transform: translate3d(-12%, 20%, 0) scaleY(-0.2); }
+    40% { transform: translate3d(-7%, 85%, 0) scaleY(-0.85); }
+    to { transform: translate3d(0, 5%, 0) scaleY(-0.05); }
+  }
+  .splash-inner { text-align: center; padding: 0 1.5rem; transition: opacity 0.5s ease; }
+  .splash.is-exit .splash-inner { opacity: 0; transition: opacity 0.3s ease-out; }
+  .splash-title {
+    padding: 0.15em 0; white-space: nowrap; color: #f7f7f5;
+    font-size: clamp(2.1rem, 5.8vw, 4.8rem); line-height: 1.1; letter-spacing: 0.08em;
+    opacity: 0; animation: splash-focus 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s forwards;
+  }
+  .splash-subtitle {
+    margin-top: 1.2rem; padding: 0.15em 0; color: rgba(247, 247, 245, 0.52);
+    font-size: clamp(0.7rem, 1.3vw, 0.95rem); letter-spacing: 0.42em;
+    opacity: 0; animation: splash-focus 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.5s forwards;
+  }
+  @keyframes splash-focus {
+    from { opacity: 0; filter: blur(12px); transform: translate3d(0, 20px, 0); }
+    to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+  }
+</style>

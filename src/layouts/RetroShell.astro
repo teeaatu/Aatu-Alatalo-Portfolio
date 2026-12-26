@@ -1,6 +1,7 @@
 ---
 import { CATEGORIES, canonicalPath, getCategoryUrl, type Lang } from '../utils/gallery-config';
 import '../styles/retro.css';
+import Splash from '../components/Splash.astro';
 
 const { lang, active = '', title, description, translationUrl = '', image, imageAlt } = Astro.props;
 const en = (lang as Lang) === 'en';
@@ -44,7 +45,10 @@ const eventName = (s: string) => s === 'qstock26' ? 'Qstock 2026'
       var preferred = (navigator.languages && navigator.languages[0]) || navigator.language || '';
       var language = choice === 'fi' || choice === 'en' ? choice
         : preferred.toLowerCase().split('-')[0] === 'fi' ? 'fi' : 'en';
-      if (language === 'en') location.replace('/en/' + location.search + location.hash);
+      if (language === 'en') {
+        window.__jdLangRedirecting = true;
+        location.replace('/en/' + location.search + location.hash);
+      }
     })();
   </script>
   <title>{title}</title>
@@ -139,11 +143,14 @@ const eventName = (s: string) => s === 'qstock26' ? 'Qstock 2026'
     ]
   })} />
   <link rel="preconnect" href="https://media.aatualatalo.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <script is:inline>
     if (location.hash === '#jd-about-panel') location.replace((location.pathname.indexOf('/en/') === 0 ? '/en/about/' : '/minusta/'));
   </script>
 </head>
 <body>
+  <Splash lang={lang} />
   <a class="skip" href="#content">{en ? 'Skip to content' : 'Siirry sisältöön'}</a>
   <div class="page">
     <header class="banner">
