@@ -1,0 +1,152 @@
+---
+import type { Lang } from '../utils/gallery-config';
+interface Props { items: any[]; lang: Lang; thumbs?: boolean }
+const { items, lang, thumbs = true } = Astro.props;
+const en = lang === 'en';
+const first = items[0];
+const data = JSON.stringify(items).replace(/</g, '\\u003c');
+const sizes = '(max-width: 860px) 100vw, 720px';
+---
+{first && (
+<div class="viewer" data-viewer data-lang={lang}>
+  <script type="application/json" set:html={data}></script>
+  <div class="window">
+    <div class="screen" data-screen tabindex="0" aria-label={en ? 'Photo. Use arrow keys to browse.' : 'Kuva. Selaa nuolinäppäimillä.'}>
+      <div class="layer" data-layer>
+        {first.images.map((img: any) => (
+          <img src={img.src} srcset={img.srcset} sizes={sizes} width={img.width} height={img.height} alt={img.alt} fetchpriority="high" draggable="false" />
+        ))}
+      </div>
+      <div class="loading" data-loading hidden><span>{en ? 'Loading picture…' : 'Ladataan kuvaa…'}</span></div>
+    </div>
+    <div class="bar">
+      <p class="info"><span class="name" data-name>{first.title || (en ? 'Untitled' : 'Nimetön')}</span><span class="place" data-place aria-live="polite">{first.place || ' '}</span></p>
+      <div class="pager">
+        <button type="button" class="btn arrow" data-prev aria-label={en ? 'Previous' : 'Edellinen'}>←</button>
+        <span class="count" data-count>1 / {items.length}</span>
+        <button type="button" class="btn arrow" data-next aria-label={en ? 'Next' : 'Seuraava'}>→</button>
+      </div>
+    </div>
+  </div>
+
+  {thumbs && (
+    <section class="contact-sheet" aria-label={en ? 'All pictures' : 'Kaikki kuvat'}>
+      <h2 class="rule">{en ? 'All pictures' : 'Kaikki kuvat'}</h2>
+      <ol>
+        {items.map((item: any, i: number) => (
+          <li data-series={item.series}>
+            <a href={item.images[0].full} data-go={i} aria-current={i === 0 ? 'true' : undefined}>
+              <img src={item.images[0].thumb} alt={item.images[0].alt} loading="lazy" decoding="async" width="120" height="120" draggable="false" />
+              <span>{i + 1}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+</div>
+)}
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-viewer]')) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as unknown as T;
+    const all: any[] = JSON.parse($('script[type="application/json"]').textContent || '[]');
+    const en = root.dataset.lang === 'en';
+    const series = new URLSearchParams(location.search).get('series');
+    const main = !!$('.contact-sheet');
+    const shown = series && series !== 'all' && main ? all.filter(i => i.series === series) : all;
+    const items = shown.length ? shown : all;
+    const thumbs = [...root.querySelectorAll<HTMLAnchorElement>('[data-go]')];
+    if (items !== all) {
+      let n = 0;
+      for (const a of thumbs) {
+        const li = a.closest('li')!;
+        li.hidden = li.dataset.series !== series;
+        if (!li.hidden) { a.dataset.go = String(n); a.querySelector('span')!.textContent = String(++n); }
+      }
+    }
+    const screen = $('[data-screen]');
+    const loading = $('[data-loading]');
+    let at = 0, ticket = 0;
+
+    function picture(img: any, sizes: string) {
+      const el = new Image();
+      el.sizes = sizes; el.srcset = img.srcset; el.src = img.src; el.alt = img.alt;
+      el.width = img.width; el.height = img.height; el.draggable = false;
+      return el;
+    }
+    function text() {
+      const item = items[at];
+      $('[data-name]').textContent = item.title || (en ? 'Untitled' : 'Nimetön');
+      $('[data-count]').textContent = `${at + 1} / ${items.length}`;
+      $('[data-place]').textContent = item.place || '\u00a0';
+      for (const a of thumbs) {
+        if (Number(a.dataset.go) === at && !a.closest('li')!.hidden) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      }
+    }
+    async function show(index: number) {
+      at = (index + items.length) % items.length;
+      const mine = ++ticket;
+      text();
+      if (main) history.replaceState(null, '', `${location.pathname}${location.search}#img-${at + 1}`);
+      const layer = document.createElement('div');
+      layer.className = 'layer';
+      layer.append(...items[at].images.map((i: any) => picture(i, '(max-width: 860px) 100vw, 720px')));
+      // Show the progress bar only when the file is not ready almost at once.
+      const slow = setTimeout(() => { loading.hidden = false; }, 250);
+      await Promise.all([...layer.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+      clearTimeout(slow);
+      if (mine !== ticket) return;
+      loading.hidden = true;
+      layer.dataset.layer = '';
+      const old = [...screen.querySelectorAll('.layer')];
+      screen.insertBefore(layer, loading);
+      old.forEach(o => o.remove());
+      preload(at + 1); preload(at - 1);
+    }
+    // Fetch the neighbours ahead of time so the next click changes the picture at once.
+    function preload(index: number) {
+      for (const img of items[(index + items.length) % items.length].images) picture(img, '(max-width: 860px) 100vw, 720px');
+    }
+    function go(step: number) { show(at + step); }
+
+    $('[data-prev]').addEventListener('click', () => go(-1));
+    $('[data-next]').addEventListener('click', () => go(1));
+    for (const a of thumbs) a.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault(); show(Number(a.dataset.go));
+      $('.window').scrollIntoView({ block: 'start' });
+    });
+
+    // Click the left or right half of the picture, or swipe across it.
+    let x = 0, y = 0, swiped = false;
+    screen.addEventListener('pointerdown', e => { x = e.clientX; y = e.clientY; swiped = false; });
+    screen.addEventListener('pointerup', e => {
+      const dx = e.clientX - x;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - y)) { swiped = true; go(dx < 0 ? 1 : -1); }
+    });
+    screen.addEventListener('click', e => {
+      if (swiped) return;
+      const box = screen.getBoundingClientRect();
+      go(e.clientX < box.left + box.width / 2 ? -1 : 1);
+    });
+    screen.addEventListener('pointermove', e => {
+      const box = screen.getBoundingClientRect();
+      screen.style.cursor = e.clientX < box.left + box.width / 2 ? 'w-resize' : 'e-resize';
+    });
+
+    if (main) {
+      addEventListener('keydown', e => {
+        if (document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
+        if ((e.target as Element).closest?.('select, input, textarea')) return;
+        if (e.key === 'ArrowLeft') go(-1);
+        if (e.key === 'ArrowRight') go(1);
+      });
+      const wanted = Number(location.hash.match(/^#img-(\d+)$/)?.[1]);
+      if (items !== all || (wanted > 1 && wanted <= items.length)) show(wanted ? wanted - 1 : 0);
+    }
+    addEventListener('load', () => preload(at + 1), { once: true });
+  }
+</script>

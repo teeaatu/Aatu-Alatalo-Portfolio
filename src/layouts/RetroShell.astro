@@ -1,0 +1,221 @@
+---
+import { CATEGORIES, canonicalPath, getCategoryUrl, type Lang } from '../utils/gallery-config';
+import '../styles/retro.css';
+
+const { lang, active = '', title, description, translationUrl = '', image, imageAlt } = Astro.props;
+const en = (lang as Lang) === 'en';
+const site = 'https://aatualatalo.com';
+const canonical = site + canonicalPath(Astro.url.pathname);
+const other = canonicalPath(translationUrl || (en ? '/' : '/en/'));
+const home = en ? '/en/' : '/';
+const about = en ? '/en/about/' : '/minusta/';
+const shareImage = new URL(image || '/assets/images/aatu-alatalo-valokuvaaja-oulu.jpg', site).href;
+const shareAlt = imageAlt || (en ? 'Aatu Alatalo, photographer' : 'Aatu Alatalo, valokuvaaja');
+const own = canonicalPath(Astro.url.pathname);
+const fiUrl = site + (en ? other : own);
+const enUrl = site + (en ? own : other);
+const safeJsonForHtml = (value: unknown) =>
+  JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+const groups = [
+  { name: en ? 'Works' : 'Työt', list: CATEGORIES.filter(c => c.group === 'primary') },
+  { name: en ? 'Galleries' : 'Galleriat', list: CATEGORIES.filter(c => c.group === 'category') },
+  { name: en ? 'Project' : 'Projekti', list: CATEGORIES.filter(c => c.group === 'project') },
+];
+const events = [...new Set(CATEGORIES.find(c => c.key === 'tapahtumat')!.data.map((d: any) => d.series).filter(Boolean))] as string[];
+const eventName = (s: string) => s === 'qstock26' ? 'Qstock 2026'
+  : s.replace(/[-_]+/g, ' ').replace(/([a-zA-Z])(\d{2})$/, '$1 20$2').replace(/\b\w/g, c => c.toUpperCase());
+---
+<!doctype html>
+<html lang={lang} translate="no" class="notranslate">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light">
+  <meta name="robots" content="index, follow">
+  <meta name="google" content="notranslate">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="format-detection" content="telephone=no">
+  <!-- Only the unprefixed home page negotiates language; explicit URLs keep theirs. -->
+  <script is:inline>
+    (function () {
+      if (location.pathname !== '/') return;
+      var choice;
+      try { choice = localStorage.getItem('userLangChoice'); } catch (e) {}
+      var preferred = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      var language = choice === 'fi' || choice === 'en' ? choice
+        : preferred.toLowerCase().split('-')[0] === 'fi' ? 'fi' : 'en';
+      if (language === 'en') location.replace('/en/' + location.search + location.hash);
+    })();
+  </script>
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/favicon-192x192.png">
+  <link rel="apple-touch-icon" href="/assets/images/favicon-192x192.png">
+  <meta property="og:site_name" content="Aatu Alatalo">
+  <meta property="og:locale" content={en ? 'en_US' : 'fi_FI'}>
+  <meta property="og:locale:alternate" content={en ? 'fi_FI' : 'en_US'}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:type" content="website">
+  <meta property="og:image" content={shareImage}>
+  <meta property="og:image:alt" content={shareAlt}>
+  <meta property="og:url" content={canonical}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={shareImage}>
+  <meta name="twitter:image:alt" content={shareAlt}>
+  {translationUrl && <link rel="alternate" hreflang="fi" href={fiUrl} />}
+  {translationUrl && <link rel="alternate" hreflang="en" href={enUrl} />}
+  {translationUrl && <link rel="alternate" hreflang="x-default" href={enUrl} />}
+  <script type="application/ld+json" is:inline set:html={safeJsonForHtml({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://aatualatalo.com/#person",
+        "name": "Aatu Elias Alatalo",
+        "alternateName": ["Aatu Alatalo", "Teeaatu"],
+        "jobTitle": lang === 'en' ? "Photographer" : "Valokuvaaja",
+        "description": lang === 'en'
+          ? "Finnish photographer and Hasselblad Masters 2026 finalist (Project//21)."
+          : "Suomalainen valokuvaaja ja Hasselblad Masters 2026 -finalisti (Project//21).",
+        "url": "https://aatualatalo.com",
+        "image": "https://aatualatalo.com/assets/images/aatu-alatalo-valokuvaaja-oulu.jpg",
+        "birthDate": "2005-01-25",
+        "birthPlace": {
+          "@type": "Place",
+          "name": "Tyrnävä, Finland"
+        },
+        "homeLocation": {
+          "@type": "Place",
+          "name": "Oulu, Finland"
+        },
+        "nationality": {
+          "@type": "Country",
+          "name": "Finland"
+        },
+        "alumniOf": [
+          {
+            "@type": "EducationalOrganization",
+            "name": "Jokilaaksojen koulutuskuntayhtymä Jedu"
+          },
+          {
+            "@type": "EducationalOrganization",
+            "name": "Oulun ammattikorkeakoulu"
+          }
+        ],
+        "award": [
+          "Hasselblad Masters 2026 Finalist (Project//21)",
+          "SAKUstars 2023 Honorable Mention (Photographic Art in a Day)"
+        ],
+        "sameAs": [
+          "https://www.instagram.com/teeaatu/",
+          "https://www.linkedin.com/in/aatu-alatalo-b67274304/",
+          "https://www.hasselblad.com/inspiration/masters/2026/"
+        ],
+        "knowsAbout": [
+          "Photography",
+          "Fine Art Photography",
+          "Portrait Photography",
+          "Street Photography",
+          "Landscape Photography",
+          "Documentary Photography"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://aatualatalo.com/#website",
+        "url": "https://aatualatalo.com",
+        "name": "Aatu Alatalo Portfolio",
+        "description": description,
+        "publisher": {
+          "@id": "https://aatualatalo.com/#person"
+        },
+        "inLanguage": ["fi", "en"]
+      }
+    ]
+  })} />
+  <link rel="preconnect" href="https://media.aatualatalo.com">
+  <script is:inline>
+    if (location.hash === '#jd-about-panel') location.replace((location.pathname.indexOf('/en/') === 0 ? '/en/about/' : '/minusta/'));
+  </script>
+</head>
+<body>
+  <a class="skip" href="#content">{en ? 'Skip to content' : 'Siirry sisältöön'}</a>
+  <div class="page">
+    <header class="banner">
+      <a class="logo" href={home}>Aatu Alatalo</a>
+      <button type="button" class="burger" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu" aria-label={en ? 'Menu' : 'Valikko'}><span></span><span></span><span></span></button>
+    </header>
+
+    <dialog class="menu" id="menu" tabindex="-1" aria-label={en ? 'Main menu' : 'Päävalikko'}>
+      <div class="menu-head">
+        <a class="logo" href={home}>Aatu Alatalo</a>
+        <button type="button" class="burger close" aria-label={en ? 'Close menu' : 'Sulje valikko'}><span></span><span></span></button>
+      </div>
+      <nav class="menu-list">
+        {[[groups[0], groups[2]], [groups[1]]].map(column => (
+          <div>
+            {column.map(group => (
+              <>
+                <h2>{group.name}</h2>
+                <ul>
+                  {group.list.map(c => (
+                    <li>
+                      <a href={c.key === 'recent' ? home : getCategoryUrl(c.key, lang)} data-parent={c.key === 'tapahtumat' ? '' : undefined} aria-current={active === c.key ? 'page' : undefined}>{c.label(lang)}</a>
+                      {c.key === 'tapahtumat' && events.length > 1 && (
+                        <ul class="sub">
+                          {events.map(s => <li><a href={`${getCategoryUrl(c.key, lang)}?series=${encodeURIComponent(s)}`} data-series={s}>{eventName(s)}</a></li>)}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ))}
+          </div>
+        ))}
+        <div>
+          <h2>{en ? 'Information' : 'Tiedot'}</h2>
+          <ul>
+            <li><a href={about} aria-current={active === 'about' ? 'page' : undefined}>{en ? 'About me' : 'Minusta'}</a></li>
+            <li><a href="mailto:info@aatualatalo.com">{en ? 'E-mail me' : 'Lähetä postia'}</a></li>
+            <li><a href="https://www.instagram.com/teeaatu/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            <li><a href="https://www.linkedin.com/in/aatu-alatalo-b67274304/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li class="lang"><a href={other} hreflang={en ? 'fi' : 'en'} data-lang={en ? 'fi' : 'en'}>{en ? 'Suomeksi' : 'In English'}</a></li>
+          </ul>
+        </div>
+      </nav>
+    </dialog>
+
+      <main id="content" tabindex="-1">
+        <slot />
+      </main>
+
+    <footer>
+      <p>© {new Date().getFullYear()} Aatu Alatalo · <a href="mailto:info@aatualatalo.com">info@aatualatalo.com</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const menu = document.querySelector<HTMLDialogElement>('#menu')!;
+    const burger = document.querySelector<HTMLButtonElement>('.banner .burger')!;
+    burger.addEventListener('click', () => { menu.showModal(); menu.focus(); burger.setAttribute('aria-expanded', 'true'); });
+    menu.querySelector('.close')!.addEventListener('click', () => menu.close());
+    menu.addEventListener('close', () => burger.setAttribute('aria-expanded', 'false'));
+    const series = new URLSearchParams(location.search).get('series');
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-series]')) {
+      if (a.tagName === 'A' && a.dataset.series === series) {
+        a.setAttribute('aria-current', 'page');
+        document.querySelector('[data-parent]')?.removeAttribute('aria-current');
+      }
+    }
+    document.querySelector('[data-lang]')?.addEventListener('click', e => {
+      try { localStorage.setItem('userLangChoice', (e.currentTarget as HTMLElement).dataset.lang!); } catch {}
+    });
+  </script>
+</body>
+</html>
