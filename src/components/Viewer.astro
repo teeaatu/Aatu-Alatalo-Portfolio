@@ -11,7 +11,7 @@ const sizes = '(max-width: 860px) 100vw, 720px';
 <div class="viewer" data-viewer data-lang={lang}>
   <script type="application/json" set:html={data}></script>
   <div class="window">
-    <div class="screen" data-screen tabindex="0" aria-label={en ? 'Photo. Use arrow keys to browse.' : 'Kuva. Selaa nuolinäppäimillä.'}>
+    <div class="screen" data-screen>
       <div class="layer" data-layer>
         {first.images.map((img: any) => (
           <img src={img.src} srcset={img.srcset} sizes={sizes} width={img.width} height={img.height} alt={img.alt} fetchpriority="high" draggable="false" />
