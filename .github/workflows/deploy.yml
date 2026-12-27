@@ -16,6 +16,16 @@ jobs:
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Measure picture tones and hairlines
+        # A failed measurement must never block publishing; the committed values are used instead.
+        continue-on-error: true
+        run: |
+          pip install --quiet pillow==11.3.0
+          python3 scripts/measure_frames.py
       - name: Install, build, and upload your site
         uses: withastro/action@v3
         with:

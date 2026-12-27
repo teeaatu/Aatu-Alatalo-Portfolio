@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Mittaa, mitkä kuvat sulautuvat harmaaseen taustaan, ja kirjaa ne tiedostoon src/data/kehys.json."""
-import colorsys, io, json, math, re, sys, urllib.parse, urllib.request
+"""Mittaa kuvien taustasävyt (src/data/savy.json) ja hiusviivaa tarvitsevat kuvat (src/data/kehys.json).
+
+Julkaisu ajaa tämän automaattisesti, joten uudet kuvat saavat saman käsittelyn ilman käsityötä.
+"""
+import colorsys, io, json, math, os, re, sys, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/data/kehys.json"
+TONES = ROOT / "src/data/savy.json"
 PAPER = 228          # --paper #e4e4e4
 NEAR = 24            # näin lähellä taustaa oleva sävy sulautuu
 SIDE_LIMIT = 0.45    # yksi sivu näin suurelta osin, tai
@@ -54,18 +59,36 @@ def thumb(kuva):
 
 urls = sorted({m.strip().strip("'\"") for f in (ROOT / "src/data").glob("*.yml")
                for m in re.findall(r"^\s*(?:- )?kuva:\s*(.+)$", f.read_text(encoding="utf-8"), re.M)})
-framed, tones, failed = {}, {}, []
-for kuva in urls:
+def previous(path):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+def measure(kuva):
     try:
         small = thumb(kuva)
         side, total = melting(small)
-        tones[kuva] = tone(small)
+        ratio = round(small.width / small.height, 4) if side >= SIDE_LIMIT or total >= TOTAL_LIMIT else None
+        return kuva, tone(small), ratio, None
     except Exception as error:
-        failed.append(f"{kuva}: {error}")
-        continue
-    if side >= SIDE_LIMIT or total >= TOTAL_LIMIT:
-        framed[kuva] = round(small.width / small.height, 4)
+        return kuva, None, None, f"{kuva}: {error}"
+
+old_tones, old_framed = previous(TONES), previous(OUT)
+framed, tones, failed = {}, {}, []
+with ThreadPoolExecutor(8) as pool:
+    for kuva, colour, ratio, error in pool.map(measure, urls):
+        if error:
+            # A picture that cannot be fetched right now keeps what was measured before.
+            failed.append(error)
+            colour, ratio = old_tones.get(kuva), old_framed.get(kuva)
+        if colour:
+            tones[kuva] = colour
+        if ratio:
+            framed[kuva] = ratio
+
 OUT.write_text(json.dumps(framed, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-(ROOT / "src/data/savy.json").write_text(json.dumps(tones, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-print(f"{len(urls)} kuvaa, viiva {len(framed)}, mittaamatta {len(failed)}")
-print("\n".join(failed[:8]), file=sys.stderr)
+TONES.write_text(json.dumps(tones, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+summary = f"{len(urls)} kuvaa, uusia {len(set(tones) - set(old_tones))}, viiva {len(framed)}, mittaamatta {len(failed)}"
+# In GitHub Actions the lines show up on the run page.
+ci = os.environ.get("GITHUB_ACTIONS") == "true"
+print(("::notice title=Kuvien mittaus::" if ci else "") + summary)
+for line in failed[:8]:
+    print(("::warning title=Kuvaa ei mitattu::" if ci else "") + line, file=None if ci else sys.stderr)
