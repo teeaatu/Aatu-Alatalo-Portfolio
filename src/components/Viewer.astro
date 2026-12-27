@@ -22,9 +22,9 @@ const sizes = '(max-width: 860px) 100vw, 720px';
     <div class="bar">
       <p class="info"><span class="name" data-name>{first.title || (en ? 'Untitled' : 'Nimetön')}</span><span class="place" data-place aria-live="polite">{first.place || ' '}</span></p>
       <div class="pager">
-        <button type="button" class="btn arrow" data-prev aria-label={en ? 'Previous' : 'Edellinen'}>←</button>
+        <button type="button" class="btn arrow" data-prev aria-label={en ? 'Previous' : 'Edellinen'}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
         <span class="count" data-count>1 / {items.length}</span>
-        <button type="button" class="btn arrow" data-next aria-label={en ? 'Next' : 'Seuraava'}>→</button>
+        <button type="button" class="btn arrow" data-next aria-label={en ? 'Next' : 'Seuraava'}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
       </div>
     </div>
   </div>

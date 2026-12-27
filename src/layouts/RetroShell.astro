@@ -2,6 +2,8 @@
 import { CATEGORIES, canonicalPath, getCategoryUrl, type Lang } from '../utils/gallery-config';
 import '../styles/retro.css';
 import Splash from '../components/Splash.astro';
+import Motion from '../components/Motion.astro';
+import MenuBelow from '../components/MenuBelow.astro';
 
 const { lang, active = '', title, description, translationUrl = '', image, imageAlt } = Astro.props;
 const en = (lang as Lang) === 'en';
@@ -34,7 +36,7 @@ const eventName = (s: string) => s === 'qstock26' ? 'Qstock 2026'
   <meta name="color-scheme" content="only light">
   <meta name="robots" content="index, follow">
   <meta name="google" content="notranslate">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#e4e4e4">
   <meta name="format-detection" content="telephone=no">
   <!-- Only the unprefixed home page negotiates language; explicit URLs keep theirs. -->
   <script is:inline>
@@ -163,6 +165,7 @@ const eventName = (s: string) => s === 'qstock26' ? 'Qstock 2026'
         <a class="logo" href={home}>Aatu Alatalo</a>
         <button type="button" class="burger close" aria-label={en ? 'Close menu' : 'Sulje valikko'}><span></span><span></span></button>
       </div>
+      <svg class="wave" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7 C20 0 40 0 60 7 C80 14 100 14 120 7 C140 0 160 0 180 7 C200 14 220 14 240 7 C260 0 280 0 300 7 C320 14 340 14 360 7 C380 0 400 0 420 7 C440 14 460 14 480 7 C500 0 520 0 540 7 C560 14 580 14 600 7 C620 0 640 0 660 7 C680 14 700 14 720 7 C740 0 760 0 780 7 C800 14 820 14 840 7 C860 0 880 0 900 7 C920 14 940 14 960 7 C980 0 1000 0 1020 7 C1040 14 1060 14 1080 7 C1100 0 1120 0 1140 7 C1160 14 1180 14 1200 7 C1220 0 1240 0 1260 7 C1280 14 1300 14 1320 7" /></svg>
       <nav class="menu-list">
         {[[groups[0], groups[2]], [groups[1]]].map(column => (
           <div>
@@ -207,7 +210,10 @@ const eventName = (s: string) => s === 'qstock26' ? 'Qstock 2026'
     </footer>
   </div>
 
+  <Motion />
+  <MenuBelow />
   <script>
+    document.addEventListener('touchstart', () => {}, { passive: true });
     const menu = document.querySelector<HTMLDialogElement>('#menu')!;
     const burger = document.querySelector<HTMLButtonElement>('.banner .burger')!;
     burger.addEventListener('click', () => { menu.showModal(); menu.focus(); burger.setAttribute('aria-expanded', 'true'); });

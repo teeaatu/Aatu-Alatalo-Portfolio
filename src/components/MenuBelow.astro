@@ -1,0 +1,72 @@
+---
+// Sama valikko nousee esiin sivun alta, kun vierittää loppuun asti.
+---
+<script>
+  // Moduuliskriptit ovat ajaneet tässä vaiheessa, joten kopioon tulevat myös valitun kohdan merkinnät.
+  addEventListener('DOMContentLoaded', () => {
+    const menu = document.querySelector<HTMLDialogElement>('#menu');
+    const footer = document.querySelector('footer');
+    if (!menu || !footer) return;
+    const en = document.documentElement.lang === 'en';
+    const sheet = document.createElement('section');
+    sheet.className = 'menu-below';
+    sheet.setAttribute('aria-label', en ? 'Categories' : 'Kategoriat');
+    for (const part of menu.children) sheet.append(part.cloneNode(true));
+    footer.before(sheet);
+
+    // Rasti vie takaisin ylös kuvaan.
+    const up = sheet.querySelector<HTMLButtonElement>('.close')!;
+    up.setAttribute('aria-label', en ? 'Back to top' : 'Takaisin ylös');
+    up.addEventListener('click', () => scrollTo({ top: 0 }));
+    sheet.querySelector('[data-lang]')?.addEventListener('click', e => {
+      try { localStorage.setItem('userLangChoice', (e.currentTarget as HTMLElement).dataset.lang!); } catch {}
+    });
+    new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.18) sheet.classList.add('in');
+      else if (!entry.isIntersecting) sheet.classList.remove('in');
+    }, { threshold: [0, 0.18] }).observe(sheet);
+
+    // Kun valikkoa näkyy tarpeeksi ja vieritys on pysähtynyt, se liukuu pehmeästi paikalleen.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ENOUGH = 0.3;
+    let last = scrollY, down = false, touching = false, frame = 0, timer = 0;
+    const stop = () => { cancelAnimationFrame(frame); frame = 0; clearTimeout(timer); };
+    function glide() {
+      const top = sheet.getBoundingClientRect().top;
+      if (!down || touching || menu!.open || top <= 1 || top > innerHeight * (1 - ENOUGH)) return;
+      const from = scrollY;
+      const to = Math.min(from + top, document.documentElement.scrollHeight - innerHeight);
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min((now - start) / 800, 1);
+        // Hidas lähtö ja hidas saapuminen.
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+        scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
+        frame = t < 1 ? requestAnimationFrame(step) : 0;
+      };
+      frame = requestAnimationFrame(step);
+    }
+    const wait = () => { clearTimeout(timer); timer = window.setTimeout(glide, 160); };
+    addEventListener('scroll', () => {
+      // Suunta pidetään ajan tasalla myös liu'un aikana.
+      down = scrollY > last;
+      last = scrollY;
+      if (!frame) wait();
+    }, { passive: true });
+    // Käyttäjän oma ote keskeyttää aina liu'un.
+    addEventListener('wheel', () => { if (frame) stop(); }, { passive: true });
+    addEventListener('keydown', () => { if (frame) stop(); });
+    addEventListener('touchstart', () => { touching = true; stop(); }, { passive: true });
+    for (const type of ['touchend', 'touchcancel']) addEventListener(type, () => { touching = false; wait(); }, { passive: true });
+    addEventListener('pointerdown', () => { if (frame) stop(); }, { passive: true });
+  });
+</script>
+
+<style is:global>
+  .menu-below { min-height: 100vh; min-height: 100svh; margin-top: 72px; padding-bottom: 40px; border-top: 1px solid rgb(0 0 0 / .18); }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-below .menu-head, .menu-below .menu-list h2, .menu-below .menu-list > div > ul > li { opacity: 0; }
+    .menu-below.in .menu-head, .menu-below.in .menu-list h2, .menu-below.in .menu-list > div > ul > li { animation: motion-rise 0.5s var(--motion) calc(var(--i, 0) * 22ms) both; }
+    .menu-below.in .wave path { animation: motion-wave 0.8s ease-in-out both; }
+  }
+</style>

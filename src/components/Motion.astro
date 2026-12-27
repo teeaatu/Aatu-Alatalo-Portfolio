@@ -1,0 +1,90 @@
+---
+// Pienet liikkeet. Kaikki on tässä tiedostossa, joten ne saa pois poistamalla komponentin.
+// Kuva vaihtuu edelleen heti; vain sen ympärillä liikutaan hieman.
+---
+<script>
+  const calm = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ease = 'cubic-bezier(0.22, 0.8, 0.24, 1)';
+
+  // Valikon rivit nousevat esiin järjestyksessä.
+  document.querySelectorAll<HTMLElement>('.menu-list h2, .menu-list > div > ul > li')
+    .forEach((el, i) => el.style.setProperty('--i', String(i)));
+
+  if (calm) {
+    // Nimi ja paikka häivähtävät esiin, kun kuva vaihtuu.
+    for (const info of document.querySelectorAll<HTMLElement>('.bar .info')) {
+      const count = info.closest('.bar')!.querySelector('[data-count]')!;
+      new MutationObserver(() => {
+        info.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: ease });
+      }).observe(count, { childList: true });
+    }
+
+    // Pikkukuvat nousevat esiin, kun ne tulevat näkyviin.
+    const reveal = new IntersectionObserver(entries => {
+      entries.filter(e => e.isIntersecting).forEach((entry, i) => {
+        const li = entry.target as HTMLElement;
+        reveal.unobserve(li);
+        li.style.transitionDelay = `${Math.min(i, 8) * 45}ms`;
+        li.classList.remove('wait');
+        setTimeout(() => { li.style.transitionDelay = ''; }, 900);
+      });
+    }, { rootMargin: '0px 0px -4% 0px' });
+    for (const li of document.querySelectorAll('.contact-sheet li')) {
+      li.classList.add('wait');
+      reveal.observe(li);
+    }
+  }
+</script>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    :root { --motion: cubic-bezier(0.22, 0.8, 0.24, 1); }
+    html { scroll-behavior: smooth; }
+
+    /* Sivu asettuu paikalleen; aloitusruudun jälkeen samalla kun verho nousee. */
+    html:not(.splash-active) .viewer .window, html.splash-revealing .viewer .window,
+    html:not(.splash-active) .about-top, html.splash-revealing .about-top { animation: motion-settle 0.8s var(--motion) both; }
+
+    /* Valikko häivyttyy auki ja kiinni. */
+    dialog.menu { opacity: 0; transition: opacity 0.3s ease, overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
+    dialog.menu[open] { opacity: 1; }
+    @starting-style { dialog.menu[open] { opacity: 0; } }
+    dialog.menu[open] .menu-list h2,
+    dialog.menu[open] .menu-list > div > ul > li { animation: motion-rise 0.5s var(--motion) calc(var(--i, 0) * 22ms) both; }
+    dialog.menu[open] .burger.close span { animation: motion-cross 0.5s var(--motion) both; }
+    dialog.menu[open] .burger.close span:last-child { animation-name: motion-cross-back; }
+    dialog.menu[open] .wave path { animation: motion-wave 0.8s ease-in-out both; }
+
+    /* Alleviivaus piirtyy vasemmalta. */
+    :is(dialog.menu, .menu-below) .menu-list a:not([aria-current]) {
+      text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) left calc(100% - 2px) / 0% 1px no-repeat;
+      transition: background-size 0.3s var(--motion), color 0.3s ease;
+    }
+    :is(dialog.menu, .menu-below) .menu-list a:not([aria-current]):hover,
+    :is(dialog.menu, .menu-below) .menu-list a:not([aria-current]):focus-visible { background-size: 100% 1px; }
+
+    .contact-sheet li { transition: opacity 0.5s ease, transform 0.5s var(--motion); }
+    .contact-sheet li.wait { opacity: 0; transform: translateY(14px); }
+
+    /* Valitun pikkukuvan viiva avautuu keskeltä. */
+    .contact-sheet ol a, .contact-sheet ol a:hover, .contact-sheet ol a[aria-current] { position: relative; border-color: transparent; }
+    .contact-sheet ol a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--link); transform: scaleX(0); transition: transform 0.3s var(--motion); }
+    .contact-sheet ol a:hover::after, .contact-sheet ol a[aria-current]::after { transform: scaleX(1); }
+  }
+
+  /* Aalto suoristuu hiusviivaksi, kuten aloitusruudun verho. */
+  .wave { display: block; width: 100%; height: 14px; overflow: hidden; opacity: 0.25; }
+  .wave path { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; transform: scaleY(0.02); transform-box: view-box; transform-origin: center; }
+
+  @keyframes motion-settle { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes motion-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes motion-cross { from { transform: rotate(0) translateY(-4px); } to { transform: rotate(45deg); } }
+  @keyframes motion-cross-back { from { transform: rotate(0) translateY(4px); } to { transform: rotate(-45deg); } }
+  @keyframes motion-wave {
+    from { transform: translateX(0) scaleY(1); }
+    40% { transform: translateX(-4%) scaleY(-0.55); }
+    70% { transform: translateX(-7%) scaleY(0.25); }
+    to { transform: translateX(-8%) scaleY(0.02); }
+  }
+</style>

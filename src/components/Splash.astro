@@ -35,7 +35,7 @@ const { lang } = Astro.props;
     // Selainpalkin väri seuraa ruutua puhelimessa.
     function canvas(dark) {
       root.style.backgroundColor = dark ? '#000000' : '';
-      if (theme) theme.setAttribute('content', dark ? '#000000' : '#ffffff');
+      if (theme) theme.setAttribute('content', dark ? '#000000' : getComputedStyle(root).getPropertyValue('--paper').trim() || '#e4e4e4');
     }
     function finish() {
       clearTimeout(autoTimer);
