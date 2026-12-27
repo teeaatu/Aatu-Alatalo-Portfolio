@@ -234,3 +234,31 @@ dialog.menu:focus { outline: none; }
 .pager { gap: 0; margin-right: -11px; }
 /* Sisältöalue kohdistuu vain ohituslinkistä tai napautuksesta, joten sitä ei kehystetä. */
 main:focus, main:focus-visible { outline: none; }
+
+/* Hairline for pictures whose edges melt into the grey paper: the box shrinks to the picture itself. */
+@supports (width: 1cqw) and selector(:has(*)) {
+  .layer:has(> img.framed:only-child) { container-type: size; }
+  .layer img.framed:only-child { flex: none; margin: auto; width: min(100cqw, 100cqh * var(--r)); height: auto; aspect-ratio: var(--r); outline: 1px solid rgb(0 0 0 / .28); outline-offset: -1px; }
+}
+
+/* Soft grey swells behind the page, tinted by the picture on screen. Only transform is animated.
+   Without support, or when a motion, transparency or contrast setting asks for calm, the page stays plain grey. */
+@property --tone { syntax: '<color>'; inherits: true; initial-value: #808080; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (color: color-mix(in srgb, red 10%, transparent)) {
+    body::before, body::after { content: ''; position: fixed; inset: -5.5vmax -6.5vmax; z-index: -1; pointer-events: none; will-change: transform; }
+    /* The fade runs on body and is inherited: Safari does not refresh the pseudo-elements otherwise. */
+    body { transition: --tone 1.4s ease; }
+    body::before { background: radial-gradient(75% 24% at 40% 30%, rgb(255 255 255 / 1), transparent 100%), radial-gradient(80% 26% at 60% 72%, color-mix(in srgb, var(--tone, #808080) 25.5%, transparent), transparent 100%); animation: paper-swell 11s ease-in-out infinite alternate; }
+    body::after { background: radial-gradient(70% 22% at 62% 50%, color-mix(in srgb, var(--tone, #808080) 19.5%, transparent), transparent 100%), radial-gradient(75% 24% at 35% 88%, rgb(255 255 255 / 1), transparent 100%); animation: paper-swell 15s ease-in-out -5s infinite alternate-reverse; }
+    /* Phones: Safari paints its bars plain grey, so the swells fade out before they reach them. */
+    @media (pointer: coarse) {
+      body::before, body::after { inset: -5vh -6.5vmax; animation-name: paper-swell-touch; opacity: .42; -webkit-mask-image: linear-gradient(transparent 9vh, #000 24vh, #000 calc(100% - 24vh), transparent calc(100% - 9vh)); mask-image: linear-gradient(transparent 9vh, #000 24vh, #000 calc(100% - 24vh), transparent calc(100% - 9vh)); }
+    }
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { body::before, body::after { content: none; } }
+@keyframes paper-swell { from { transform: translate3d(-6.2vmax, -5.2vmax, 0); } to { transform: translate3d(6.2vmax, 5.2vmax, 0); } }
+@keyframes paper-swell-touch { from { transform: translate3d(-6.2vmax, -4vh, 0); } to { transform: translate3d(6.2vmax, 4vh, 0); } }
+/* The picture area lets the background show through. */
+.layer { background: transparent; }

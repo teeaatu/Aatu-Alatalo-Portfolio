@@ -1,3 +1,5 @@
+import frames from '../data/kehys.json';
+import tones from '../data/savy.json';
 import { parseLocalizedField, resolveImagePaths, type Lang } from './gallery-config';
 
 function picture(entry: any, lang: Lang) {
@@ -10,7 +12,10 @@ function picture(entry: any, lang: Lang) {
   const large = Math.min(w, Math.round(1600 * ratio));
   const srcset = [`${srcMob} ${small}w`, large > small ? `${src} ${large}w` : '', w > large ? `${full} ${w}w` : '']
     .filter(Boolean).join(', ');
-  return { src, srcset, full, thumb: srcMob, width: w, height: h, alt: parseLocalizedField(entry.alt_text || '', lang) };
+  // Ratio of a picture that needs a hairline; `kehys: true/false` in the data overrides the measurement.
+  const measured = (frames as Record<string, number>)[entry.kuva];
+  const frame = entry.kehys === false ? 0 : measured ?? (entry.kehys ? w / h : 0);
+  return { frame, tone: (tones as Record<string, string>)[entry.kuva] ?? '#808080', src, srcset, full, thumb: srcMob, width: w, height: h, alt: parseLocalizedField(entry.alt_text || '', lang) };
 }
 
 export function toViewerItems(dataset: any[], lang: Lang) {

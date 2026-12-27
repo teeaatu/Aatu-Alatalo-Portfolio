@@ -14,7 +14,7 @@ const sizes = '(max-width: 860px) 100vw, 720px';
     <div class="screen" data-screen>
       <div class="layer" data-layer>
         {first.images.map((img: any) => (
-          <img src={img.src} srcset={img.srcset} sizes={sizes} width={img.width} height={img.height} alt={img.alt} fetchpriority="high" draggable="false" />
+          <img src={img.src} srcset={img.srcset} sizes={sizes} width={img.width} height={img.height} alt={img.alt} fetchpriority="high" draggable="false" class={img.frame ? 'framed' : undefined} style={img.frame ? `--r:${img.frame}` : undefined} />
         ))}
       </div>
       <div class="loading" data-loading hidden><span>{en ? 'Loading picture…' : 'Ladataan kuvaa…'}</span></div>
@@ -74,10 +74,13 @@ const sizes = '(max-width: 860px) 100vw, 720px';
       const el = new Image();
       el.sizes = sizes; el.srcset = img.srcset; el.src = img.src; el.alt = img.alt;
       el.width = img.width; el.height = img.height; el.draggable = false;
+      if (img.frame) { el.className = 'framed'; el.style.setProperty('--r', String(img.frame)); }
       return el;
     }
     function text() {
       const item = items[at];
+      // The background behind the page borrows the colour of the picture on screen.
+      document.body.style.setProperty('--tone', item.images[0].tone);
       $('[data-name]').textContent = item.title || (en ? 'Untitled' : 'Nimetön');
       $('[data-count]').textContent = `${at + 1} / ${items.length}`;
       $('[data-place]').textContent = item.place || '\u00a0';
@@ -147,6 +150,7 @@ const sizes = '(max-width: 860px) 100vw, 720px';
       const wanted = Number(location.hash.match(/^#img-(\d+)$/)?.[1]);
       if (items !== all || (wanted > 1 && wanted <= items.length)) show(wanted ? wanted - 1 : 0);
     }
+    document.body.style.setProperty('--tone', items[at].images[0].tone);
     addEventListener('load', () => preload(at + 1), { once: true });
   }
 </script>
