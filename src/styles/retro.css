@@ -241,24 +241,39 @@ main:focus, main:focus-visible { outline: none; }
   .layer img.framed:only-child { flex: none; margin: auto; width: min(100cqw, 100cqh * var(--r)); height: auto; aspect-ratio: var(--r); outline: 1px solid rgb(0 0 0 / .28); outline-offset: -1px; }
 }
 
-/* Soft grey swells behind the page, tinted by the picture on screen. Only transform is animated.
+/* Soft swells tinted by the picture on screen drift slowly over the whole page, the same on every device.
+   The pattern repeats every 120vh and moves one repeat per cycle, so the loop has no seam. Only transforms are animated.
    Without support, or when a motion, transparency or contrast setting asks for calm, the page stays plain grey. */
 @property --tone { syntax: '<color>'; inherits: true; initial-value: #808080; }
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (color: color-mix(in srgb, red 10%, transparent)) {
-    body::before, body::after { content: ''; position: fixed; inset: -5.5vmax -6.5vmax; z-index: -1; pointer-events: none; will-change: transform; }
+    body::before, body::after { content: ''; position: fixed; inset: -120vh -22vw auto; height: 340vh; z-index: -1; pointer-events: none; will-change: transform; background-size: 100% 120vh; background-repeat: repeat-y; }
     /* The fade runs on body and is inherited: Safari does not refresh the pseudo-elements otherwise. */
     body { transition: --tone 1.4s ease; }
-    body::before { background: radial-gradient(75% 24% at 40% 30%, rgb(255 255 255 / 1), transparent 100%), radial-gradient(80% 26% at 60% 72%, color-mix(in srgb, var(--tone, #808080) 25.5%, transparent), transparent 100%); animation: paper-swell 11s ease-in-out infinite alternate; }
-    body::after { background: radial-gradient(70% 22% at 62% 50%, color-mix(in srgb, var(--tone, #808080) 19.5%, transparent), transparent 100%), radial-gradient(75% 24% at 35% 88%, rgb(255 255 255 / 1), transparent 100%); animation: paper-swell 15s ease-in-out -5s infinite alternate-reverse; }
-    /* Phones: Safari paints its bars plain grey, so the swells fade out before they reach them. */
+    body::before {
+      background-image: radial-gradient(62% 46% at 34% 50%, color-mix(in srgb, var(--tone, #808080) 25%, transparent), color-mix(in srgb, var(--tone, #808080) 11.5%, transparent) 50%, transparent 100%);
+      animation: tone-drift 48s linear infinite, tone-sway 13s ease-in-out infinite alternate;
+    }
+    body::after {
+      background-image: radial-gradient(58% 44% at 68% 50%, color-mix(in srgb, var(--tone, #808080) 20.5%, transparent), color-mix(in srgb, var(--tone, #808080) 9.5%, transparent) 50%, transparent 100%);
+      animation: tone-drift 66s linear -20s infinite reverse, tone-sway 17s ease-in-out -6s infinite alternate-reverse;
+    }
+    /* Phones: Safari paints its bars plain grey at the very start and end of a page, so the tint fades out there. */
     @media (pointer: coarse) {
-      body::before, body::after { inset: -5vh -6.5vmax; animation-name: paper-swell-touch; opacity: .42; -webkit-mask-image: linear-gradient(transparent 9vh, #000 24vh, #000 calc(100% - 24vh), transparent calc(100% - 9vh)); mask-image: linear-gradient(transparent 9vh, #000 24vh, #000 calc(100% - 24vh), transparent calc(100% - 9vh)); }
+      html { position: relative; min-height: 100%; }
+      html::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(var(--paper), color-mix(in srgb, var(--paper) 70%, transparent) 35%, color-mix(in srgb, var(--paper) 25%, transparent) 70%, transparent) top / 100% 24vh no-repeat, linear-gradient(transparent, color-mix(in srgb, var(--paper) 25%, transparent) 30%, color-mix(in srgb, var(--paper) 70%, transparent) 65%, var(--paper)) bottom / 100% 32vh no-repeat; }
     }
   }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { body::before, body::after { content: none; } }
-@keyframes paper-swell { from { transform: translate3d(-6.2vmax, -5.2vmax, 0); } to { transform: translate3d(6.2vmax, 5.2vmax, 0); } }
-@keyframes paper-swell-touch { from { transform: translate3d(-6.2vmax, -4vh, 0); } to { transform: translate3d(6.2vmax, 4vh, 0); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) { body::before, body::after, html::after { content: none; } }
+@keyframes tone-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 120vh, 0); } }
+@keyframes tone-sway { from { translate: -14vw 0; } to { translate: 14vw 0; } }
 /* The picture area lets the background show through. */
 .layer { background: transparent; }
+
+/* Puhelin: kuvat isommiksi, pääkuva otsikon ja valikon linjaan ja pikkukuvat kahteen sarakkeeseen. */
+@media (max-width: 700px) {
+  .window .screen { margin-inline: 0; height: min(72vh, 140vw); }
+  .contact-sheet ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+}
+.about .window .screen { margin-inline: 0; height: min(60vh, 560px); }

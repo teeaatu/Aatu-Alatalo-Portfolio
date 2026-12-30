@@ -15,7 +15,7 @@ function picture(entry: any, lang: Lang) {
   // Ratio of a picture that needs a hairline; `kehys: true/false` in the data overrides the measurement.
   const measured = (frames as Record<string, number>)[entry.kuva];
   const frame = entry.kehys === false ? 0 : measured ?? (entry.kehys ? w / h : 0);
-  return { frame, tone: (tones as Record<string, string>)[entry.kuva] ?? '#808080', src, srcset, full, thumb: srcMob, width: w, height: h, alt: parseLocalizedField(entry.alt_text || '', lang) };
+  return { frame, tone: calmRed((tones as Record<string, string>)[entry.kuva] ?? '#808080'), src, srcset, full, thumb: srcMob, width: w, height: h, alt: parseLocalizedField(entry.alt_text || '', lang) };
 }
 
 export function toViewerItems(dataset: any[], lang: Lang) {
@@ -27,4 +27,15 @@ export function toViewerItems(dataset: any[], lang: Lang) {
       place: parseLocalizedField(item.paikka || '', lang),
       series: item.series || 'all',
     }));
+}
+
+/** Punainen näkyy taustassa muita värejä voimakkaampana, joten sen kylläisyyttä lasketaan. Oranssi ja hiekka säilyvät. */
+function calmRed(hex: string): string {
+  const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const max = Math.max(...rgb), min = Math.min(...rgb);
+  if (max === min || max !== rgb[0]) return hex;
+  const fromRed = Math.abs(rgb[1] - rgb[2]) / (max - min) * 60;
+  const amount = 0.6 * Math.min(1, Math.max(0, (32 - fromRed) / 16));
+  const middle = (max + min) / 2;
+  return '#' + rgb.map(v => Math.round(v + (middle - v) * amount).toString(16).padStart(2, '0')).join('');
 }

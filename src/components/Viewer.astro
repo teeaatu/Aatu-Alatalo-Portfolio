@@ -120,7 +120,7 @@ const sizes = '(max-width: 860px) 100vw, 720px';
     for (const a of thumbs) a.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault(); show(Number(a.dataset.go));
-      $('.window').scrollIntoView({ block: 'start' });
+      scrollTo({ top: 0 });
     });
 
     // Click the left or right half of the picture, or swipe across it.
