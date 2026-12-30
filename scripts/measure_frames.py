@@ -57,7 +57,7 @@ def thumb(kuva):
         return Image.open(io.BytesIO(urllib.request.urlopen(req, timeout=20).read()))
     return Image.open(ROOT / "public/assets/thumbnails" / urllib.parse.unquote(name))
 
-urls = sorted({m.strip().strip("'\"") for f in (ROOT / "src/data").glob("*.yml")
+urls = sorted({m.strip().strip("'\"") for f in (ROOT / "src/data").glob("*.yml") if not f.name.startswith("._")
                for m in re.findall(r"^\s*(?:- )?kuva:\s*(.+)$", f.read_text(encoding="utf-8"), re.M)})
 def previous(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
