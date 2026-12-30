@@ -15,7 +15,7 @@ function picture(entry: any, lang: Lang) {
   // Ratio of a picture that needs a hairline; `kehys: true/false` in the data overrides the measurement.
   const measured = (frames as Record<string, number>)[entry.kuva];
   const frame = entry.kehys === false ? 0 : measured ?? (entry.kehys ? w / h : 0);
-  return { frame, tone: calmRed((tones as Record<string, string>)[entry.kuva] ?? '#808080'), src, srcset, full, thumb: srcMob, width: w, height: h, alt: parseLocalizedField(entry.alt_text || '', lang) };
+  return { frame, tone: soften(calmRed((tones as Record<string, string>)[entry.kuva] ?? '#808080')), src, srcset, full, thumb: srcMob, width: w, height: h, alt: parseLocalizedField(entry.alt_text || '', lang) };
 }
 
 export function toViewerItems(dataset: any[], lang: Lang) {
@@ -38,4 +38,9 @@ function calmRed(hex: string): string {
   const amount = 0.6 * Math.min(1, Math.max(0, (32 - fromRed) / 16));
   const middle = (max + min) / 2;
   return '#' + rgb.map(v => Math.round(v + (middle - v) * amount).toString(16).padStart(2, '0')).join('');
+}
+
+/** Haalentaa värikuvan sävyä kohti mustavalkokuvien harmaata (#808080), joka itse pysyy ennallaan. */
+function soften(hex: string): string {
+  return '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * 0.6 + 128 * 0.4).toString(16).padStart(2, '0')).join('');
 }

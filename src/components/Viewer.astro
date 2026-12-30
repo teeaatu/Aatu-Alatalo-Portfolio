@@ -17,7 +17,7 @@ const sizes = '(max-width: 860px) 100vw, 720px';
           <img src={img.src} srcset={img.srcset} sizes={sizes} width={img.width} height={img.height} alt={img.alt} fetchpriority="high" draggable="false" class={img.frame ? 'framed' : undefined} style={img.frame ? `--r:${img.frame}` : undefined} />
         ))}
       </div>
-      <div class="loading" data-loading hidden><span>{en ? 'Loading picture…' : 'Ladataan kuvaa…'}</span></div>
+      <div class="loading" data-loading hidden role="status" aria-label={en ? 'Loading picture' : 'Ladataan kuvaa'}><span></span></div>
     </div>
     <div class="bar">
       <p class="info"><span class="name" data-name>{first.title || (en ? 'Untitled' : 'Nimetön')}</span><span class="place" data-place aria-live="polite">{first.place || ' '}</span></p>
@@ -97,7 +97,7 @@ const sizes = '(max-width: 860px) 100vw, 720px';
       const layer = document.createElement('div');
       layer.className = 'layer';
       layer.append(...items[at].images.map((i: any) => picture(i, '(max-width: 860px) 100vw, 720px')));
-      // Show the progress bar only when the file is not ready almost at once.
+      // Show the spinner only when the file is not ready almost at once.
       const slow = setTimeout(() => { loading.hidden = false; }, 250);
       await Promise.all([...layer.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
       clearTimeout(slow);

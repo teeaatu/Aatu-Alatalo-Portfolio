@@ -45,7 +45,10 @@ fieldset.box legend { font: 700 14px 'Helvetica Neue', Helvetica, Arial, sans-se
 .screen { position: relative; height: clamp(340px, calc(100vh - 290px), 900px); margin: 8px 0; overflow: hidden; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 .layer { position: absolute; inset: 0; display: flex; gap: 10px; background: var(--paper); }
 .layer img { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: contain; }
-.loading { position: absolute; left: 0; bottom: 0; font: 12px var(--mono); background: var(--paper); padding: 2px 6px 2px 0; }
+.loading { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); pointer-events: none; }
+.loading span { position: absolute; inset: 9px; border: 1.5px solid color-mix(in srgb, currentColor 22%, transparent); border-top-color: currentColor; border-radius: 50%; animation: loading-spin 0.9s linear infinite; }
+@keyframes loading-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .loading span { animation-duration: 2.4s; } }
 .toolbar { display: flex; flex-wrap: wrap; gap: 4px 28px; justify-content: center; }
 .caption { text-align: center; font: 12px var(--mono); color: var(--dim); min-height: 20px; }
 
