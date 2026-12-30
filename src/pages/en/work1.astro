@@ -1,6 +1,8 @@
 ---
 import GalleryLayout from '../../layouts/GalleryLayout.astro';
-import dataset from '../../data/work1.yml';
+import work1 from '../../data/work1.yml';
+import work2 from '../../data/work2.yml';
+const dataset = [...work1, ...work2];
 ---
 <GalleryLayout 
   lang="en" 

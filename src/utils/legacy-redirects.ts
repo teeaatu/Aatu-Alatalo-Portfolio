@@ -3,8 +3,8 @@ import type { APIRoute } from 'astro';
 const redirects = {
   '/recent.html': '/',
   '/work1.html': '/work1/',
-  '/work2.html': '/work2/',
-  '/work3.html': '/work2/',
+  '/work2.html': '/work1/',
+  '/work3.html': '/work1/',
   '/tapahtumat.html': '/tapahtumat/',
   '/vari-ja-muoto.html': '/vari-ja-muoto/',
   '/kirjaston-ihmeet.html': '/vari-ja-muoto/',

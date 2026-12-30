@@ -55,22 +55,11 @@ export const CATEGORIES: CategoryConfig[] = [
     key: 'work1',
     enSlug: 'work1',
     group: 'primary',
-    data: work1,
-    label: l => l === 'fi' ? 'Työ I' : 'Work I',
+    data: [...work1, ...work2],
+    label: l => l === 'fi' ? 'Arkisto' : 'Archive',
     description: {
-      fi: 'Työ I — Aatu Alatalon dokumentaarinen ja tunnelmallinen kuvasarja Suomesta.',
-      en: 'Work I — A documentary and atmospheric photography series from Finland by Aatu Alatalo.',
-    },
-  },
-  {
-    key: 'work2',
-    enSlug: 'work2',
-    group: 'primary',
-    data: work2,
-    label: l => l === 'fi' ? 'Työ II' : 'Work II',
-    description: {
-      fi: 'Työ II — Aatu Alatalon urbaaneja havaintoja valosta, varjoista ja kaupunkitilasta.',
-      en: 'Work II — Urban observations of light, shadow, and city space by photographer Aatu Alatalo.',
+      fi: 'Arkisto — Aatu Alatalon dokumentaarinen ja tunnelmallinen kuvasarja Suomesta.',
+      en: 'Archive — A documentary and atmospheric photography series from Finland by Aatu Alatalo.',
     },
   },
   {

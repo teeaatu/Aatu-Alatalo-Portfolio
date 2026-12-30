@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 // These filenames serve error pages, redirects or copies of the home galleries.
-const excludedPages = new Set(['404', 'recent', 'work3', 'work4']);
+const excludedPages = new Set(['404', 'recent', 'work2', 'work3', 'work4']);
 const paths = Object.keys(import.meta.glob('./**/*.astro'))
   .map(file => file.slice(2, -'.astro'.length))
   .filter(page => !excludedPages.has(page.split('/').pop()!))
